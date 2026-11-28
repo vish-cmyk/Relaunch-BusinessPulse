@@ -208,11 +208,11 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   <span>For Trades, Service Businesses &amp; Family SMEs (1–20 Staff)</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.08] max-w-2xl">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#060606] leading-[1.08] max-w-2xl">
                   Understand your business. Find hidden opportunities. Improve cash flow. Make better decisions. Keep moving forward.
                 </h1>
 
-                <p className="text-lg sm:text-xl font-bold text-[#0F52BA]">
+                <p className="text-lg sm:text-xl font-bold text-[#020203]">
                   Your Business. Your Opportunities. Your Next Move.
                 </p>
 
@@ -332,7 +332,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 {/* Context Notice */}
                 <div className="mb-5 text-xs text-[#475569] bg-[#F8FAFC] p-3.5 rounded border border-[#0F172A]/10 leading-relaxed space-y-1.5">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
-                    <span>Invitation-Only SME Pilot · Free Access</span>
+                    <span className="text-[#0c0d0d]">Invitation-Only SME Pilot · Free Access</span>
                   </div>
                   {mode === 'signin' && (
                     <p>
@@ -457,7 +457,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded bg-[#0A2E6E] hover:bg-[#0F52BA] text-white text-xs font-semibold uppercase tracking-wider transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded bg-[#0f52ba] hover:bg-[#0F52BA] text-white text-xs font-semibold uppercase tracking-wider transition disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>
@@ -546,8 +546,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 bg-[#0A2E6E] text-white rounded p-6 sm:p-8 space-y-4 border border-[#0F52BA]/40">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#6495ED] block">
+              <div className="lg:col-span-6 bg-[#0f52ba] text-white rounded p-6 sm:p-8 space-y-4 border border-[#0F52BA]/40">
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#eff2f8] block">
                   Why BizPulse Differs from Generic ChatGPT
                 </span>
                 <h3 className="text-xl font-bold text-white">
@@ -555,15 +555,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </h3>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[#CBD5E1]">
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#6495ED] shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-[#eef1f7] shrink-0 mt-0.5" />
                     <span><strong className="text-white">Never starts from blank:</strong> Remembers your 12-Capability scores, ledger cash/AR/AP, CRM pipeline, ROI models, and prior monthly reviews.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#6495ED] shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-[#ebeef4] shrink-0 mt-0.5" />
                     <span><strong className="text-white">Verified facts vs. assumptions:</strong> Never invents financial numbers — clearly marks missing figures as Insufficient Information.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#6495ED] shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-[#edf0f6] shrink-0 mt-0.5" />
                     <span><strong className="text-white">Challenges blind spots:</strong> Interactive &ldquo;Challenge Me&rdquo; mode tests decisions against your cash and staff capacity before you spend money.</span>
                   </li>
                 </ul>

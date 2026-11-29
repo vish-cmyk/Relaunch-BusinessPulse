@@ -611,21 +611,21 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </span>
                 <ol className="space-y-3 text-xs sm:text-sm text-[#0F172A]">
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded bg-[#0A2E6E] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
                     <div>
                       <strong className="block">Enter Your Business Profile &amp; 12 Health Checks</strong>
                       <span className="text-xs text-[#475569]">Takes ~10 minutes on a clean workspace (plus an optional Sample Demo Business to explore).</span>
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded bg-[#0A2E6E] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
                     <div>
                       <strong className="block">Generate Your Profit, Cash &amp; Sustainability Plan</strong>
                       <span className="text-xs text-[#475569]">Upload financials if available, review your 30/60/90-day plan, and lock your Joining Baseline.</span>
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded bg-[#0A2E6E] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
                     <div>
                       <strong className="block">Run Weekly Pulses, Coach Chats &amp; Monthly Reviews</strong>
                       <span className="text-xs text-[#475569]">Stay on Free Trial or upgrade to a monthly NZD plan whenever you need higher allowances or multiple businesses.</span>

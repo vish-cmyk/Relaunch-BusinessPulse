@@ -12,6 +12,7 @@ import {
   Check,
   Edit3,
   FolderOpen,
+  Target,
 } from 'lucide-react';
 import { CaseRecord } from '../types/bizpulse';
 
@@ -72,12 +73,13 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
 
   return (
     <div className="bg-[#F1F5F9] border-b border-[#0F172A]/10 text-xs text-[#0F172A] py-2 px-4 sm:px-6 lg:px-8 print:hidden">
-      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div className="max-w-7xl mx-auto space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
         {/* Active Business Selector & Resume Dropdown */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[#0F172A]/60 font-mono uppercase tracking-[0.12em] text-[10px] flex items-center gap-1.5 whitespace-nowrap">
+          <span className="text-[#0F172A]/65 font-mono uppercase tracking-[0.12em] text-[10px] flex items-center gap-1.5 whitespace-nowrap">
             <Building2 className="w-3.5 h-3.5 text-[#0F52BA]" />
-            <span>Business Session</span>
+            <span>Active Business</span>
           </span>
 
           <div className="relative">
@@ -227,6 +229,10 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
             )}
           </div>
 
+          <span className="hidden md:inline-flex items-center px-2 py-1 rounded bg-white border border-[#0F172A]/10 text-[11px] font-medium text-[#475569] whitespace-nowrap">
+            {activeCase.profile.industry} · {activeCase.profile.currency}
+          </span>
+
           {lastSavedAt && (
             <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#15803D] font-medium whitespace-nowrap">
               <Check className="w-3 h-3" />
@@ -296,6 +302,27 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
             <span className="hidden xl:inline">Import</span>
             <input type="file" accept=".json" onChange={handleFileImport} className="hidden" />
           </label>
+        </div>
+        </div>
+
+        {/* Clean Business Context Strip: Industry, Currency & Business Goal */}
+        <div className="pt-1.5 border-t border-[#0F172A]/8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-[#475569]">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <Target className="w-3.5 h-3.5 text-[#F5761A] shrink-0" />
+            <span className="font-mono uppercase tracking-wider text-[10px] font-semibold text-[#0F172A]/70 shrink-0">
+              Goal:
+            </span>
+            <span
+              className="text-[#0F172A] font-medium truncate"
+              title={activeCase.profile.primaryObjective || 'No business goal entered yet'}
+            >
+              {activeCase.profile.primaryObjective?.trim() ||
+                'No business goal set yet — use Re-enter Essentials to define your target.'}
+            </span>
+          </div>
+          <span className="md:hidden text-[11px] font-medium text-[#475569] shrink-0">
+            {activeCase.profile.industry} · {activeCase.profile.currency}
+          </span>
         </div>
       </div>
 

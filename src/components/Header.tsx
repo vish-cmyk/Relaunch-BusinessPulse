@@ -174,29 +174,24 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-white print:hidden">
-      {/* Top Architectural Header Bar */}
+      {/* Top Architectural Header Bar (shared brand lockup with public landing page) */}
       <div className="bg-white text-[#0F172A] border-b border-[#0F172A]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex items-center justify-between gap-3">
           {/* Brand Lockup */}
-          <div className="flex items-center space-x-3 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#0A2E6E] flex items-center justify-center text-white font-bold text-sm sm:text-base shrink-0 border-b-2 border-[#F5761A]">
               BP
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span
-                  className="font-bold text-sm sm:text-base text-[#0F172A] tracking-tight whitespace-nowrap"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-                >
-                  RELAUNCH BIZPULSE <span className="font-light text-[#0F172A]/45">OS</span>
-                </span>
-                <span className="hidden lg:inline-block text-[11px] text-[#475569] whitespace-nowrap">
-                  · {activeProfile.industry} · {activeProfile.currency}
-                </span>
-              </div>
-              <p className="hidden sm:block text-xs text-[#475569] mt-0.5 truncate max-w-md">
-                Active Business: <strong className="text-[#0F172A]">{activeProfile.name || 'Unnamed Business'}</strong>
-              </p>
+            <div className="flex flex-col min-w-0">
+              <span
+                className="font-bold text-base sm:text-lg text-[#0F172A] tracking-tight leading-none whitespace-nowrap"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                BizPulse
+              </span>
+              <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1 whitespace-nowrap">
+                RELAUNCH
+              </span>
             </div>
           </div>
 

@@ -1079,7 +1079,7 @@ function BizPulseWorkspace() {
       <footer className="bg-white border-t border-[#0F172A]/10 py-5 text-center text-xs text-[#475569] print:hidden">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
           <span>
-            Relaunch BizPulse © 2026 • Executive Coaching &amp; Diagnostic OS
+            <strong className="text-[#0F172A]">BizPulse</strong> · RELAUNCH · Continuum Limited © 2026
           </span>
           <div className="flex flex-wrap items-center gap-3">
             <button

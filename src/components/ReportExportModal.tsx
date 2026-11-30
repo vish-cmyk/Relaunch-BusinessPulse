@@ -120,7 +120,7 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
       // Slide 1: Title Slide
       const slide1 = pres.addSlide();
       slide1.background = { color: '071936' };
-      slide1.addText('Relaunch BizPulse • Executive Coaching & Diagnostic OS', {
+      slide1.addText('BizPulse by RELAUNCH • Executive Business Health & Action Report', {
         x: 0.8,
         y: 1.0,
         fontSize: 13,
@@ -344,7 +344,7 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
     </linearGradient>
   </defs>
   <rect width="900" height="790" fill="url(#bg)"/>
-  <text x="40" y="48" fill="#6495ED" font-size="16" font-weight="bold">Relaunch BizPulse • Executive Health Infographic</text>
+  <text x="40" y="48" fill="#6495ED" font-size="16" font-weight="bold">BizPulse by RELAUNCH • Executive Health Infographic</text>
   <text x="40" y="80" fill="#FFFFFF" font-size="24" font-weight="bold">${safeName}</text>
   <text x="40" y="106" fill="#CBD5E1" font-size="13">${safeIndustry} • ${safeCountry} (${safeCurrency}) • Case: ${safeCaseId}</text>
 

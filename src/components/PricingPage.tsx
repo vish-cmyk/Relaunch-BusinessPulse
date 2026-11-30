@@ -110,24 +110,24 @@ export const PricingPage: React.FC<PricingPageProps> = ({
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         {/* Section Heading & Clear Value Proposition */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#f7f0f0] text-[#050404] pb-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#0F172A]/12 text-[#0F172A] pb-7">
           <div className="space-y-3 max-w-3xl">
-            <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#0e0e0e] font-semibold block">
+            <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#0F52BA] font-semibold block">
               Transparent Membership Plans · New Zealand Dollars
             </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#1d1c1c] tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-4xl font-bold text-[#071936] tracking-tight leading-tight">
               Permanent Free Access. Upgrade Only When Your Business Needs More Capacity.
             </h2>
-            <p className="text-sm sm:text-base text-[#09090a] leading-relaxed max-w-2xl">
-              Start on <strong className="text-[#1a1919] font-semibold">Free Forever</strong> with zero expiry and zero obligation. Paid plans are optional and progressively unlock deeper financial analysis, CRM, ROI scenarios, reporting, and ongoing reviews.
+            <p className="text-sm sm:text-base text-[#334155] leading-relaxed max-w-2xl">
+              Start on <strong className="text-[#071936] font-semibold">Free Forever</strong> with zero expiry and zero obligation. Paid plans are optional and progressively unlock deeper financial analysis, CRM, ROI scenarios, reporting, and ongoing reviews.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#DCE8FC] font-medium shrink-0">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#0A2E6E] font-semibold shrink-0">
             <span>Free Never Expires</span>
-            <span aria-hidden="true" className="text-[#6495ED]">·</span>
+            <span aria-hidden="true" className="text-[#F5761A]">·</span>
             <span>No Card Required</span>
-            <span aria-hidden="true" className="text-[#6495ED]">·</span>
+            <span aria-hidden="true" className="text-[#F5761A]">·</span>
             <span>Monthly Reset</span>
           </div>
         </div>

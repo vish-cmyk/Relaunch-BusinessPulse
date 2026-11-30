@@ -14,6 +14,8 @@ import {
   Users,
   TrendingUp,
   Layers,
+  Menu,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BIZPULSE_VISION, GROWTH_ROADMAP_PILLARS } from '../data/growthRoadmap';
@@ -36,6 +38,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
   const [validationError, setValidationError] = useState<string | null>(null);
   const [selectedPillarId, setSelectedPillarId] = useState<string>('all');
   const [preferredPlanLabel, setPreferredPlanLabel] = useState<string | null>(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const authPanelRef = useRef<HTMLDivElement | null>(null);
@@ -59,6 +62,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
   };
 
   const scrollToSection = (sectionId: string) => {
+    setMobileNavOpen(false);
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -131,9 +135,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans selection:bg-[#0F52BA]/20 selection:text-[#0F172A]">
-      {/* Top Bar (3-zone architectural header) */}
+      {/* Top Bar (3-zone architectural header shared with logged-in workspace) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-[#0F172A]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a
             href="#top"
             onClick={(e) => {
@@ -142,18 +146,23 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             }}
             className="flex items-center gap-3 whitespace-nowrap shrink-0"
           >
-            <span className="w-8 h-8 rounded bg-[#0A2E6E] text-white font-bold text-sm inline-flex items-center justify-center border-b-2 border-[#F5761A]">
+            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#0A2E6E] text-white font-bold text-sm sm:text-base inline-flex items-center justify-center border-b-2 border-[#F5761A] shrink-0">
               BP
             </span>
-            <span
-              className="font-bold text-base sm:text-lg tracking-tight text-[#0F172A]"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-            >
-              Relaunch BizPulse
+            <span className="flex flex-col">
+              <span
+                className="font-bold text-base sm:text-lg tracking-tight text-[#0F172A] leading-none"
+                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              >
+                BizPulse
+              </span>
+              <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1">
+                RELAUNCH
+              </span>
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-xs font-medium text-[#475569]" aria-label="Landing navigation">
+          <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-[#475569]" aria-label="Landing navigation">
             <button
               type="button"
               onClick={() => scrollToSection('who-its-for')}
@@ -163,10 +172,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             </button>
             <button
               type="button"
+              onClick={() => scrollToSection('platform-today')}
+              className="hover:text-[#0F172A] transition whitespace-nowrap shrink-0"
+            >
+              Membership
+            </button>
+            <button
+              type="button"
               onClick={() => scrollToSection('continuity-rhythm')}
               className="hover:text-[#0F172A] transition whitespace-nowrap shrink-0"
             >
-              Membership Continuity
+              Continuity
             </button>
             <button
               type="button"
@@ -184,16 +200,54 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             </button>
           </nav>
 
-          <div className="shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => focusAuthPanel(mode === 'register' ? 'signin' : 'register')}
+              onClick={() => focusAuthPanel('signin')}
+              className="px-3 py-2 rounded border border-[#0F52BA]/35 hover:bg-[#EDF3FD] text-[#0F52BA] text-xs font-semibold transition whitespace-nowrap shrink-0"
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => focusAuthPanel('register', 'Free Forever')}
               className="px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
             >
-              {mode === 'register' ? 'Sign In' : 'Get Started Free'}
+              Get Started Free
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen((prev) => !prev)}
+              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileNavOpen}
+              className="lg:hidden p-2 rounded border border-[#0F172A]/15 text-[#0F172A] hover:bg-[#F8FAFC] transition"
+            >
+              {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
+
+        {mobileNavOpen && (
+          <div className="lg:hidden border-t border-[#0F172A]/10 bg-white px-4 py-3 space-y-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-medium text-[#0F172A]">
+              <button type="button" onClick={() => scrollToSection('who-its-for')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+                Who It&apos;s For
+              </button>
+              <button type="button" onClick={() => scrollToSection('platform-today')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+                Membership
+              </button>
+              <button type="button" onClick={() => scrollToSection('continuity-rhythm')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+                Continuity
+              </button>
+              <button type="button" onClick={() => scrollToSection('membership-plans')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+                Plans &amp; Pricing
+              </button>
+              <button type="button" onClick={() => scrollToSection('development-roadmap')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] col-span-2 sm:col-span-1">
+                Platform Capabilities
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Public Hero + Auth Workspace Split */}
@@ -218,7 +272,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
                 <div className="space-y-3 text-sm sm:text-base text-[#475569] leading-relaxed max-w-2xl pt-1">
                   <p>
-                    Relaunch BizPulse is a practical business health, profit intelligence, and ongoing membership co-pilot built for busy owners — helping you spot cash-flow pressure, unbilled margin leakage, slow debtors, and owner bottlenecks before they turn into crises.
+                    <strong className="text-[#0F172A]">BizPulse</strong> (by RELAUNCH) is a practical business health, profit intelligence, and ongoing membership co-pilot built for busy owners — helping you spot cash-flow pressure, unbilled margin leakage, slow debtors, and owner bottlenecks before they turn into crises.
                   </p>
                   <p>
                     Unlike generic AI chat that forgets your business every session, BizPulse remembers your saved financials, 12-capability health baseline, CRM pipeline, ROI models, and monthly progress reviews.
@@ -784,7 +838,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
       {/* Quiet Footer */}
       <footer className="bg-white border-t border-[#0F172A]/10 py-6 text-xs text-[#475569]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span>Relaunch BizPulse © 2026 · SME Business Health, Profit Intelligence &amp; Continuity</span>
+          <span>
+            <strong className="text-[#0F172A]">BizPulse</strong> · RELAUNCH · Continuum Limited © 2026
+          </span>
           <span>Your Business. Your Opportunities. Your Next Move.</span>
         </div>
       </footer>

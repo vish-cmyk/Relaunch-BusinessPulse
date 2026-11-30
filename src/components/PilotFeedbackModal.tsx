@@ -112,7 +112,7 @@ export const PilotFeedbackModal: React.FC<PilotFeedbackModalProps> = ({
                 Invitation-Only Pilot Feedback
               </span>
               <h3 className="text-base sm:text-lg font-bold text-white">
-                Share Feedback on Relaunch BizPulse
+                Share Feedback on BizPulse
               </h3>
             </div>
           </div>

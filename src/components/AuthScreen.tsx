@@ -17,7 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BIZPULSE_VISION, GROWTH_ROADMAP_PILLARS } from '../data/growthRoadmap';
-import { PUBLIC_MEMBERSHIP_PLANS, MEMBERSHIP_BILLING_POLICIES } from '../data/membershipPlans';
+import { PricingPage } from './PricingPage';
 
 interface AuthScreenProps {
   onSuccess?: () => void;
@@ -190,7 +190,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               onClick={() => focusAuthPanel(mode === 'register' ? 'signin' : 'register')}
               className="px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
             >
-              {mode === 'register' ? 'Sign In' : 'Start Free Trial'}
+              {mode === 'register' ? 'Sign In' : 'Get Started Free'}
             </button>
           </div>
         </div>
@@ -205,10 +205,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569] font-mono uppercase tracking-widest">
                   <Compass className="w-3.5 h-3.5 text-[#0F52BA]" />
-                  <span>For Trades, Service Businesses &amp; Family SMEs (1–20 Staff)</span>
+                  <span className="text-[14px] font-bold">For Trades, Service Businesses &amp; Family SMEs (1–20 Staff)</span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#060606] leading-[1.08] max-w-2xl">
+                <h1 className="text-[27px] text-justify font-bold tracking-tight text-[#060606] leading-[1.08] w-[539.4px] max-w-full">
                   Understand your business. Find hidden opportunities. Improve cash flow. Make better decisions. Keep moving forward.
                 </h1>
 
@@ -230,18 +230,18 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => focusAuthPanel('register', 'Free Trial')}
+                  onClick={() => focusAuthPanel('register', 'Free Forever')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
-                  <span>Start Free Trial</span>
+                  <span>Get Started Free</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollToSection('membership-plans')}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded bg-white hover:bg-[#EDF3FD] text-[#0f52ba] border border-[#0f52ba] text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
-                  <span>Compare Plans (From NZ$0)</span>
+                  <span className="font-bold">Compare Plans (From NZ$0)</span>
                 </button>
               </div>
 
@@ -287,7 +287,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                     {mode === 'signin'
                       ? 'Sign In to Your Workspace'
                       : mode === 'register'
-                      ? 'Create Your Free Trial Account'
+                      ? 'Create Your Free Forever Account'
                       : 'Reset Your Password'}
                   </h2>
                 </div>
@@ -467,17 +467,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                     ) : mode === 'signin' ? (
                       <>
                         <span>Sign In to Workspace</span>
-                        <ArrowRight className="w-4 h-4 text-[#6495ED]" />
+                        <ArrowRight className="w-4 h-4 text-[#e8ecf3]" />
                       </>
                     ) : mode === 'register' ? (
                       <>
                         <span>Create Free Account &amp; Start</span>
-                        <ArrowRight className="w-4 h-4 text-[#6495ED]" />
+                        <ArrowRight className="w-4 h-4 text-[#e8ecf3]" />
                       </>
                     ) : (
                       <>
                         <span>Send Reset Link</span>
-                        <ArrowRight className="w-4 h-4 text-[#6495ED]" />
+                        <ArrowRight className="w-4 h-4 text-[#e8ecf3]" />
                       </>
                     )}
                   </button>
@@ -493,7 +493,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                         onClick={() => handleSwitchMode('register')}
                         className="text-[#0F52BA] hover:text-[#0A3D8F] font-bold transition"
                       >
-                        Start your Free Trial here
+                        Get started free here
                       </button>
                     </p>
                   ) : (
@@ -555,15 +555,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </h3>
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[#CBD5E1]">
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#eef1f7] shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-[#eef1f7] shrink-0 mt-0.5 [&_path]:font-bold" />
                     <span><strong className="text-white">Never starts from blank:</strong> Remembers your 12-Capability scores, ledger cash/AR/AP, CRM pipeline, ROI models, and prior monthly reviews.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#ebeef4] shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-[#ebeef4] shrink-0 mt-0.5 font-bold" />
                     <span><strong className="text-white">Verified facts vs. assumptions:</strong> Never invents financial numbers — clearly marks missing figures as Insufficient Information.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#edf0f6] shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-[#edf0f6] shrink-0 mt-0.5 [&_path]:font-bold" />
                     <span><strong className="text-white">Challenges blind spots:</strong> Interactive &ldquo;Challenge Me&rdquo; mode tests decisions against your cash and staff capacity before you spend money.</span>
                   </li>
                 </ul>
@@ -628,7 +628,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                     <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
                     <div>
                       <strong className="block">Run Weekly Pulses, Coach Chats &amp; Monthly Reviews</strong>
-                      <span className="text-xs text-[#475569]">Stay on Free Trial or upgrade to a monthly NZD plan whenever you need higher allowances or multiple businesses.</span>
+                      <span className="text-xs text-[#475569]">Stay on Free Forever with zero expiry, or upgrade to a monthly NZD plan whenever you need higher allowances or multiple businesses.</span>
                     </div>
                   </li>
                 </ol>
@@ -637,117 +637,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
           </div>
         </section>
 
-        {/* Pre-Registration Membership Plans & Billing Clarity */}
-        <section id="membership-plans" className="border-t border-[#0F172A]/10 bg-[#F8FAFC] py-14">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#0F172A]/10 pb-5">
-              <div className="space-y-1.5">
-                <span className="bizpulse-label block">Transparent Membership Plans (NZD)</span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
-                  Start Free, Upgrade Only When Your Business Needs More Capacity
-                </h2>
-              </div>
-              <span className="text-xs text-[#475569] font-medium">
-                No lock-in contracts · Cancel anytime · Data remains yours
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {PUBLIC_MEMBERSHIP_PLANS.map((plan) => (
-                <div
-                  key={plan.id}
-                  className={`rounded p-6 border flex flex-col justify-between space-y-5 ${
-                    plan.id === 'business_plus_monthly'
-                      ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
-                      : plan.highlight
-                      ? 'bg-white border-2 border-[#0F52BA] text-[#0F172A]'
-                      : 'bg-white border-[#0F172A]/12 text-[#0F172A]'
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <span
-                      className={`text-[10px] font-bold uppercase tracking-wider block ${
-                        plan.id === 'business_plus_monthly' ? 'text-[#6495ED]' : 'text-[#0F52BA]'
-                      }`}
-                    >
-                      {plan.badge}
-                    </span>
-                    <div>
-                      <h3 className="text-lg font-bold">{plan.name}</h3>
-                      <div className="mt-1 flex items-baseline gap-1 font-mono tabular-nums">
-                        <span className="text-2xl font-bold">NZ${plan.priceNzd}</span>
-                        <span
-                          className={`text-xs ${
-                            plan.id === 'business_plus_monthly' ? 'text-[#CBD5E1]' : 'text-[#475569]'
-                          }`}
-                        >
-                          {plan.priceNzd === 0 ? '/ month' : '/ month'}
-                        </span>
-                      </div>
-                      <p
-                        className={`text-xs mt-1.5 leading-relaxed ${
-                          plan.id === 'business_plus_monthly' ? 'text-[#CBD5E1]' : 'text-[#475569]'
-                        }`}
-                      >
-                        {plan.audience}
-                      </p>
-                    </div>
-
-                    <ul
-                      className={`space-y-2 text-xs pt-3 border-t ${
-                        plan.id === 'business_plus_monthly'
-                          ? 'border-white/15 text-[#E2E8F0]'
-                          : 'border-[#0F172A]/10 text-[#0F172A]'
-                      }`}
-                    >
-                      {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2">
-                          <Check
-                            className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                              plan.id === 'business_plus_monthly' ? 'text-[#6495ED]' : 'text-[#15803D]'
-                            }`}
-                          />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => focusAuthPanel('register', plan.name)}
-                    className={`w-full py-2.5 px-4 rounded text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap ${
-                      plan.id === 'business_plus_monthly'
-                        ? 'bg-[#0F52BA] hover:bg-[#0A3D8F] text-white'
-                        : plan.highlight
-                        ? 'bg-[#0A2E6E] hover:bg-[#0F52BA] text-white'
-                        : 'bg-[#F8FAFC] hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15'
-                    }`}
-                  >
-                    {plan.priceNzd === 0 ? 'Start Free Trial' : `Choose ${plan.name}`}
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <div className="bg-white border border-[#0F172A]/12 rounded p-5 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs text-[#475569]">
-              <div>
-                <strong className="text-[#0F172A] block mb-1">Monthly Allowance Behavior</strong>
-                <p className="leading-relaxed">{MEMBERSHIP_BILLING_POLICIES.allowancePolicy}</p>
-              </div>
-              <div>
-                <strong className="text-[#0F172A] block mb-1">Renewal &amp; Cancellation</strong>
-                <p className="leading-relaxed">{MEMBERSHIP_BILLING_POLICIES.cancellationPolicy}</p>
-              </div>
-              <div>
-                <strong className="text-[#0F172A] block mb-1">NZD Pricing &amp; GST Notice</strong>
-                <p className="leading-relaxed">
-                  {MEMBERSHIP_BILLING_POLICIES.currencyNotice} {MEMBERSHIP_BILLING_POLICIES.gstNotice}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* Redesigned Four-Tier Pricing & Comparison Page */}
+        <PricingPage onSelectPlan={(planName) => focusAuthPanel('register', planName)} />
 
         {/* Development Roadmap / Platform Capabilities Section */}
         <section
@@ -874,7 +765,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => focusAuthPanel('register', 'Free Trial')}
+                  onClick={() => focusAuthPanel('register', 'Free Forever')}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[#F5761A] hover:bg-[#E0650D] text-[#0F172A] text-xs font-bold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
                   <span>Start Your Free Diagnostic</span>

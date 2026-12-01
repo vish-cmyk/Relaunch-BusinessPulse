@@ -211,9 +211,34 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             <button
               type="button"
               onClick={() => focusAuthPanel('register', 'Free Forever')}
-              className="px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
+              className="group px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white inline-flex items-center gap-2.5 transition-colors duration-200 shadow-xs whitespace-nowrap shrink-0"
             >
-              Get Started Free
+              <strong className="text-xs font-semibold uppercase tracking-wider">
+                Get Started
+              </strong>
+              <i aria-hidden="true" className="h-4 w-px bg-white/30" />
+              <em className="relative inline-flex items-baseline gap-1.5 not-italic pb-1">
+                <i className="font-serif italic font-medium text-[13px] tracking-normal text-[#DCE8FC] leading-none transition-colors duration-200 group-hover:text-white">
+                  Always
+                </i>
+                <strong className="font-extrabold text-sm tracking-[0.1em] uppercase text-[#FFB37B] leading-none transition-transform duration-200 group-hover:scale-105">
+                  FREE
+                </strong>
+                <svg
+                  className="absolute -bottom-0.5 left-0 w-full h-2 text-[#F5761A] origin-left transition-transform duration-300 ease-out group-hover:scale-x-105 group-hover:translate-y-[0.5px]"
+                  viewBox="0 0 88 8"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    className="bizpulse-swoosh-path"
+                    d="M2 5.5C26 1.5 58 1.2 86 4.6"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </em>
             </button>
             <button
               type="button"

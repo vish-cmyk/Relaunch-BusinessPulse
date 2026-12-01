@@ -102,6 +102,30 @@
   color: rgba(15, 23, 42, 0.62);
 }
 
+@keyframes bizpulseSwooshDraw {
+  0% {
+    stroke-dashoffset: 90;
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.bizpulse-swoosh-path {
+  stroke-dasharray: 90;
+  stroke-dashoffset: 0;
+  animation: bizpulseSwooshDraw 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1), stroke 250ms ease, stroke-width 250ms ease;
+}
+
+.group:hover .bizpulse-swoosh-path {
+  stroke-dashoffset: -180;
+  stroke: #FFD1A3;
+  stroke-width: 2;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

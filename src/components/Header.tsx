@@ -160,7 +160,7 @@ export const Header: React.FC<HeaderProps> = ({
       ? 'Starter Plan'
       : isPilotMode
       ? 'Pilot Access'
-      : 'Free Trial';
+      : 'Free Forever';
 
   const remainingCoach = accountUsage?.remaining?.coachMessages;
   const activeTool = TOOL_TABS.find((t) => t.id === activeTab);

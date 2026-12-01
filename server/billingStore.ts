@@ -22,7 +22,7 @@ export interface PlanDefinition {
 export const SAAS_PLANS: Record<CanonicalTierId, PlanDefinition> = {
   free_trial: {
     tierId: 'free_trial',
-    planName: 'Free Trial',
+    planName: 'Free Forever',
     priceMonthlyNzd: 0,
     maxCustomCases: 1,
     coachMessagesPerMonth: 15,

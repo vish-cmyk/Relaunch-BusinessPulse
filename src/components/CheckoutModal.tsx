@@ -285,7 +285,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 {isPilotMode ? 'Invitation-Only Pilot Access · AI Allowances & Data Ownership' : 'Membership Plan, AI Allowances & Data Ownership'}
               </span>
               <h3 className="text-lg sm:text-xl font-bold text-white">
-                {isPilotMode && activeTierId === 'free_trial' ? 'Pilot Access (Free)' : sub?.planName || 'Free Trial'} · {userEmail || 'Authenticated Account'}
+                {isPilotMode && activeTierId === 'free_trial' ? 'Pilot Access (Free)' : sub?.planName || FREE_PLAN.name} · {userEmail || 'Authenticated Account'}
               </h3>
             </div>
           </div>
@@ -304,7 +304,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <strong>Payment Past Due: </strong>
-                Your latest renewal payment did not succeed, so AI allowances have temporarily reverted to Free Trial limits while all your saved business records remain safe. Update your card in Manage Billing to restore paid allowances.
+                Your latest renewal payment did not succeed, so AI allowances have temporarily reverted to Free Forever limits while all your saved business records remain safe. Update your card in Manage Billing to restore paid allowances.
               </div>
             </div>
           )}
@@ -314,7 +314,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <Info className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <strong>Cancellation Scheduled: </strong>
-                Your paid membership remains active until {new Date(sub.currentPeriodEnd).toLocaleDateString()} and will return to Free Trial limits after that date without deleting your saved data.
+                Your paid membership remains active until {new Date(sub.currentPeriodEnd).toLocaleDateString()} and will return to Free Forever limits after that date without deleting your saved data.
               </div>
             </div>
           )}
@@ -359,14 +359,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
           </div>
 
-          {/* Free Trial Baseline Strip */}
+          {/* Free Forever Baseline Strip */}
           <div className="p-4 rounded bg-[#F8FAFC] border border-[#0F172A]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
               <span className="font-bold text-[#0F172A] block">
-                Free Trial Plan (NZ$0 / month)
+                {FREE_PLAN.name} Plan (NZ$0 / month · No Expiry)
               </span>
               <span className="text-[#475569]">
-                1 private business workspace · 15 AI Coach/Challenge turns · 2 document audits · 3 diagnostic plans/reviews per month.
+                {FREE_PLAN.audience}
               </span>
             </div>
             {activeTierId === 'free_trial' && (

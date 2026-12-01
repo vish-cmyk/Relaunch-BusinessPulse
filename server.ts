@@ -14,11 +14,16 @@ import {
   SAAS_PLANS,
   normalizeTierId,
   isAdminEmail,
+  isAdminPrincipal,
+  resolveAccountLifecycleStatus,
   DurableSaasStore,
   getCurrentMonthKey,
   createEmptyMonthlyCounters,
   type UsageBucket,
   type ServerUserAccountState,
+  type AccountLifecycleStatus,
+  type AdminFeedbackStatus,
+  type ServerBusinessSummary,
 } from './server/billingStore';
 
 dotenv.config();
@@ -71,8 +76,12 @@ const billingModeResolved: 'live' | 'test' | 'unconfigured' =
     ? 'test'
     : 'unconfigured';
 
-function getOrInitUserState(uid: string, email?: string): ServerUserAccountState {
-  return saasStore.getOrInitUser(uid, email);
+function getOrInitUserState(
+  uid: string,
+  email?: string,
+  opts?: { displayName?: string; touchLogin?: boolean; registeredAt?: string }
+): ServerUserAccountState {
+  return saasStore.getOrInitUser(uid, email, opts);
 }
 
 async function syncUserStateFromAdminFirestore(uid: string): Promise<void> {
@@ -162,9 +171,19 @@ async function enforceAiQuota(
   }
 
   await syncUserStateFromAdminFirestore(uid);
+  const userState = getOrInitUserState(uid, email || undefined);
+  if (resolveAccountLifecycleStatus(userState) === 'suspended') {
+    return {
+      allowed: false,
+      statusCode: 403,
+      code: 'ACCOUNT_SUSPENDED',
+      error: 'This account has been suspended by an administrator. Contact Continuum Limited / RELAUNCH support.',
+      accountUsage: buildAccountUsageSummary(uid, stripeConfigured, email),
+    };
+  }
   const summary = buildAccountUsageSummary(uid, stripeConfigured, email);
 
-  // During invitation-only pilot phase (when Stripe billing is inactive), do not block testers on Free Trial caps;
+  // During invitation-only pilot phase (when Stripe billing is inactive), do not block testers on Free caps;
   // usage counters and per-minute anti-abuse rate limits remain active.
   if (!stripeConfigured) {
     return { allowed: true, accountUsage: summary };
@@ -246,7 +265,10 @@ async function requireAuth(req: AuthenticatedRequest, res: express.Response, nex
   try {
     const decodedToken = await adminAuth.verifyIdToken(idToken);
     req.user = decodedToken;
-    getOrInitUserState(decodedToken.uid, decodedToken.email);
+    getOrInitUserState(decodedToken.uid, decodedToken.email, {
+      displayName: typeof decodedToken.name === 'string' ? decodedToken.name : undefined,
+      touchLogin: true,
+    });
     next();
   } catch (err: any) {
     console.error('Server Firebase ID token verification failed:', err.message);
@@ -255,6 +277,33 @@ async function requireAuth(req: AuthenticatedRequest, res: express.Response, nex
       code: 'INVALID_TOKEN',
     });
   }
+}
+
+function isRequestAdmin(req: AuthenticatedRequest): boolean {
+  return isAdminPrincipal({
+    email: req.user?.email,
+    emailVerified: req.user?.email_verified,
+    adminClaim: req.user?.admin === true,
+  });
+}
+
+function requireAdmin(req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) {
+  if (!req.user || !isRequestAdmin(req)) {
+    return res.status(403).json({
+      error: 'Forbidden: Continuum Limited / RELAUNCH administrator access is required.',
+      code: 'ADMIN_REQUIRED',
+    });
+  }
+  next();
+}
+
+function sanitizeCsvCell(val: unknown): string {
+  const str = String(val ?? '');
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\n\r]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
 }
 
 function toSafeApiError(
@@ -884,7 +933,15 @@ COACHING & EVIDENCE RULES:
     try {
       const uid = req.user!.uid;
       await syncUserStateFromAdminFirestore(uid);
-      return res.json({ accountUsage: buildAccountUsageSummary(uid, isStripeConfigured, req.user?.email) });
+      return res.json({
+        accountUsage: saasStore.buildAccountUsageSummary(
+          uid,
+          isStripeConfigured,
+          billingModeResolved,
+          req.user?.email,
+          req.user?.admin === true
+        ),
+      });
     } catch (err: any) {
       console.error('Account usage read error:', err);
       const safe = toSafeApiError(err, 'Unable to load account usage summary.');
@@ -892,19 +949,332 @@ COACHING & EVIDENCE RULES:
     }
   });
 
-  app.get('/api/admin/metrics', requireAuth, async (req: AuthenticatedRequest, res) => {
-    if (!isAdminEmail(req.user?.email)) {
-      return res.status(403).json({ error: 'Forbidden: Founder/Admin access required.' });
+  app.post('/api/account/sync-profile-meta', requireAuth, (req: AuthenticatedRequest, res) => {
+    try {
+      const uid = req.user!.uid;
+      const caseId = String(req.body?.caseId || '').trim().slice(0, 120);
+      const name = String(req.body?.name || '').trim().slice(0, 140);
+      const industry = String(req.body?.industry || 'Other').trim().slice(0, 80);
+      const country = String(req.body?.country || 'New Zealand').trim().slice(0, 80);
+      const currency = String(req.body?.currency || 'NZD').trim().slice(0, 10);
+      const isDemonstrationCase = Boolean(req.body?.isDemonstrationCase || caseId === 'case-demo-msp-nz');
+      const ownerDisplayName = String(req.body?.ownerDisplayName || '').trim().slice(0, 120);
+
+      if (ownerDisplayName) {
+        const u = getOrInitUserState(uid, req.user?.email, { displayName: ownerDisplayName });
+        if (u.displayName !== ownerDisplayName) {
+          u.displayName = ownerDisplayName;
+          saasStore.save();
+        }
+      }
+
+      if (caseId) {
+        saasStore.recordBusinessSummary(uid, {
+          caseId,
+          name: name || 'Unnamed Business',
+          industry,
+          country,
+          currency,
+          isDemonstrationCase,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      return res.json({ synced: true });
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to sync profile summary.');
+      return res.status(safe.status).json({ error: safe.message });
     }
+  });
+
+  app.get('/api/admin/metrics', requireAuth, requireAdmin, async (_req: AuthenticatedRequest, res) => {
     return res.json({
       adminMetrics: saasStore.buildAdminMetricsSummary(),
     });
+  });
+
+  async function buildMergedAdminOverviewPayload() {
+    let authUsers: Array<{
+      uid: string;
+      email?: string;
+      displayName?: string;
+      registeredAt?: string;
+      lastLoginAt?: string;
+      adminClaim?: boolean;
+    }> = [];
+    const businessesByUid: Record<string, ServerBusinessSummary[]> = {};
+
+    if (hasAdminCredentials) {
+      try {
+        const listResult = await adminAuth.listUsers(1000);
+        authUsers = listResult.users.map((u) => ({
+          uid: u.uid,
+          email: u.email,
+          displayName: u.displayName,
+          registeredAt: u.metadata.creationTime ? new Date(u.metadata.creationTime).toISOString() : undefined,
+          lastLoginAt: u.metadata.lastSignInTime ? new Date(u.metadata.lastSignInTime).toISOString() : undefined,
+          adminClaim: Boolean(u.customClaims?.admin === true),
+        }));
+
+        // Strictly project ONLY safe business profile metadata (name, industry, country, currency, demo flag).
+        // Customer financial documents, ledgers, and private coaching chats are NEVER queried or exposed.
+        await Promise.all(
+          authUsers.map(async (au) => {
+            try {
+              const casesSnap = await adminDb
+                .collection('users')
+                .doc(au.uid)
+                .collection('cases')
+                .select('profile.name', 'profile.industry', 'profile.country', 'profile.currency', 'profile.isDemonstrationCase', 'updatedAt')
+                .get();
+              businessesByUid[au.uid] = casesSnap.docs.map((d) => {
+                const data = d.data() || {};
+                const prof = data.profile || {};
+                return {
+                  caseId: d.id,
+                  name: String(prof.name || 'Unnamed Business').slice(0, 140),
+                  industry: String(prof.industry || 'Other').slice(0, 80),
+                  country: String(prof.country || 'New Zealand').slice(0, 80),
+                  currency: String(prof.currency || 'NZD').slice(0, 10),
+                  isDemonstrationCase: Boolean(prof.isDemonstrationCase || d.id === 'case-demo-msp-nz'),
+                  updatedAt: String(data.updatedAt || new Date().toISOString()),
+                };
+              });
+            } catch {
+              // Ignore per-user case read notice
+            }
+          })
+        );
+      } catch (err: any) {
+        console.warn('Admin Firebase listUsers/case projection fallback to durable store:', err?.message || err);
+      }
+    }
+
+    return saasStore.buildAdminOverview({ authUsers, businessesByUid });
+  }
+
+  async function recordAdminAudit(
+    req: AuthenticatedRequest,
+    action: string,
+    details: string,
+    targetUid?: string,
+    targetEmail?: string
+  ) {
+    const entry = saasStore.addAuditLog({
+      adminUid: req.user!.uid,
+      adminEmail: req.user!.email || 'unknown-admin',
+      action,
+      targetUid,
+      targetEmail,
+      details,
+    });
+    if (hasAdminCredentials) {
+      await adminDb.collection('adminAuditLogs').doc(entry.id).set(entry).catch(() => {});
+    }
+    return entry;
+  }
+
+  app.get('/api/admin/overview', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const overview = await buildMergedAdminOverviewPayload();
+      const logView = req.query.log !== '0';
+      if (logView) {
+        const latestLog = overview.auditLogs?.[0];
+        const recentlyLogged =
+          latestLog &&
+          latestLog.action === 'VIEW_ADMIN_OVERVIEW' &&
+          latestLog.adminUid === req.user!.uid &&
+          Date.now() - new Date(latestLog.createdAt).getTime() < 60_000;
+        if (!recentlyLogged) {
+          await recordAdminAudit(
+            req,
+            'VIEW_ADMIN_OVERVIEW',
+            `Viewed administrator dashboard overview (${overview.totals.totalUsers} users, ${overview.totals.totalRegisteredBusinesses} businesses).`
+          );
+        }
+      }
+      return res.json({ overview: saasStore.buildAdminOverview({
+        authUsers: overview.users.map((u) => ({
+          uid: u.uid,
+          email: u.email,
+          displayName: u.displayName,
+          registeredAt: u.registeredAt,
+          lastLoginAt: u.lastLoginAt,
+          adminClaim: u.isAdmin,
+        })),
+        businessesByUid: Object.fromEntries(overview.users.map((u) => [u.uid, u.businesses])),
+      }) });
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to load administrator overview.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.patch('/api/admin/users/:uid/status', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const targetUid = String(req.params.uid || '').trim();
+      const status = String(req.body?.status || '').trim() as AccountLifecycleStatus;
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim().slice(0, 240) : undefined;
+
+      if (!targetUid) {
+        return res.status(400).json({ error: 'Target user ID is required.' });
+      }
+      if (!['active', 'inactive', 'suspended'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid account status. Use active, inactive, or suspended.' });
+      }
+      if (targetUid === req.user!.uid && status === 'suspended') {
+        return res.status(400).json({ error: 'You cannot suspend your own active administrator account.' });
+      }
+
+      const targetUser = saasStore.getOrInitUser(targetUid);
+      const updated = saasStore.setUserAccountStatus(targetUid, status, reason);
+      if (!updated) {
+        return res.status(404).json({ error: 'Target user account not found.' });
+      }
+
+      await persistUserStateToAdminFirestore(targetUid);
+      await recordAdminAudit(
+        req,
+        'UPDATE_ACCOUNT_STATUS',
+        `Updated account status to "${status}"${reason ? ` (${reason})` : ''}.`,
+        targetUid,
+        targetUser.email
+      );
+
+      return res.json({
+        updated: true,
+        uid: targetUid,
+        accountStatus: resolveAccountLifecycleStatus(updated),
+      });
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to update customer account status.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.patch('/api/admin/feedback/:feedbackId/status', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const feedbackId = String(req.params.feedbackId || '').trim();
+      const status = String(req.body?.status || '').trim() as AdminFeedbackStatus;
+      if (!['new', 'reviewed', 'planned', 'resolved'].includes(status)) {
+        return res.status(400).json({ error: 'Invalid feedback status.' });
+      }
+      const updated = saasStore.updateFeedbackStatus(
+        feedbackId,
+        status,
+        req.user?.email || 'admin'
+      );
+      if (!updated) {
+        return res.status(404).json({ error: 'Feedback entry not found.' });
+      }
+      await recordAdminAudit(
+        req,
+        'UPDATE_FEEDBACK_STATUS',
+        `Marked feedback ${feedbackId} as "${status}".`,
+        updated.uid,
+        updated.email
+      );
+      return res.json({ updated: true, entry: updated });
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to update feedback status.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.get('/api/admin/export.csv', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const overview = await buildMergedAdminOverviewPayload();
+      const search = String(req.query.search || '').trim().toLowerCase();
+      const planFilter = String(req.query.plan || 'all').trim();
+      const statusFilter = String(req.query.status || 'all').trim();
+
+      const filtered = overview.users.filter((u) => {
+        if (planFilter !== 'all' && u.planTierId !== planFilter) return false;
+        if (statusFilter !== 'all' && u.accountStatus !== statusFilter) return false;
+        if (search) {
+          const haystack = [
+            u.displayName,
+            u.email,
+            ...u.businesses.map((b) => `${b.name} ${b.industry} ${b.country}`),
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(search)) return false;
+        }
+        return true;
+      });
+
+      const headers = [
+        'User Name',
+        'Email',
+        'Role',
+        'Registered At',
+        'Last Login',
+        'Account Status',
+        'Subscription Plan',
+        'Custom Businesses',
+        'Business Names',
+        'Industries',
+        'Countries',
+        'AI Coach Used / Limit',
+        'Doc Audits Used / Limit',
+        'Diagnostics Used / Limit',
+        'Monthly Tokens',
+      ];
+
+      const rows = filtered.map((u) => {
+        const nonDemo = u.businesses.filter((b) => !b.isDemonstrationCase && b.caseId !== 'case-demo-msp-nz');
+        const list = nonDemo.length > 0 ? nonDemo : u.businesses;
+        return [
+          u.displayName,
+          u.email,
+          u.isAdmin ? 'Admin' : 'Customer',
+          u.registeredAt,
+          u.lastLoginAt,
+          u.accountStatus,
+          u.planName,
+          u.businessCount,
+          list.map((b) => b.name).join('; '),
+          Array.from(new Set(list.map((b) => b.industry).filter(Boolean))).join('; '),
+          Array.from(new Set(list.map((b) => b.country).filter(Boolean))).join('; '),
+          `${u.used.coachMessages}/${u.limits.coachMessagesPerMonth}`,
+          `${u.used.documentAudits}/${u.limits.documentAuditsPerMonth}`,
+          `${u.used.recommendations}/${u.limits.recommendationsPerMonth}`,
+          u.tokenUsage.totalTokens,
+        ]
+          .map(sanitizeCsvCell)
+          .join(',');
+      });
+
+      await recordAdminAudit(
+        req,
+        'EXPORT_REGISTRATION_SUMMARY_CSV',
+        `Exported registration summary CSV (${filtered.length} accounts).`
+      );
+
+      const csv = [headers.map(sanitizeCsvCell).join(','), ...rows].join('\n');
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="bizpulse-registrations-${new Date().toISOString().slice(0, 10)}.csv"`
+      );
+      return res.send(csv);
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to export registration summary.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
   });
 
   app.post('/api/account/check-case-limit', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const uid = req.user!.uid;
       await syncUserStateFromAdminFirestore(uid);
+      const userStateCheck = getOrInitUserState(uid, req.user?.email);
+      if (resolveAccountLifecycleStatus(userStateCheck) === 'suspended') {
+        return res.status(403).json({
+          error: 'This account has been suspended by an administrator.',
+          code: 'ACCOUNT_SUSPENDED',
+        });
+      }
       const summary = buildAccountUsageSummary(uid, isStripeConfigured, req.user?.email);
 
       const clientCustomIds = Array.isArray(req.body?.customCaseIds)
@@ -999,6 +1369,9 @@ COACHING & EVIDENCE RULES:
     try {
       const { caseId, businessName, userEmail, tierId } = req.body;
       const uid = req.user!.uid;
+      if (resolveAccountLifecycleStatus(getOrInitUserState(uid, req.user?.email)) === 'suspended') {
+        return res.status(403).json({ error: 'This account has been suspended by an administrator.' });
+      }
       const canonicalTier = normalizeTierId(tierId);
       if (canonicalTier === 'free_trial') {
         return res.status(400).json({ error: 'Please select Starter, Growth, or Business Plus for paid checkout.' });
@@ -2892,6 +3265,8 @@ Return strictly valid JSON with:
       const rawArea = String(req.body?.area || 'General Experience').trim().slice(0, 80);
       const rawComment = String(req.body?.comment || '').trim().slice(0, 2000);
       const rawCaseId = String(req.body?.caseId || '').trim().slice(0, 120);
+      const rawBusinessName = String(req.body?.businessName || '').trim().slice(0, 140);
+      const rawUserName = String(req.body?.userName || req.user?.name || '').trim().slice(0, 120);
       const ratingNum = Math.min(5, Math.max(1, Math.round(Number(req.body?.rating) || 5)));
 
       if (!rawComment) {
@@ -2902,10 +3277,13 @@ Return strictly valid JSON with:
         id: `fb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         uid,
         email: req.user?.email || undefined,
+        userName: rawUserName || undefined,
+        businessName: rawBusinessName || undefined,
         caseId: rawCaseId || undefined,
         area: rawArea || 'General Experience',
         rating: ratingNum,
         comment: rawComment,
+        status: 'new',
         createdAt: new Date().toISOString(),
       });
 

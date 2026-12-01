@@ -85,15 +85,34 @@ export interface MonthlyUsageCounters {
   requestCount: number;
 }
 
+export type AccountLifecycleStatus = 'active' | 'inactive' | 'suspended';
+export type AdminFeedbackStatus = 'new' | 'reviewed' | 'planned' | 'resolved';
+
+export interface ServerBusinessSummary {
+  caseId: string;
+  name: string;
+  industry: string;
+  country: string;
+  currency?: string;
+  isDemonstrationCase?: boolean;
+  updatedAt: string;
+}
+
 export interface ServerUserAccountState {
   uid: string;
   email?: string;
+  displayName?: string;
+  registeredAt?: string;
+  lastLoginAt?: string;
+  accountStatus?: AccountLifecycleStatus;
+  statusReason?: string;
   subscriptionTier: CanonicalTierId;
   subscriptionStatus: string;
   stripeCustomerId?: string | null;
   stripeSubscriptionId?: string | null;
   currentPeriodEnd?: string | null;
   ownedCaseIds: string[];
+  businessSummaries?: Record<string, ServerBusinessSummary>;
   monthlyUsage: Record<string, MonthlyUsageCounters>;
   updatedAt: string;
 }
@@ -102,10 +121,26 @@ export interface PilotFeedbackStoreRecord {
   id: string;
   uid: string;
   email?: string;
+  userName?: string;
+  businessName?: string;
   caseId?: string;
   area: string;
   rating: number;
   comment: string;
+  status?: AdminFeedbackStatus;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt: string;
+}
+
+export interface AdminAuditLogRecord {
+  id: string;
+  adminUid: string;
+  adminEmail: string;
+  action: string;
+  targetUid?: string;
+  targetEmail?: string;
+  details: string;
   createdAt: string;
 }
 
@@ -114,6 +149,7 @@ export interface PersistentSaasStoreData {
   caseOwners: Record<string, string>;
   processedWebhookEventIds: string[];
   pilotFeedback?: PilotFeedbackStoreRecord[];
+  adminAuditLogs?: AdminAuditLogRecord[];
 }
 
 export function getCurrentMonthKey(): string {
@@ -149,15 +185,40 @@ export function resolveEffectivePlan(userState: ServerUserAccountState): PlanDef
   return SAAS_PLANS.free_trial;
 }
 
+const DEFAULT_INITIAL_ADMIN_EMAILS = ['vish@relaunch.co.nz'];
+
 export function isAdminEmail(email?: string | null): boolean {
   if (!email) return false;
   const raw = process.env.ADMIN_EMAILS || '';
-  const allowed = raw
+  const configured = raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  if (allowed.length === 0) return false;
+  const allowed = configured.length > 0 ? configured : DEFAULT_INITIAL_ADMIN_EMAILS;
   return allowed.includes(email.trim().toLowerCase());
+}
+
+export function isAdminPrincipal(params?: {
+  email?: string | null;
+  emailVerified?: boolean;
+  adminClaim?: boolean;
+}): boolean {
+  if (!params) return false;
+  if (params.adminClaim === true) return true;
+  return isAdminEmail(params.email);
+}
+
+export function resolveAccountLifecycleStatus(userState: Partial<ServerUserAccountState>): AccountLifecycleStatus {
+  if (userState.accountStatus === 'suspended') return 'suspended';
+  if (userState.accountStatus === 'inactive') return 'inactive';
+  const lastSeenIso = userState.lastLoginAt || userState.updatedAt;
+  if (lastSeenIso) {
+    const ageMs = Date.now() - new Date(lastSeenIso).getTime();
+    if (Number.isFinite(ageMs) && ageMs > 30 * 24 * 60 * 60 * 1000) {
+      return 'inactive';
+    }
+  }
+  return 'active';
 }
 
 export class DurableSaasStore {
@@ -198,13 +259,22 @@ export class DurableSaasStore {
           pilotFeedback: Array.isArray(parsed?.pilotFeedback)
             ? parsed.pilotFeedback.slice(-500)
             : [],
+          adminAuditLogs: Array.isArray(parsed?.adminAuditLogs)
+            ? parsed.adminAuditLogs.slice(0, 1000)
+            : [],
         };
         return this.cached;
       }
     } catch (err: any) {
       console.warn('SaaS store read notice, starting fresh:', err?.message || err);
     }
-    this.cached = { users: {}, caseOwners: {}, processedWebhookEventIds: [], pilotFeedback: [] };
+    this.cached = {
+      users: {},
+      caseOwners: {},
+      processedWebhookEventIds: [],
+      pilotFeedback: [],
+      adminAuditLogs: [],
+    };
     return this.cached;
   }
 
@@ -223,30 +293,145 @@ export class DurableSaasStore {
     }
   }
 
-  getOrInitUser(uid: string, email?: string): ServerUserAccountState {
+  getOrInitUser(
+    uid: string,
+    email?: string,
+    opts?: { displayName?: string; touchLogin?: boolean; registeredAt?: string }
+  ): ServerUserAccountState {
     const state = this.load();
+    const nowIso = new Date().toISOString();
+    let changed = false;
+
     if (!state.users[uid]) {
       state.users[uid] = {
         uid,
         email,
+        displayName: opts?.displayName?.trim() || undefined,
+        registeredAt: opts?.registeredAt || nowIso,
+        lastLoginAt: nowIso,
+        accountStatus: 'active',
         subscriptionTier: 'free_trial',
         subscriptionStatus: 'free',
         stripeCustomerId: null,
         stripeSubscriptionId: null,
         currentPeriodEnd: null,
         ownedCaseIds: [],
+        businessSummaries: {},
         monthlyUsage: {},
-        updatedAt: new Date().toISOString(),
+        updatedAt: nowIso,
       };
-      this.save();
-    } else if (email && !state.users[uid].email) {
-      state.users[uid].email = email;
+      changed = true;
+    } else {
+      const existing = state.users[uid];
+      if (email && existing.email !== email) {
+        existing.email = email;
+        changed = true;
+      }
+      if (opts?.displayName?.trim() && !existing.displayName) {
+        existing.displayName = opts.displayName.trim().slice(0, 120);
+        changed = true;
+      }
+      if (!existing.registeredAt) {
+        existing.registeredAt = opts?.registeredAt || existing.updatedAt || nowIso;
+        changed = true;
+      }
+      if (!existing.accountStatus) {
+        existing.accountStatus = 'active';
+        changed = true;
+      }
+      if (opts?.touchLogin) {
+        const lastMs = existing.lastLoginAt ? new Date(existing.lastLoginAt).getTime() : 0;
+        if (!lastMs || Date.now() - lastMs > 5 * 60 * 1000) {
+          existing.lastLoginAt = nowIso;
+          changed = true;
+        }
+      }
     }
+
     const monthKey = getCurrentMonthKey();
     if (!state.users[uid].monthlyUsage[monthKey]) {
       state.users[uid].monthlyUsage[monthKey] = createEmptyMonthlyCounters();
+      changed = true;
+    }
+    if (changed) {
+      this.save();
     }
     return state.users[uid];
+  }
+
+  recordBusinessSummary(uid: string, summary: ServerBusinessSummary): void {
+    if (!uid || !summary?.caseId) return;
+    const userState = this.getOrInitUser(uid);
+    if (!userState.businessSummaries) {
+      userState.businessSummaries = {};
+    }
+    userState.businessSummaries[summary.caseId] = {
+      caseId: String(summary.caseId).slice(0, 120),
+      name: String(summary.name || 'Unnamed Business').trim().slice(0, 140),
+      industry: String(summary.industry || 'Other').trim().slice(0, 80),
+      country: String(summary.country || 'New Zealand').trim().slice(0, 80),
+      currency: summary.currency ? String(summary.currency).trim().slice(0, 10) : 'NZD',
+      isDemonstrationCase: Boolean(summary.isDemonstrationCase || summary.caseId === 'case-demo-msp-nz'),
+      updatedAt: summary.updatedAt || new Date().toISOString(),
+    };
+    if (!userState.ownedCaseIds.includes(summary.caseId)) {
+      userState.ownedCaseIds.push(summary.caseId);
+    }
+    this.save();
+  }
+
+  setUserAccountStatus(
+    uid: string,
+    status: AccountLifecycleStatus,
+    reason?: string
+  ): ServerUserAccountState | null {
+    const state = this.load();
+    const userState = state.users[uid];
+    if (!userState) return null;
+    userState.accountStatus = status;
+    userState.statusReason = reason ? String(reason).trim().slice(0, 240) : undefined;
+    userState.updatedAt = new Date().toISOString();
+    this.save();
+    return userState;
+  }
+
+  updateFeedbackStatus(
+    feedbackId: string,
+    status: AdminFeedbackStatus,
+    adminEmail: string
+  ): PilotFeedbackStoreRecord | null {
+    const state = this.load();
+    if (!Array.isArray(state.pilotFeedback)) return null;
+    const item = state.pilotFeedback.find((f) => f.id === feedbackId);
+    if (!item) return null;
+    item.status = status;
+    item.reviewedBy = adminEmail;
+    item.reviewedAt = new Date().toISOString();
+    this.save();
+    return item;
+  }
+
+  addAuditLog(entry: Omit<AdminAuditLogRecord, 'id' | 'createdAt'>): AdminAuditLogRecord {
+    const state = this.load();
+    if (!Array.isArray(state.adminAuditLogs)) {
+      state.adminAuditLogs = [];
+    }
+    const record: AdminAuditLogRecord = {
+      id: `adm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      adminUid: entry.adminUid,
+      adminEmail: entry.adminEmail,
+      action: entry.action,
+      targetUid: entry.targetUid,
+      targetEmail: entry.targetEmail,
+      details: String(entry.details || '').slice(0, 400),
+      createdAt: new Date().toISOString(),
+    };
+    state.adminAuditLogs.unshift(record);
+    if (state.adminAuditLogs.length > 1000) {
+      state.adminAuditLogs = state.adminAuditLogs.slice(0, 1000);
+    }
+    this.save();
+    return record;
   }
 
   hasProcessedWebhookEvent(eventId: string): boolean {
@@ -407,7 +592,8 @@ export class DurableSaasStore {
     uid: string,
     stripeConfigured: boolean,
     billingMode: 'live' | 'test' | 'unconfigured',
-    email?: string | null
+    email?: string | null,
+    adminClaim?: boolean
   ) {
     const userState = this.getOrInitUser(uid, email || undefined);
     const monthKey = getCurrentMonthKey();
@@ -457,8 +643,220 @@ export class DurableSaasStore {
         stripeConfigured,
         billingMode,
         pilotMode: !stripeConfigured,
-        isAdmin: isAdminEmail(email || userState.email),
+        isAdmin: isAdminPrincipal({ email: email || userState.email, adminClaim }),
+        accountStatus: resolveAccountLifecycleStatus(userState),
       },
+    };
+  }
+
+  buildAdminOverview(params?: {
+    authUsers?: Array<{
+      uid: string;
+      email?: string;
+      displayName?: string;
+      registeredAt?: string;
+      lastLoginAt?: string;
+      adminClaim?: boolean;
+    }>;
+    businessesByUid?: Record<string, ServerBusinessSummary[]>;
+  }) {
+    const state = this.load();
+    const monthKey = getCurrentMonthKey();
+    const USD_TO_NZD = 1.65;
+
+    const mergedUsers = new Map<string, ServerUserAccountState>();
+    for (const u of Object.values(state.users)) {
+      mergedUsers.set(u.uid, u);
+    }
+
+    const authExtrasByUid = new Map<
+      string,
+      { email?: string; displayName?: string; registeredAt?: string; lastLoginAt?: string; adminClaim?: boolean }
+    >();
+    for (const au of params?.authUsers || []) {
+      authExtrasByUid.set(au.uid, au);
+      if (!mergedUsers.has(au.uid)) {
+        mergedUsers.set(au.uid, {
+          uid: au.uid,
+          email: au.email,
+          displayName: au.displayName,
+          registeredAt: au.registeredAt || new Date().toISOString(),
+          lastLoginAt: au.lastLoginAt || au.registeredAt || new Date().toISOString(),
+          accountStatus: 'active',
+          subscriptionTier: 'free_trial',
+          subscriptionStatus: 'free',
+          stripeCustomerId: null,
+          stripeSubscriptionId: null,
+          currentPeriodEnd: null,
+          ownedCaseIds: [],
+          businessSummaries: {},
+          monthlyUsage: {},
+          updatedAt: au.lastLoginAt || au.registeredAt || new Date().toISOString(),
+        });
+      }
+    }
+
+    const tierCounts: Record<CanonicalTierId, number> = {
+      free_trial: 0,
+      starter_monthly: 0,
+      growth_monthly: 0,
+      business_plus_monthly: 0,
+    };
+
+    let totalRegisteredBusinesses = 0;
+    let totalDemoCases = 0;
+    let activeUsers = 0;
+    let inactiveUsers = 0;
+    let suspendedUsers = 0;
+    let monthlyAiRequests = 0;
+    let monthlyTokens = 0;
+    let monthlyCostUsd = 0;
+    let estimatedMonthlyMrrNzd = 0;
+
+    const users = Array.from(mergedUsers.values()).map((u) => {
+      const authExtra = authExtrasByUid.get(u.uid);
+      const email = u.email || authExtra?.email || 'No email recorded';
+      const displayName =
+        u.displayName ||
+        authExtra?.displayName ||
+        (email.includes('@') ? email.split('@')[0] : 'Workspace Owner');
+      const registeredAt = authExtra?.registeredAt || u.registeredAt || u.updatedAt;
+      const lastLoginAt = authExtra?.lastLoginAt || u.lastLoginAt || u.updatedAt;
+      const effectivePlan = resolveEffectivePlan(u);
+      const lifecycleStatus = resolveAccountLifecycleStatus({
+        ...u,
+        lastLoginAt,
+      });
+
+      tierCounts[effectivePlan.tierId] += 1;
+      if (effectivePlan.tierId !== 'free_trial') {
+        estimatedMonthlyMrrNzd += effectivePlan.priceMonthlyNzd;
+      }
+
+      if (lifecycleStatus === 'suspended') suspendedUsers += 1;
+      else if (lifecycleStatus === 'inactive') inactiveUsers += 1;
+      else activeUsers += 1;
+
+      const counters = u.monthlyUsage?.[monthKey] || createEmptyMonthlyCounters();
+      monthlyAiRequests += counters.requestCount || 0;
+      monthlyTokens += counters.totalTokens || 0;
+      monthlyCostUsd += counters.estimatedCostUsd || 0;
+
+      // Merge safe business summaries from local store + optional Admin Firestore projection
+      const bizMap = new Map<string, ServerBusinessSummary>();
+      for (const b of Object.values(u.businessSummaries || {})) {
+        bizMap.set(b.caseId, b);
+      }
+      for (const b of params?.businessesByUid?.[u.uid] || []) {
+        bizMap.set(b.caseId, b);
+      }
+      for (const cid of u.ownedCaseIds || []) {
+        if (!bizMap.has(cid)) {
+          bizMap.set(cid, {
+            caseId: cid,
+            name: cid === 'case-demo-msp-nz' ? 'Sample Demo Business' : 'Saved Business Workspace',
+            industry: cid === 'case-demo-msp-nz' ? 'IT & Managed Services' : 'Pending sync',
+            country: 'New Zealand',
+            currency: 'NZD',
+            isDemonstrationCase: cid === 'case-demo-msp-nz',
+            updatedAt: u.updatedAt,
+          });
+        }
+      }
+
+      const businesses = Array.from(bizMap.values()).sort((a, b) =>
+        (b.updatedAt || '').localeCompare(a.updatedAt || '')
+      );
+      const nonDemoCount = businesses.filter((b) => !b.isDemonstrationCase && b.caseId !== 'case-demo-msp-nz').length;
+      const demoCount = businesses.length - nonDemoCount;
+      totalRegisteredBusinesses += nonDemoCount;
+      totalDemoCases += demoCount;
+
+      return {
+        uid: u.uid,
+        displayName,
+        email,
+        registeredAt,
+        lastLoginAt,
+        accountStatus: lifecycleStatus,
+        statusReason: u.statusReason,
+        planTierId: effectivePlan.tierId,
+        planName: effectivePlan.planName,
+        subscriptionStatus: u.subscriptionStatus || 'free',
+        isAdmin: Boolean(authExtra?.adminClaim || isAdminEmail(email)),
+        used: {
+          coachMessages: counters.coachMessages,
+          documentAudits: counters.documentAudits,
+          recommendations: counters.recommendations,
+        },
+        limits: {
+          maxCustomCases: effectivePlan.maxCustomCases,
+          coachMessagesPerMonth: effectivePlan.coachMessagesPerMonth,
+          documentAuditsPerMonth: effectivePlan.documentAuditsPerMonth,
+          recommendationsPerMonth: effectivePlan.recommendationsPerMonth,
+        },
+        remaining: {
+          coachMessages: Math.max(0, effectivePlan.coachMessagesPerMonth - counters.coachMessages),
+          documentAudits: Math.max(0, effectivePlan.documentAuditsPerMonth - counters.documentAudits),
+          recommendations: Math.max(0, effectivePlan.recommendationsPerMonth - counters.recommendations),
+        },
+        tokenUsage: {
+          totalTokens: counters.totalTokens,
+          estimatedCostNzd: Number((counters.estimatedCostUsd * USD_TO_NZD).toFixed(4)),
+          requestCount: counters.requestCount,
+        },
+        businessCount: nonDemoCount,
+        businesses,
+      };
+    });
+
+    users.sort((a, b) => (b.lastLoginAt || '').localeCompare(a.lastLoginAt || ''));
+
+    const userLookup = new Map(users.map((u) => [u.uid, u]));
+    const feedback = (state.pilotFeedback || []).map((f) => {
+      const owner = userLookup.get(f.uid);
+      const matchedBiz = f.caseId ? owner?.businesses.find((b) => b.caseId === f.caseId) : undefined;
+      return {
+        id: f.id,
+        uid: f.uid,
+        email: f.email || owner?.email,
+        userName: f.userName || owner?.displayName,
+        businessName: f.businessName || matchedBiz?.name,
+        caseId: f.caseId,
+        area: f.area,
+        rating: f.rating,
+        comment: f.comment,
+        status: (f.status || 'new') as AdminFeedbackStatus,
+        reviewedBy: f.reviewedBy,
+        reviewedAt: f.reviewedAt,
+        createdAt: f.createdAt,
+      };
+    });
+
+    const openFeedbackCount = feedback.filter((f) => f.status === 'new').length;
+
+    return {
+      monthKey,
+      privacyNotice:
+        'Protected Mode: Customer financial documents, ledgers, and private AI coaching conversations are excluded from administrator views.',
+      totals: {
+        totalUsers: users.length,
+        totalRegisteredBusinesses,
+        totalDemoCases,
+        activeUsers,
+        inactiveUsers,
+        suspendedUsers,
+        totalFeedbackCount: feedback.length,
+        openFeedbackCount,
+        monthlyAiRequests,
+        monthlyTokens,
+        monthlyAiCostNzd: Number((monthlyCostUsd * USD_TO_NZD).toFixed(4)),
+        estimatedMonthlyMrrNzd,
+        tierCounts,
+      },
+      users,
+      feedback,
+      auditLogs: state.adminAuditLogs || [],
     };
   }
 

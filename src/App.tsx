@@ -20,6 +20,7 @@ import { CheckoutModal } from './components/CheckoutModal';
 import { PilotFeedbackModal } from './components/PilotFeedbackModal';
 import { AuthScreen } from './components/AuthScreen';
 import { GrowthRoadmapView } from './components/GrowthRoadmapView';
+import { AdminDashboardView } from './components/AdminDashboardView';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
 import {
@@ -51,7 +52,7 @@ import {
 import { calculateOverallHealth } from './services/healthScoring';
 import { mergeDiagnosticsIntoActionPlan } from './services/actionPlanEngine';
 import { apiFetchWithAuth } from './services/firebase';
-import { Database, AlertTriangle, RefreshCw, CheckCircle2, MessageSquarePlus } from 'lucide-react';
+import { Database, AlertTriangle, RefreshCw, CheckCircle2, MessageSquarePlus, Ban } from 'lucide-react';
 
 function BizPulseWorkspace() {
   const { currentUser, loading: authLoading, logout } = useAuth();
@@ -76,11 +77,40 @@ function BizPulseWorkspace() {
   const activeCaseRef = useRef<CaseRecord | null>(null);
   activeCaseRef.current = activeCase;
   const pendingSaveCountRef = useRef<number>(0);
+  const syncedProfileSigRef = useRef<Map<string, string>>(new Map());
 
   const showNotice = (msg: string) => {
     setWorkspaceNotice(msg);
     setTimeout(() => setWorkspaceNotice(null), 5000);
   };
+
+  const syncSafeProfileMeta = useCallback(
+    async (c: CaseRecord, force = false) => {
+      if (!currentUser || !c?.id) return;
+      const sig = `${c.profile.name}|${c.profile.industry}|${c.profile.country}|${c.profile.currency}|${c.profile.isDemonstrationCase ? '1' : '0'}`;
+      if (!force && syncedProfileSigRef.current.get(c.id) === sig) {
+        return;
+      }
+      syncedProfileSigRef.current.set(c.id, sig);
+      try {
+        await apiFetchWithAuth('/api/account/sync-profile-meta', {
+          method: 'POST',
+          body: {
+            caseId: c.id,
+            name: c.profile.name,
+            industry: c.profile.industry,
+            country: c.profile.country,
+            currency: c.profile.currency,
+            isDemonstrationCase: Boolean(c.profile.isDemonstrationCase),
+            ownerDisplayName: currentUser.displayName || undefined,
+          },
+        });
+      } catch {
+        // Non-blocking metadata sync
+      }
+    },
+    [currentUser]
+  );
 
   const refreshAccountUsage = useCallback(async () => {
     if (!currentUser) {
@@ -191,6 +221,9 @@ function BizPulseWorkspace() {
         }
 
         setCases(loadedCases);
+        loadedCases.forEach((c) => {
+          void syncSafeProfileMeta(c);
+        });
 
         const preferredId = localStorage.getItem(activeStorageKey);
         const currentActive = activeCaseRef.current;
@@ -238,6 +271,7 @@ function BizPulseWorkspace() {
       }
       setCases((prev) => prev.map((c) => (c.id === updatedCase.id ? updatedCase : c)));
       setLastSavedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      void syncSafeProfileMeta(updatedCase);
       if (announceSave) {
         showNotice(`Saved changes for "${updatedCase.profile.name}".`);
       }
@@ -815,6 +849,17 @@ function BizPulseWorkspace() {
         onImportJson={handleImportJson}
       />
 
+      {accountUsage?.subscription?.accountStatus === 'suspended' && (
+        <div className="bg-[#FEF2F2] border-b border-[#FECACA] px-4 py-2.5 text-xs text-[#B91C1C] print:hidden">
+          <div className="max-w-7xl mx-auto flex items-center gap-2 font-semibold">
+            <Ban className="w-4 h-4 shrink-0" />
+            <span>
+              Your account is currently suspended. Existing saved records remain intact, while AI coach, document audits, and new workspace creation are paused. Contact support@relaunch.co.nz for assistance.
+            </span>
+          </div>
+        </div>
+      )}
+
       {workspaceNotice && (
         <div className="bg-[#ECFDF5] border-b border-[#A7F3D0] px-4 py-2 text-xs text-[#15803D] print:hidden">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
@@ -1045,6 +1090,14 @@ function BizPulseWorkspace() {
           <GrowthRoadmapView
             businessName={activeCase.profile.name}
             onNavigateTab={(tab) => setActiveTab(tab)}
+          />
+        )}
+
+        {activeTab === 'admin' && accountUsage?.subscription?.isAdmin && (
+          <AdminDashboardView
+            currentUserUid={currentUser.uid}
+            currentUserEmail={currentUser.email}
+            onClose={() => setActiveTab('memo')}
           />
         )}
       </main>

@@ -62,7 +62,7 @@ export interface ApiFetchResult<T = any> {
 export async function apiFetchWithAuth<T = any>(
   url: string,
   options: {
-    method?: 'GET' | 'POST';
+    method?: 'GET' | 'POST' | 'PATCH';
     body?: any;
     timeoutMs?: number;
   } = {}

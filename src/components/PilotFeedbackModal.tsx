@@ -73,6 +73,7 @@ export const PilotFeedbackModal: React.FC<PilotFeedbackModalProps> = ({
           method: 'POST',
           body: {
             caseId: activeCase.id,
+            businessName: activeCase.profile.name,
             area,
             rating,
             comment: cleanComment,

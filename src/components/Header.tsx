@@ -21,6 +21,7 @@ import {
   X,
   Zap,
   MessageSquarePlus,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   AccountUsageSummary,
@@ -163,6 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
       : 'Free Forever';
 
   const remainingCoach = accountUsage?.remaining?.coachMessages;
+  const isAdmin = Boolean(accountUsage?.subscription?.isAdmin);
   const activeTool = TOOL_TABS.find((t) => t.id === activeTab);
   const activeTabInfo = ALL_TABS.find((t) => t.id === activeTab);
 
@@ -222,6 +224,22 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 <MessageSquarePlus className="w-3.5 h-3.5" />
                 <span className="hidden lg:inline">Pilot Feedback</span>
+              </button>
+            )}
+
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => handleSelectTab('admin')}
+                className={`hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 rounded border text-xs font-semibold transition whitespace-nowrap shrink-0 ${
+                  activeTab === 'admin'
+                    ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
+                    : 'bg-[#FFF4EC] hover:bg-[#FDE6D4] text-[#C25107] border-[#F5C5A3]'
+                }`}
+                title="Open BizPulse Administrator Dashboard (RELAUNCH / Continuum Limited)"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Admin</span>
               </button>
             )}
 
@@ -391,7 +409,8 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile Compact Current-Tab Strip */}
       <div className="md:hidden bg-[#F8FAFC] border-b border-[#0F172A]/10 px-4 py-1.5 flex items-center justify-between text-xs">
         <span className="font-semibold text-[#0F172A] truncate">
-          {activeTabInfo?.label || 'Workspace'} · {activeProfile.name || 'Active Business'}
+          {activeTab === 'admin' ? 'Administrator Dashboard' : activeTabInfo?.label || 'Workspace'} ·{' '}
+          {activeProfile.name || 'Active Business'}
         </span>
         {onOpenFeedbackModal && (
           <button
@@ -486,6 +505,20 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 );
               })}
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('admin')}
+                  className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-semibold text-left ${
+                    activeTab === 'admin'
+                      ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
+                      : 'bg-[#FFF4EC] text-[#C25107] border-[#F5C5A3]'
+                  }`}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>Admin Dashboard</span>
+                </button>
+              )}
               {onOpenCheckoutModal && (
                 <button
                   type="button"

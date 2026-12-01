@@ -418,7 +418,108 @@ export interface AccountUsageSummary {
     billingMode?: 'live' | 'test' | 'unconfigured';
     pilotMode?: boolean;
     isAdmin?: boolean;
+    accountStatus?: 'active' | 'inactive' | 'suspended';
   };
+}
+
+export type AccountLifecycleStatus = 'active' | 'inactive' | 'suspended';
+export type AdminFeedbackStatus = 'new' | 'reviewed' | 'planned' | 'resolved';
+
+export interface AdminBusinessSummary {
+  caseId: string;
+  name: string;
+  industry: string;
+  country: string;
+  currency?: string;
+  isDemonstrationCase?: boolean;
+  updatedAt: string;
+}
+
+export interface AdminUserSummary {
+  uid: string;
+  displayName: string;
+  email: string;
+  registeredAt: string;
+  lastLoginAt: string;
+  accountStatus: AccountLifecycleStatus;
+  statusReason?: string;
+  planTierId: 'free_trial' | 'starter_monthly' | 'growth_monthly' | 'business_plus_monthly';
+  planName: string;
+  subscriptionStatus: string;
+  isAdmin: boolean;
+  used: {
+    coachMessages: number;
+    documentAudits: number;
+    recommendations: number;
+  };
+  limits: {
+    maxCustomCases: number;
+    coachMessagesPerMonth: number;
+    documentAuditsPerMonth: number;
+    recommendationsPerMonth: number;
+  };
+  remaining: {
+    coachMessages: number;
+    documentAudits: number;
+    recommendations: number;
+  };
+  tokenUsage: {
+    totalTokens: number;
+    estimatedCostNzd: number;
+    requestCount: number;
+  };
+  businessCount: number;
+  businesses: AdminBusinessSummary[];
+}
+
+export interface AdminFeedbackItem {
+  id: string;
+  uid: string;
+  email?: string;
+  userName?: string;
+  businessName?: string;
+  caseId?: string;
+  area: string;
+  rating: number;
+  comment: string;
+  status: AdminFeedbackStatus;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt: string;
+}
+
+export interface AdminAuditLogItem {
+  id: string;
+  adminUid: string;
+  adminEmail: string;
+  action: string;
+  targetUid?: string;
+  targetEmail?: string;
+  details: string;
+  createdAt: string;
+}
+
+export interface AdminOverviewResponse {
+  monthKey: string;
+  privacyNotice: string;
+  totals: {
+    totalUsers: number;
+    totalRegisteredBusinesses: number;
+    totalDemoCases: number;
+    activeUsers: number;
+    inactiveUsers: number;
+    suspendedUsers: number;
+    totalFeedbackCount: number;
+    openFeedbackCount: number;
+    monthlyAiRequests: number;
+    monthlyTokens: number;
+    monthlyAiCostNzd: number;
+    estimatedMonthlyMrrNzd: number;
+    tierCounts: Record<'free_trial' | 'starter_monthly' | 'growth_monthly' | 'business_plus_monthly', number>;
+  };
+  users: AdminUserSummary[];
+  feedback: AdminFeedbackItem[];
+  auditLogs: AdminAuditLogItem[];
 }
 
 export type ReportFontFamily = 'sans' | 'serif' | 'mono';

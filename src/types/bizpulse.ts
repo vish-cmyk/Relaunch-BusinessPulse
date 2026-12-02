@@ -422,6 +422,22 @@ export interface AccountUsageSummary {
   };
 }
 
+export interface MfaStatusSummary {
+  mfaEnabled: boolean;
+  pendingSetup: boolean;
+  method: 'totp' | null;
+  enrolledAt?: string;
+  recoveryCodesRemaining: number;
+}
+
+export interface MfaSetupResponse {
+  qrCodeDataUrl: string;
+  manualEntryKey: string;
+  accountLabel: string;
+  issuer: string;
+  expiresAt: string;
+}
+
 export type AccountLifecycleStatus = 'active' | 'inactive' | 'suspended';
 export type AdminFeedbackStatus = 'new' | 'reviewed' | 'planned' | 'resolved';
 

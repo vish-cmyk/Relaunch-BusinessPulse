@@ -21,6 +21,7 @@ import { PilotFeedbackModal } from './components/PilotFeedbackModal';
 import { AuthScreen } from './components/AuthScreen';
 import { GrowthRoadmapView } from './components/GrowthRoadmapView';
 import { AdminDashboardView } from './components/AdminDashboardView';
+import { UserSecuritySection } from './components/UserSecuritySection';
 import {
   HowToUseGuide,
   BIZPULSE_GUIDE_STAGES,
@@ -1006,13 +1007,21 @@ function BizPulseWorkspace() {
       {/* Main Content Area (key={activeCase.id} enforces strict view isolation on switch/new case) */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'essentials' && (
-          <BusinessEssentialsView
-            key={`essentials-${activeCase.id}`}
-            profile={activeCase.profile}
-            onUpdateProfile={handleUpdateProfile}
-            onProceedToHealth={() => setActiveTab('health')}
-            onProceedToDocuments={() => setActiveTab('documents')}
-          />
+          <>
+            <BusinessEssentialsView
+              key={`essentials-${activeCase.id}`}
+              profile={activeCase.profile}
+              onUpdateProfile={handleUpdateProfile}
+              onProceedToHealth={() => setActiveTab('health')}
+              onProceedToDocuments={() => setActiveTab('documents')}
+            />
+            {currentUser && (
+              <UserSecuritySection
+                key={`security-${currentUser.uid}`}
+                accountStatus={accountUsage?.subscription?.accountStatus}
+              />
+            )}
+          </>
         )}
 
         {activeTab === 'health' && (

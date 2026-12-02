@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import type { UserMfaRecord } from './mfaService';
 
 export type CanonicalTierId =
   | 'free_trial'
@@ -114,6 +115,7 @@ export interface ServerUserAccountState {
   ownedCaseIds: string[];
   businessSummaries?: Record<string, ServerBusinessSummary>;
   monthlyUsage: Record<string, MonthlyUsageCounters>;
+  mfa?: UserMfaRecord;
   updatedAt: string;
 }
 
@@ -397,6 +399,10 @@ export class DurableSaasStore {
     return this.filePath;
   }
 
+  getDataDir(): string {
+    return path.dirname(this.filePath);
+  }
+
   resetCache(): void {
     this.cached = null;
   }
@@ -455,6 +461,19 @@ export class DurableSaasStore {
     if (!uid) return null;
     const state = this.load();
     return state.users[uid] || null;
+  }
+
+  getUserMfaRecord(uid: string): UserMfaRecord | null {
+    const user = this.getUser(uid);
+    return user?.mfa || null;
+  }
+
+  setUserMfaRecord(uid: string, email: string | undefined, mfa: UserMfaRecord): UserMfaRecord {
+    const user = this.getOrInitUser(uid, email);
+    user.mfa = mfa;
+    user.updatedAt = new Date().toISOString();
+    this.save();
+    return mfa;
   }
 
   getOrInitUser(

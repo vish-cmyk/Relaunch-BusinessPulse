@@ -38,6 +38,14 @@ import {
   resolveEffectivePlan,
 } from '../server/billingStore';
 import {
+  beginTotpEnrollment,
+  buildMfaStatusSummary,
+  buildTotpInstance,
+  decryptMfaSecret,
+  verifyAndActivateTotp,
+  verifyDisableTotp,
+} from '../server/mfaService';
+import {
   KPI_BUSINESS_TYPE_PRESETS,
   KPI_CATALOG,
   KPI_CATEGORIES,
@@ -783,5 +791,119 @@ test('12. Admin audit logs & user billing payloads validate required identifiers
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 });
+
+test('13. MFA enrollment generates QR image, encrypts secrets, verifies 6-digit TOTP, and blocks invalid/replayed attempts', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bizpulse-mfa-test-'));
+  try {
+    const storePath = path.join(tempDir, 'mfa-saas.json');
+    const store = new DurableSaasStore(storePath);
+    const keyMaterial = 'unit-test-mfa-key-material-32bytes';
+    const uid = 'owner-uid-mfa-1';
+    const email = 'owner@acme.co.nz';
+    const nowMs = 1_765_000_000_000;
+
+    store.getOrInitUser(uid, email);
+
+    // 1. Begin enrollment -> generates PNG QR code & encrypted pending secret (never plaintext)
+    const { nextRecord: pendingRecord, setupPayload } = await beginTotpEnrollment({
+      uid,
+      email,
+      keyMaterial,
+      dataDir: tempDir,
+      nowMs,
+    });
+    assert.ok(setupPayload.qrCodeDataUrl.startsWith('data:image/png;base64,'));
+    assert.ok(setupPayload.manualEntryKey.length >= 16);
+    assert.ok(pendingRecord.pendingSecretEncrypted);
+    assert.equal(pendingRecord.pendingSecretEncrypted?.includes(setupPayload.manualEntryKey), false);
+    assert.equal(decryptMfaSecret(pendingRecord.pendingSecretEncrypted!, keyMaterial, tempDir), setupPayload.manualEntryKey);
+    assert.equal(buildMfaStatusSummary(pendingRecord, nowMs).pendingSetup, true);
+    assert.equal(buildMfaStatusSummary(pendingRecord, nowMs).mfaEnabled, false);
+
+    // 2. Reject invalid 6-digit code
+    const badVerify = verifyAndActivateTotp({
+      record: pendingRecord,
+      code: '000000',
+      accountLabel: email,
+      keyMaterial,
+      dataDir: tempDir,
+      nowMs,
+    });
+    assert.equal(badVerify.ok, false);
+
+    // 3. Generate genuine RFC 6238 TOTP code & verify activation
+    const totp = buildTotpInstance(email, setupPayload.manualEntryKey);
+    const validCode = totp.generate({ timestamp: nowMs });
+    assert.match(validCode, /^\d{6}$/);
+
+    const activated = verifyAndActivateTotp({
+      record: pendingRecord,
+      code: validCode,
+      accountLabel: email,
+      keyMaterial,
+      dataDir: tempDir,
+      nowMs,
+    });
+    assert.equal(activated.ok, true);
+    assert.ok(activated.nextRecord?.enabled);
+    assert.equal(activated.recoveryCodes?.length, 8);
+    assert.equal(activated.nextRecord?.recoveryCodeHashes?.length, 8);
+    assert.equal('pendingSecretEncrypted' in activated.nextRecord!, false);
+
+    // Ensure recovery codes are hashed only (never plaintext in storage)
+    for (const rawCode of activated.recoveryCodes || []) {
+      assert.equal(
+        activated.nextRecord?.recoveryCodeHashes?.some((h) => h.hash === rawCode),
+        false
+      );
+    }
+
+    // 4. Persist to DurableSaasStore and verify billing/admin outputs never leak secrets
+    store.setUserMfaRecord(uid, email, activated.nextRecord!);
+    const billingDoc = buildFirestoreUserBillingDoc(store.getUser(uid)!);
+    assert.equal('mfa' in billingDoc, false);
+    const usageSummary = store.buildAccountUsageSummary(uid, false, 'unconfigured', email);
+    assert.equal('mfa' in usageSummary, false);
+
+    // 5. Reject disabling MFA without a valid code or with a replayed code from the same 30s window
+    const missingDisableCode = verifyDisableTotp({
+      record: activated.nextRecord,
+      code: '',
+      accountLabel: email,
+      keyMaterial,
+      dataDir: tempDir,
+      nowMs,
+    });
+    assert.equal(missingDisableCode.ok, false);
+
+    const replayDisable = verifyDisableTotp({
+      record: activated.nextRecord,
+      code: validCode,
+      accountLabel: email,
+      keyMaterial,
+      dataDir: tempDir,
+      nowMs,
+    });
+    assert.equal(replayDisable.ok, false);
+    assert.equal(replayDisable.errorCode, 'MFA_CODE_REPLAYED');
+
+    // 6. Valid next-window TOTP code disables MFA cleanly
+    const nextWindowMs = nowMs + 30_000;
+    const nextCode = totp.generate({ timestamp: nextWindowMs });
+    const disabled = verifyDisableTotp({
+      record: activated.nextRecord,
+      code: nextCode,
+      accountLabel: email,
+      keyMaterial,
+      dataDir: tempDir,
+      nowMs: nextWindowMs,
+    });
+    assert.equal(disabled.ok, true);
+    assert.equal(disabled.nextRecord?.enabled, false);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
 
 

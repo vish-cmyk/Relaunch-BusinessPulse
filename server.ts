@@ -27,6 +27,13 @@ import {
   type AdminFeedbackStatus,
   type ServerBusinessSummary,
 } from './server/billingStore';
+import {
+  beginTotpEnrollment,
+  buildMfaStatusSummary,
+  verifyAndActivateTotp,
+  verifyDisableTotp,
+  type UserMfaRecord,
+} from './server/mfaService';
 
 dotenv.config();
 
@@ -952,6 +959,197 @@ COACHING & EVIDENCE RULES:
     }
   });
 
+  async function loadUserMfaRecord(uid: string): Promise<UserMfaRecord | null> {
+    const localRecord = saasStore.getUserMfaRecord(uid);
+    if (!hasAdminCredentials) return localRecord;
+    try {
+      const snap = await adminDb.collection('userMfaSecrets').doc(uid).get();
+      if (snap.exists) {
+        const fsRecord = snap.data() as UserMfaRecord;
+        if (!localRecord || (fsRecord.updatedAt || '') > (localRecord.updatedAt || '')) {
+          saasStore.setUserMfaRecord(uid, undefined, fsRecord);
+          return fsRecord;
+        }
+      }
+    } catch (err: any) {
+      console.warn('Firestore MFA read notice:', err?.message || err);
+    }
+    return localRecord;
+  }
+
+  async function saveUserMfaRecord(
+    uid: string,
+    email: string | undefined,
+    record: UserMfaRecord
+  ): Promise<UserMfaRecord> {
+    const saved = saasStore.setUserMfaRecord(uid, email, record);
+    if (hasAdminCredentials) {
+      try {
+        await adminDb.collection('userMfaSecrets').doc(uid).set(saved);
+      } catch (err: any) {
+        console.warn('Firestore MFA write notice:', err?.message || err);
+      }
+    }
+    return saved;
+  }
+
+  app.get('/api/account/mfa/status', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const uid = req.user!.uid;
+      const record = await loadUserMfaRecord(uid);
+      return res.json({ mfa: buildMfaStatusSummary(record) });
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to load account security status.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.post('/api/account/mfa/setup', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const uid = req.user!.uid;
+      const userState = getOrInitUserState(uid, req.user?.email);
+      if (resolveAccountLifecycleStatus(userState) === 'suspended') {
+        return res.status(403).json({
+          error: 'Suspended accounts cannot modify multi-factor authentication settings.',
+          code: 'ACCOUNT_SUSPENDED',
+        });
+      }
+
+      const existingRecord = await loadUserMfaRecord(uid);
+      if (existingRecord?.enabled && existingRecord.secretEncrypted) {
+        return res.status(409).json({
+          error: 'Multi-factor authentication is already enabled on this account.',
+          code: 'MFA_ALREADY_ENABLED',
+          mfa: buildMfaStatusSummary(existingRecord),
+        });
+      }
+
+      const { nextRecord, setupPayload } = await beginTotpEnrollment({
+        uid,
+        email: req.user?.email,
+        existingRecord,
+        dataDir: saasStore.getDataDir(),
+      });
+
+      await saveUserMfaRecord(uid, req.user?.email, nextRecord);
+
+      return res.json({
+        setup: setupPayload,
+        mfa: buildMfaStatusSummary(nextRecord),
+      });
+    } catch (err: any) {
+      console.error('MFA Setup Error:', err);
+      const safe = toSafeApiError(err, 'Unable to generate authenticator QR setup.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.post('/api/account/mfa/verify-setup', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const uid = req.user!.uid;
+      const userState = getOrInitUserState(uid, req.user?.email);
+      if (resolveAccountLifecycleStatus(userState) === 'suspended') {
+        return res.status(403).json({
+          error: 'Suspended accounts cannot modify multi-factor authentication settings.',
+          code: 'ACCOUNT_SUSPENDED',
+        });
+      }
+
+      const existingRecord = await loadUserMfaRecord(uid);
+      const accountLabel = (req.user?.email && req.user.email.trim()) || uid;
+      const result = verifyAndActivateTotp({
+        record: existingRecord,
+        code: String(req.body?.code || ''),
+        accountLabel,
+        dataDir: saasStore.getDataDir(),
+      });
+
+      if (!result.ok || !result.nextRecord) {
+        if (result.nextRecord) {
+          await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
+        }
+        return res.status(result.errorCode === 'MFA_RATE_LIMITED' ? 429 : 400).json({
+          error: result.errorMessage || 'Verification failed.',
+          code: result.errorCode || 'INVALID_MFA_CODE',
+        });
+      }
+
+      await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
+      return res.json({
+        enabled: true,
+        mfa: buildMfaStatusSummary(result.nextRecord),
+        recoveryCodes: result.recoveryCodes || [],
+      });
+    } catch (err: any) {
+      console.error('MFA Verification Error:', err);
+      const safe = toSafeApiError(err, 'Unable to verify authenticator code.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.post('/api/account/mfa/cancel-setup', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const uid = req.user!.uid;
+      const existingRecord = await loadUserMfaRecord(uid);
+      if (existingRecord && !existingRecord.enabled) {
+        const cleared: UserMfaRecord = {
+          enabled: false,
+          method: 'totp',
+          failedAttempts: existingRecord.failedAttempts || [],
+          updatedAt: new Date().toISOString(),
+        };
+        await saveUserMfaRecord(uid, req.user?.email, cleared);
+        return res.json({ canceled: true, mfa: buildMfaStatusSummary(cleared) });
+      }
+      return res.json({ canceled: false, mfa: buildMfaStatusSummary(existingRecord) });
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to cancel MFA setup.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.post('/api/account/mfa/disable', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const uid = req.user!.uid;
+      const userState = getOrInitUserState(uid, req.user?.email);
+      if (resolveAccountLifecycleStatus(userState) === 'suspended') {
+        return res.status(403).json({
+          error: 'Suspended accounts cannot modify multi-factor authentication settings.',
+          code: 'ACCOUNT_SUSPENDED',
+        });
+      }
+
+      const existingRecord = await loadUserMfaRecord(uid);
+      const accountLabel = (req.user?.email && req.user.email.trim()) || uid;
+      const result = verifyDisableTotp({
+        record: existingRecord,
+        code: typeof req.body?.code === 'string' ? req.body.code : '',
+        accountLabel,
+        dataDir: saasStore.getDataDir(),
+      });
+
+      if (!result.ok || !result.nextRecord) {
+        if (result.nextRecord) {
+          await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
+        }
+        return res.status(result.errorCode === 'MFA_RATE_LIMITED' ? 429 : 400).json({
+          error: result.errorMessage || 'Unable to disable MFA.',
+          code: result.errorCode || 'INVALID_MFA_CODE',
+        });
+      }
+
+      await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
+      return res.json({
+        disabled: true,
+        mfa: buildMfaStatusSummary(result.nextRecord),
+      });
+    } catch (err: any) {
+      console.error('MFA Disable Error:', err);
+      const safe = toSafeApiError(err, 'Unable to disable multi-factor authentication.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
   app.post('/api/account/sync-profile-meta', requireAuth, (req: AuthenticatedRequest, res) => {
     try {
       const uid = req.user!.uid;
@@ -1376,6 +1574,7 @@ COACHING & EVIDENCE RULES:
             await docSnap.ref.delete();
           }
           await adminDb.collection('users').doc(uid).collection('account').doc('billing').delete().catch(() => {});
+          await adminDb.collection('userMfaSecrets').doc(uid).delete().catch(() => {});
           await adminDb.collection('users').doc(uid).delete().catch(() => {});
           await adminAuth.deleteUser(uid).catch(() => {});
         } catch (adminErr: any) {

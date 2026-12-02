@@ -227,43 +227,43 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* Executive Admin Banner */}
       <div className="bizpulse-hero-gradient text-white rounded border border-[#0F172A]/15 p-6 sm:p-7 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#6495ED] font-semibold">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-[#6495ED] font-semibold">
               <ShieldCheck className="w-4 h-4 text-[#F5761A]" />
               <span>Continuum Limited · RELAUNCH Governance</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
               BizPulse Administrator Dashboard
             </h1>
-            <p className="text-xs sm:text-sm text-[#CBD5E1]">
+            <p className="text-sm text-[#CBD5E1]">
               Role-gated operational oversight for <strong className="text-white">{currentUserEmail}</strong> — active independently of your customer subscription tier.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => loadOverview(true)}
               disabled={loading}
-              className="px-3.5 py-2 rounded bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition"
+              className="px-4 py-2.5 rounded bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-semibold inline-flex items-center gap-2 transition"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
             <button
               type="button"
               onClick={handleExportCsv}
               disabled={isExporting || !overview}
-              className="px-3.5 py-2 rounded bg-[#F5761A] hover:bg-[#E0650D] disabled:opacity-50 text-[#071936] text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 transition"
+              className="px-4 py-2.5 rounded bg-[#F5761A] hover:bg-[#E0650D] disabled:opacity-50 text-[#071936] text-sm font-bold uppercase tracking-wider inline-flex items-center gap-2 transition"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-4 h-4" />
               <span>{isExporting ? 'Exporting...' : 'Export Summary CSV'}</span>
             </button>
             {onClose && (
               <button
                 type="button"
                 onClick={onClose}
-                className="px-3.5 py-2 rounded bg-white text-[#0A2E6E] hover:bg-[#EDF3FD] text-xs font-bold transition"
+                className="px-4 py-2.5 rounded bg-white text-[#0A2E6E] hover:bg-[#EDF3FD] text-sm font-bold transition"
               >
                 Back to Workspace
               </button>
@@ -272,8 +272,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         </div>
 
         {/* Strict Privacy Safeguard Strip */}
-        <div className="bg-white/10 border border-white/15 rounded px-4 py-2.5 flex items-start sm:items-center gap-2.5 text-xs text-[#E2E8F0]">
-          <FileLock2 className="w-4 h-4 text-[#6495ED] shrink-0 mt-0.5 sm:mt-0" />
+        <div className="bg-white/10 border border-white/15 rounded px-4 py-3 flex items-start sm:items-center gap-3 text-sm text-[#E2E8F0]">
+          <FileLock2 className="w-5 h-5 text-[#6495ED] shrink-0 mt-0.5 sm:mt-0" />
           <span>
             <strong className="text-white">Privacy Protection Enforced:</strong> Customer financial documents, ledgers, and private AI coaching conversations are strictly excluded from administrator views and exports by default.
           </span>
@@ -297,15 +297,15 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       {/* KPI Cards */}
       {overview && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border border-[#0F172A]/12 rounded p-4 space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-[#475569] font-semibold">
+          <div className="bg-white border border-[#0F172A]/12 rounded p-5 space-y-2">
+            <div className="flex items-center justify-between text-sm text-[#475569] font-semibold">
               <span>Registered Users</span>
               <Users className="w-4 h-4 text-[#0F52BA]" />
             </div>
-            <div className="text-2xl font-bold font-mono text-[#071936] tabular-nums">
+            <div className="text-3xl font-bold font-mono text-[#071936] tabular-nums">
               {overview.totals.totalUsers}
             </div>
-            <div className="text-[11px] text-[#475569] flex flex-wrap gap-x-2">
+            <div className="text-xs text-[#475569] flex flex-wrap gap-x-2">
               <span className="text-[#15803D] font-semibold">{overview.totals.activeUsers} active</span>
               <span>·</span>
               <span className="text-[#B45309]">{overview.totals.inactiveUsers} inactive</span>
@@ -314,41 +314,41 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             </div>
           </div>
 
-          <div className="bg-white border border-[#0F172A]/12 rounded p-4 space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-[#475569] font-semibold">
+          <div className="bg-white border border-[#0F172A]/12 rounded p-5 space-y-2">
+            <div className="flex items-center justify-between text-sm text-[#475569] font-semibold">
               <span>Registered Businesses</span>
               <Building2 className="w-4 h-4 text-[#0F52BA]" />
             </div>
-            <div className="text-2xl font-bold font-mono text-[#071936] tabular-nums">
+            <div className="text-3xl font-bold font-mono text-[#071936] tabular-nums">
               {overview.totals.totalRegisteredBusinesses}
             </div>
-            <div className="text-[11px] text-[#475569] tabular-nums">
-              Plus {overview.totals.totalDemoCases} demo sandbox case(s) · Plans: F:{overview.totals.tierCounts.free_trial} S:{overview.totals.tierCounts.starter_monthly} G:{overview.totals.tierCounts.growth_monthly} B+:{overview.totals.tierCounts.business_plus_monthly}
+            <div className="text-xs text-[#475569] tabular-nums">
+              Plus {overview.totals.totalDemoCases} demo case(s) · F:{overview.totals.tierCounts.free_trial} S:{overview.totals.tierCounts.starter_monthly} G:{overview.totals.tierCounts.growth_monthly} B+:{overview.totals.tierCounts.business_plus_monthly}
             </div>
           </div>
 
-          <div className="bg-white border border-[#0F172A]/12 rounded p-4 space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-[#475569] font-semibold">
+          <div className="bg-white border border-[#0F172A]/12 rounded p-5 space-y-2">
+            <div className="flex items-center justify-between text-sm text-[#475569] font-semibold">
               <span>Monthly AI Usage ({overview.monthKey})</span>
               <Activity className="w-4 h-4 text-[#0F52BA]" />
             </div>
-            <div className="text-2xl font-bold font-mono text-[#071936] tabular-nums">
+            <div className="text-3xl font-bold font-mono text-[#071936] tabular-nums">
               {overview.totals.monthlyAiRequests.toLocaleString()} calls
             </div>
-            <div className="text-[11px] text-[#475569] tabular-nums">
+            <div className="text-xs text-[#475569] tabular-nums">
               {overview.totals.monthlyTokens.toLocaleString()} tokens · Est. NZ${overview.totals.monthlyAiCostNzd.toFixed(2)}
             </div>
           </div>
 
-          <div className="bg-white border border-[#0F172A]/12 rounded p-4 space-y-1.5">
-            <div className="flex items-center justify-between text-xs text-[#475569] font-semibold">
+          <div className="bg-white border border-[#0F172A]/12 rounded p-5 space-y-2">
+            <div className="flex items-center justify-between text-sm text-[#475569] font-semibold">
               <span>Customer Feedback</span>
               <MessageSquare className="w-4 h-4 text-[#F5761A]" />
             </div>
-            <div className="text-2xl font-bold font-mono text-[#071936] tabular-nums">
+            <div className="text-3xl font-bold font-mono text-[#071936] tabular-nums">
               {overview.totals.totalFeedbackCount}
             </div>
-            <div className="text-[11px] text-[#475569]">
+            <div className="text-xs text-[#475569]">
               <strong className="text-[#0F52BA]">{overview.totals.openFeedbackCount}</strong> awaiting review
             </div>
           </div>
@@ -357,12 +357,12 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
       {/* Sub-Navigation + Search/Filters */}
       <div className="bg-white border border-[#0F172A]/12 rounded overflow-hidden">
-        <div className="border-b border-[#0F172A]/10 px-4 sm:px-6 pt-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#F8FAFC]">
-          <div className="flex items-center gap-4 overflow-x-auto">
+        <div className="border-b border-[#0F172A]/10 px-4 sm:px-6 pt-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-[#F8FAFC]">
+          <div className="flex items-center gap-5 overflow-x-auto">
             <button
               type="button"
               onClick={() => setSubTab('accounts')}
-              className={`pb-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition ${
+              className={`pb-3.5 text-sm font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition ${
                 subTab === 'accounts'
                   ? 'border-[#0F52BA] text-[#0F52BA]'
                   : 'border-transparent text-[#475569] hover:text-[#0F172A]'
@@ -373,7 +373,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <button
               type="button"
               onClick={() => setSubTab('feedback')}
-              className={`pb-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition ${
+              className={`pb-3.5 text-sm font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition ${
                 subTab === 'feedback'
                   ? 'border-[#0F52BA] text-[#0F52BA]'
                   : 'border-transparent text-[#475569] hover:text-[#0F172A]'
@@ -384,27 +384,27 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             <button
               type="button"
               onClick={() => setSubTab('audit')}
-              className={`pb-3 text-xs font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition inline-flex items-center gap-1.5 ${
+              className={`pb-3.5 text-sm font-bold uppercase tracking-wider border-b-2 whitespace-nowrap transition inline-flex items-center gap-1.5 ${
                 subTab === 'audit'
                   ? 'border-[#0F52BA] text-[#0F52BA]'
                   : 'border-transparent text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              <ClipboardList className="w-3.5 h-3.5" />
+              <ClipboardList className="w-4 h-4" />
               <span>Audit Log ({overview?.auditLogs.length ?? 0})</span>
             </button>
           </div>
 
           {subTab !== 'audit' && (
-            <div className="flex flex-wrap items-center gap-2 pb-3">
+            <div className="flex flex-wrap items-center gap-2.5 pb-3.5">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#475569] absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search user, email, business, country..."
-                  className="pl-8 pr-3 py-1.5 rounded bg-white border border-[#0F172A]/15 text-xs text-[#0F172A] focus:outline-none focus:border-[#0F52BA] w-60 sm:w-64"
+                  className="pl-9 pr-3.5 py-2 rounded bg-white border border-[#0F172A]/15 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F52BA] w-64 sm:w-72"
                 />
               </div>
 
@@ -414,7 +414,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     value={planFilter}
                     onChange={(e) => setPlanFilter(e.target.value)}
                     aria-label="Filter by subscription plan"
-                    className="px-2.5 py-1.5 rounded bg-white border border-[#0F172A]/15 text-xs text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
+                    className="px-3 py-2 rounded bg-white border border-[#0F172A]/15 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
                   >
                     <option value="all">All Plans</option>
                     <option value="free_trial">Free Forever</option>
@@ -427,7 +427,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
                     aria-label="Filter by account status"
-                    className="px-2.5 py-1.5 rounded bg-white border border-[#0F172A]/15 text-xs text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
+                    className="px-3 py-2 rounded bg-white border border-[#0F172A]/15 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
                   >
                     <option value="all">All Statuses</option>
                     <option value="active">Active</option>
@@ -440,7 +440,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   value={feedbackFilter}
                   onChange={(e) => setFeedbackFilter(e.target.value)}
                   aria-label="Filter by feedback review status"
-                  className="px-2.5 py-1.5 rounded bg-white border border-[#0F172A]/15 text-xs text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
+                  className="px-3 py-2 rounded bg-white border border-[#0F172A]/15 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
                 >
                   <option value="all">All Feedback</option>
                   <option value="new">New</option>
@@ -457,23 +457,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {subTab === 'accounts' && (
           <div className="overflow-x-auto">
             {loading && !overview ? (
-              <div className="p-10 text-center text-xs text-[#475569]">
+              <div className="p-10 text-center text-sm text-[#475569]">
                 Loading registered users and business summaries...
               </div>
             ) : filteredUsers.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#475569]">
+              <div className="p-10 text-center text-sm text-[#475569]">
                 No registered accounts match your current search or filter criteria.
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F1F5F9] border-b border-[#0F172A]/10 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                    <th className="py-3 px-4">User Name &amp; Email</th>
-                    <th className="py-3 px-4">Registered / Last Login</th>
-                    <th className="py-3 px-4">Businesses, Industry &amp; Country</th>
-                    <th className="py-3 px-4">Plan</th>
-                    <th className="py-3 px-4">Account Status</th>
-                    <th className="py-3 px-4">Monthly AI Usage &amp; Remaining</th>
+                  <tr className="bg-[#F1F5F9] border-b border-[#0F172A]/10 text-xs font-bold uppercase tracking-wider text-[#475569]">
+                    <th className="py-3.5 px-4">User Name &amp; Email</th>
+                    <th className="py-3.5 px-4">Registered / Last Login</th>
+                    <th className="py-3.5 px-4">Businesses, Industry &amp; Country</th>
+                    <th className="py-3.5 px-4">Plan</th>
+                    <th className="py-3.5 px-4">Account Status</th>
+                    <th className="py-3.5 px-4">Monthly AI Usage &amp; Remaining</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#0F172A]/8">
@@ -486,40 +486,40 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                     return (
                       <tr key={u.uid} className="hover:bg-[#F8FAFC] align-top">
-                        <td className="py-3.5 px-4 space-y-1">
-                          <div className="flex items-center gap-1.5 font-bold text-[#0F172A]">
+                        <td className="py-4 px-4 space-y-1">
+                          <div className="flex items-center gap-2 font-bold text-[#0F172A]">
                             <span>{u.displayName}</span>
                             {u.isAdmin && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#0A2E6E] text-white text-[10px] font-mono uppercase">
+                              <span className="px-2 py-0.5 rounded bg-[#0A2E6E] text-white text-xs font-mono uppercase">
                                 Admin
                               </span>
                             )}
                           </div>
-                          <div className="text-[#475569]">{u.email}</div>
+                          <div className="text-xs sm:text-sm text-[#475569]">{u.email}</div>
                         </td>
 
-                        <td className="py-3.5 px-4 space-y-1 text-[#475569] tabular-nums whitespace-nowrap">
+                        <td className="py-4 px-4 space-y-1 text-xs sm:text-sm text-[#475569] tabular-nums whitespace-nowrap">
                           <div>
-                            <span className="text-[10px] uppercase font-semibold text-[#0F172A]/60">Reg: </span>
+                            <span className="text-xs uppercase font-semibold text-[#0F172A]/65">Reg: </span>
                             {formatDateShort(u.registeredAt)}
                           </div>
                           <div>
-                            <span className="text-[10px] uppercase font-semibold text-[#0F172A]/60">Last: </span>
+                            <span className="text-xs uppercase font-semibold text-[#0F172A]/65">Last: </span>
                             {formatDateTime(u.lastLoginAt)}
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 space-y-1.5 max-w-xs">
+                        <td className="py-4 px-4 space-y-2 max-w-xs">
                           {displayBiz.length === 0 ? (
-                            <span className="text-[#475569] italic">No businesses saved yet</span>
+                            <span className="text-[#475569] italic text-xs sm:text-sm">No businesses saved yet</span>
                           ) : (
                             displayBiz.map((b) => (
-                              <div key={b.caseId} className="text-[11px]">
+                              <div key={b.caseId} className="text-xs sm:text-sm">
                                 <strong className="text-[#0F172A] block truncate">
                                   {b.name}
                                   {b.isDemonstrationCase ? ' (Demo)' : ''}
                                 </strong>
-                                <span className="text-[#475569]">
+                                <span className="text-[#475569] text-xs">
                                   {b.industry} · {b.country}
                                 </span>
                               </div>
@@ -527,23 +527,23 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 whitespace-nowrap">
+                        <td className="py-4 px-4 whitespace-nowrap">
                           <span className="font-bold text-[#071936] block">{u.planName}</span>
-                          <span className="text-[11px] text-[#475569] capitalize">
+                          <span className="text-xs text-[#475569] capitalize">
                             {u.subscriptionStatus}
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4 space-y-2 whitespace-nowrap">
+                        <td className="py-4 px-4 space-y-2 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] font-bold capitalize ${STATUS_BADGE_MAP[u.accountStatus]}`}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded border text-xs font-bold capitalize ${STATUS_BADGE_MAP[u.accountStatus]}`}
                           >
                             {u.accountStatus === 'suspended' ? (
-                              <Ban className="w-3 h-3" />
+                              <Ban className="w-3.5 h-3.5" />
                             ) : u.accountStatus === 'inactive' ? (
-                              <Clock className="w-3 h-3" />
+                              <Clock className="w-3.5 h-3.5" />
                             ) : (
-                              <CheckCircle2 className="w-3 h-3" />
+                              <CheckCircle2 className="w-3.5 h-3.5" />
                             )}
                             <span>{u.accountStatus}</span>
                           </span>
@@ -555,7 +555,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                                 handleStatusChange(u, e.target.value as AccountLifecycleStatus)
                               }
                               aria-label={`Change status for ${u.email}`}
-                              className="px-2 py-1 rounded bg-white border border-[#0F172A]/15 text-[11px] text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
+                              className="px-2.5 py-1.5 rounded bg-white border border-[#0F172A]/15 text-xs sm:text-sm text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
                             >
                               <option value="active">Set Active</option>
                               <option value="inactive">Set Inactive</option>
@@ -566,7 +566,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 space-y-1 text-[11px] font-mono tabular-nums whitespace-nowrap">
+                        <td className="py-4 px-4 space-y-1 text-xs sm:text-sm font-mono tabular-nums whitespace-nowrap">
                           <div>
                             Coach: <strong>{u.used.coachMessages}</strong>/{u.limits.coachMessagesPerMonth}{' '}
                             <span className="text-[#15803D]">({u.remaining.coachMessages} left)</span>
@@ -579,7 +579,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                             Plans: <strong>{u.used.recommendations}</strong>/{u.limits.recommendationsPerMonth}{' '}
                             <span className="text-[#15803D]">({u.remaining.recommendations} left)</span>
                           </div>
-                          <div className="text-[#475569]">
+                          <div className="text-xs text-[#475569]">
                             {u.tokenUsage.totalTokens.toLocaleString()} tok · NZ${u.tokenUsage.estimatedCostNzd.toFixed(3)}
                           </div>
                         </td>
@@ -596,32 +596,32 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {subTab === 'feedback' && (
           <div className="p-4 sm:p-6 space-y-3">
             {filteredFeedback.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#475569]">
+              <div className="py-8 text-center text-sm text-[#475569]">
                 No customer feedback submissions match your filter yet.
               </div>
             ) : (
               filteredFeedback.map((item) => (
                 <div
                   key={item.id}
-                  className="p-4 rounded border border-[#0F172A]/12 bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                  className="p-4 sm:p-5 rounded border border-[#0F172A]/12 bg-[#F8FAFC] flex flex-col sm:flex-row sm:items-start justify-between gap-4"
                 >
-                  <div className="space-y-1.5 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <div className="space-y-2 flex-1">
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="font-bold text-[#071936]">{item.area}</span>
-                      <span className="inline-flex items-center gap-0.5 text-[#F5761A] font-bold">
-                        <Star className="w-3.5 h-3.5 fill-current" />
+                      <span className="inline-flex items-center gap-1 text-[#F5761A] font-bold">
+                        <Star className="w-4 h-4 fill-current" />
                         <span>{item.rating}/5</span>
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${FEEDBACK_BADGE_MAP[item.status]}`}
+                        className={`px-2 py-0.5 rounded border text-xs font-bold uppercase ${FEEDBACK_BADGE_MAP[item.status]}`}
                       >
                         {item.status}
                       </span>
                     </div>
-                    <p className="text-xs sm:text-sm text-[#0F172A] leading-relaxed">
+                    <p className="text-sm sm:text-base text-[#0F172A] leading-relaxed">
                       {item.comment}
                     </p>
-                    <div className="text-[11px] text-[#475569] flex flex-wrap gap-x-3 gap-y-1">
+                    <div className="text-xs text-[#475569] flex flex-wrap gap-x-3 gap-y-1">
                       <span>
                         From: <strong className="text-[#0F172A]">{item.userName || item.email || item.uid}</strong>
                         {item.email ? ` (${item.email})` : ''}
@@ -639,7 +639,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                         handleFeedbackStatusChange(item.id, e.target.value as AdminFeedbackStatus)
                       }
                       aria-label={`Review status for feedback ${item.id}`}
-                      className="px-2.5 py-1.5 rounded bg-white border border-[#0F172A]/15 text-xs text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
+                      className="px-3 py-2 rounded bg-white border border-[#0F172A]/15 text-sm text-[#0F172A] focus:outline-none focus:border-[#0F52BA]"
                     >
                       <option value="new">New</option>
                       <option value="reviewed">Reviewed</option>
@@ -657,36 +657,36 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         {subTab === 'audit' && (
           <div className="overflow-x-auto">
             {!overview || overview.auditLogs.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#475569]">
+              <div className="p-10 text-center text-sm text-[#475569]">
                 No administrator actions recorded yet.
               </div>
             ) : (
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F1F5F9] border-b border-[#0F172A]/10 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-                    <th className="py-3 px-4">Timestamp</th>
-                    <th className="py-3 px-4">Administrator</th>
-                    <th className="py-3 px-4">Action</th>
-                    <th className="py-3 px-4">Target</th>
-                    <th className="py-3 px-4">Details</th>
+                  <tr className="bg-[#F1F5F9] border-b border-[#0F172A]/10 text-xs font-bold uppercase tracking-wider text-[#475569]">
+                    <th className="py-3.5 px-4">Timestamp</th>
+                    <th className="py-3.5 px-4">Administrator</th>
+                    <th className="py-3.5 px-4">Action</th>
+                    <th className="py-3.5 px-4">Target</th>
+                    <th className="py-3.5 px-4">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#0F172A]/8">
                   {overview.auditLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-[#F8FAFC]">
-                      <td className="py-3 px-4 font-mono text-[11px] text-[#475569] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-xs text-[#475569] whitespace-nowrap">
                         {formatDateTime(log.createdAt)}
                       </td>
-                      <td className="py-3 px-4 font-medium text-[#0F172A] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-medium text-[#0F172A] whitespace-nowrap">
                         {log.adminEmail}
                       </td>
-                      <td className="py-3 px-4 font-mono text-[11px] font-bold text-[#0F52BA] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-mono text-xs font-bold text-[#0F52BA] whitespace-nowrap">
                         {log.action}
                       </td>
-                      <td className="py-3 px-4 text-[#475569] whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-[#475569] whitespace-nowrap">
                         {log.targetEmail || log.targetUid || '—'}
                       </td>
-                      <td className="py-3 px-4 text-[#0F172A]">{log.details}</td>
+                      <td className="py-3.5 px-4 text-[#0F172A]">{log.details}</td>
                     </tr>
                   ))}
                 </tbody>

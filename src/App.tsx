@@ -128,7 +128,8 @@ function BizPulseWorkspace() {
           setAccountUsage(data.accountUsage);
           const urlParams = new URLSearchParams(window.location.search);
           if (
-            data.accountUsage.subscription?.isAdmin &&
+            (data.accountUsage.subscription?.isAdmin ||
+              currentUser.email?.trim().toLowerCase() === 'vish@relaunch.co.nz') &&
             (urlParams.get('tab') === 'admin' || window.location.hash === '#admin')
           ) {
             setActiveTab('admin');
@@ -1108,7 +1109,9 @@ function BizPulseWorkspace() {
           />
         )}
 
-        {activeTab === 'admin' && accountUsage?.subscription?.isAdmin && (
+        {activeTab === 'admin' &&
+          (accountUsage?.subscription?.isAdmin ||
+            currentUser.email?.trim().toLowerCase() === 'vish@relaunch.co.nz') && (
           <AdminDashboardView
             currentUserUid={currentUser.uid}
             currentUserEmail={currentUser.email}

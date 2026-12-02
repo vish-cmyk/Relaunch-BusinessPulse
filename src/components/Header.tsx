@@ -164,7 +164,10 @@ export const Header: React.FC<HeaderProps> = ({
       : 'Free Forever';
 
   const remainingCoach = accountUsage?.remaining?.coachMessages;
-  const isAdmin = Boolean(accountUsage?.subscription?.isAdmin);
+  const isAdmin = Boolean(
+    accountUsage?.subscription?.isAdmin ||
+      (userEmail && userEmail.trim().toLowerCase() === 'vish@relaunch.co.nz')
+  );
   const activeTool = TOOL_TABS.find((t) => t.id === activeTab);
   const activeTabInfo = ALL_TABS.find((t) => t.id === activeTab);
 
@@ -178,35 +181,51 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 bg-white print:hidden">
       {/* Top Architectural Header Bar (shared brand lockup with public landing page) */}
       <div className="bg-white text-[#0F172A] border-b border-[#0F172A]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[72px] py-3 flex flex-wrap items-center justify-between gap-3">
           {/* Brand Lockup */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#0A2E6E] flex items-center justify-center text-white font-bold text-sm sm:text-base shrink-0 border-b-2 border-[#F5761A]">
+            <div className="w-10 h-10 rounded bg-[#0A2E6E] flex items-center justify-center text-white font-bold text-base shrink-0 border-b-2 border-[#F5761A]">
               BP
             </div>
             <div className="flex flex-col min-w-0">
               <span
-                className="font-bold text-base sm:text-lg text-[#0F172A] tracking-tight leading-none whitespace-nowrap"
+                className="font-bold text-xl text-[#0F172A] tracking-tight leading-none whitespace-nowrap"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
                 BizPulse
               </span>
-              <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1 whitespace-nowrap">
+              <span className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1 whitespace-nowrap">
                 RELAUNCH
               </span>
             </div>
           </div>
 
-          {/* Executive Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Executive Actions (wraps cleanly so Admin & actions are never clipped off-screen) */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => handleSelectTab('admin')}
+                className={`flex items-center space-x-2 px-4 py-2.5 rounded border text-sm font-bold transition whitespace-nowrap shrink-0 shadow-sm ${
+                  activeTab === 'admin'
+                    ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
+                    : 'bg-[#F5761A] hover:bg-[#E0650D] text-[#071936] border-[#C25107]/40'
+                }`}
+                title="Open BizPulse Administrator Dashboard (RELAUNCH / Continuum Limited)"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Admin</span>
+              </button>
+            )}
+
             {overallHealth && (
               <button
                 type="button"
                 onClick={() => handleSelectTab('health')}
-                className={`hidden xl:flex items-center space-x-1.5 px-2.5 py-1.5 rounded border text-xs whitespace-nowrap shrink-0 transition hover:opacity-90 ${getHealthBadgeStyle(overallHealth.overallScore)}`}
+                className={`hidden xl:flex items-center space-x-1.5 px-3.5 py-2 rounded border text-sm whitespace-nowrap shrink-0 transition hover:opacity-90 ${getHealthBadgeStyle(overallHealth.overallScore)}`}
                 title="View 12-Capability Business Health Breakdown"
               >
-                <span className="opacity-80 font-medium">Health:</span>
+                <span className="opacity-85 font-medium">Health:</span>
                 <span className="font-bold font-mono tabular-nums">
                   {overallHealth.overallScore !== null
                     ? `${overallHealth.overallScore}/100`
@@ -219,27 +238,11 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenFeedbackModal}
-                className="hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 rounded bg-[#EDF3FD] hover:bg-[#DCE8FC] text-[#0F52BA] border border-[#B7CEF7] text-xs font-semibold transition whitespace-nowrap shrink-0"
+                className="hidden sm:flex items-center space-x-2 px-3.5 py-2.5 rounded bg-[#EDF3FD] hover:bg-[#DCE8FC] text-[#0F52BA] border border-[#B7CEF7] text-sm font-semibold transition whitespace-nowrap shrink-0"
                 title="Submit pilot usability feedback on any feature"
               >
-                <MessageSquarePlus className="w-3.5 h-3.5" />
+                <MessageSquarePlus className="w-4 h-4 shrink-0" />
                 <span className="hidden lg:inline">Pilot Feedback</span>
-              </button>
-            )}
-
-            {isAdmin && (
-              <button
-                type="button"
-                onClick={() => handleSelectTab('admin')}
-                className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded border text-xs font-bold transition whitespace-nowrap shrink-0 ${
-                  activeTab === 'admin'
-                    ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
-                    : 'bg-[#F5761A] hover:bg-[#E0650D] text-[#071936] border-[#E0650D]'
-                }`}
-                title="Open BizPulse Administrator Dashboard (RELAUNCH / Continuum Limited)"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Admin</span>
               </button>
             )}
 
@@ -247,13 +250,13 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onOpenCheckoutModal}
-                className="hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 text-xs font-semibold transition whitespace-nowrap shrink-0"
+                className="hidden sm:flex items-center space-x-2 px-3.5 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 text-sm font-semibold transition whitespace-nowrap shrink-0"
                 title="View Pilot Allowances, Quotas & Account Ownership"
               >
-                <Crown className="w-3.5 h-3.5 text-[#0F52BA]" />
+                <Crown className="w-4 h-4 text-[#0F52BA] shrink-0" />
                 <span>{tierLabel}</span>
                 {typeof remainingCoach === 'number' && (
-                  <span className="hidden md:inline font-mono text-[10px] text-[#475569] border-l border-[#0F172A]/15 pl-1.5 tabular-nums">
+                  <span className="hidden md:inline font-mono text-xs text-[#475569] border-l border-[#0F172A]/15 pl-2 tabular-nums">
                     {remainingCoach} AI left
                   </span>
                 )}
@@ -263,19 +266,19 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenExportModal}
-              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] text-[#0F172A] text-xs font-semibold border border-[#0F172A]/15 transition whitespace-nowrap shrink-0"
+              className="flex items-center space-x-2 px-3.5 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] text-[#0F172A] text-sm font-semibold border border-[#0F172A]/15 transition whitespace-nowrap shrink-0"
               title="Download PDF, Word (.docx), PowerPoint (.pptx), or Scorecard (.csv)"
             >
-              <Download className="w-3.5 h-3.5 text-[#475569]" />
+              <Download className="w-4 h-4 text-[#475569] shrink-0" />
               <span className="hidden sm:inline">Reports</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenCoachModal}
-              className="flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
+              className="flex items-center space-x-2 px-4 py-2.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#EDF3FD]" />
+              <Sparkles className="w-4 h-4 text-[#EDF3FD] shrink-0" />
               <span className="hidden sm:inline">Consult Coach</span>
               <span className="sm:hidden">Coach</span>
             </button>
@@ -284,10 +287,10 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="hidden md:flex items-center space-x-1 px-2.5 py-1.5 rounded bg-white hover:bg-[#FEF2F2] text-[#475569] hover:text-[#B91C1C] text-xs font-medium border border-[#0F172A]/12 transition whitespace-nowrap shrink-0"
+                className="hidden md:flex items-center space-x-1.5 px-3.5 py-2.5 rounded bg-white hover:bg-[#FEF2F2] text-[#475569] hover:text-[#B91C1C] text-sm font-medium border border-[#0F172A]/15 transition whitespace-nowrap shrink-0"
                 title={`Sign out (${userEmail})`}
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4 shrink-0" />
                 <span className="hidden xl:inline">Sign Out</span>
               </button>
             )}
@@ -297,7 +300,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close workspace sections menu' : 'Open workspace sections menu'}
               aria-expanded={mobileMenuOpen}
-              className="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#F8FAFC] border border-[#0F172A]/15 text-xs font-semibold text-[#0F172A] whitespace-nowrap shrink-0"
+              className="md:hidden flex items-center gap-1.5 px-3.5 py-2.5 rounded bg-[#F8FAFC] border border-[#0F172A]/15 text-sm font-semibold text-[#0F172A] whitespace-nowrap shrink-0"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               <span>Sections</span>
@@ -309,7 +312,7 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Desktop Structured Navigation Bar (Core Steps + Financial & Tracking Dropdown + Advisory) */}
       <div className="hidden md:block bg-[#F8FAFC] border-b border-[#0F172A]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <nav className="flex items-center space-x-4 lg:space-x-5" aria-label="Workspace navigation">
+          <nav className="flex flex-wrap items-center gap-x-5 lg:gap-x-6 gap-y-1" aria-label="Workspace navigation">
             {CORE_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -318,13 +321,13 @@ export const Header: React.FC<HeaderProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`flex items-center space-x-1.5 py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                  className={`flex items-center space-x-2 py-3 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     isActive
                       ? 'border-[#0F52BA] text-[#0F172A] font-bold'
-                      : 'border-transparent text-[#0F172A]/70 hover:text-[#0F172A] font-medium'
+                      : 'border-transparent text-[#0F172A]/75 hover:text-[#0F172A] font-medium'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#0F52BA]' : 'text-[#0F172A]/55'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#0F52BA]' : 'text-[#0F172A]/60'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -336,19 +339,19 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setToolsOpen((v) => !v)}
                 aria-expanded={toolsOpen}
-                className={`flex items-center space-x-1.5 py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                className={`flex items-center space-x-2 py-3 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   activeTool
                     ? 'border-[#0F52BA] text-[#0F172A] font-bold'
-                    : 'border-transparent text-[#0F172A]/70 hover:text-[#0F172A] font-medium'
+                    : 'border-transparent text-[#0F172A]/75 hover:text-[#0F172A] font-medium'
                 }`}
               >
-                <TrendingUp className={`w-3.5 h-3.5 ${activeTool ? 'text-[#0F52BA]' : 'text-[#0F172A]/55'}`} />
+                <TrendingUp className={`w-4 h-4 ${activeTool ? 'text-[#0F52BA]' : 'text-[#0F172A]/60'}`} />
                 <span>{activeTool ? `Tools: ${activeTool.label}` : 'Financial & Tracking'}</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {toolsOpen && (
-                <div className="absolute left-0 top-full mt-0.5 w-80 bg-white border border-[#0F172A]/15 rounded shadow-xl py-1.5 z-50">
+                <div className="absolute left-0 top-full mt-0.5 w-88 bg-white border border-[#0F172A]/15 rounded shadow-xl py-2 z-50">
                   {TOOL_TABS.map((tool) => {
                     const ToolIcon = tool.icon;
                     const isToolActive = activeTab === tool.id;
@@ -357,7 +360,7 @@ export const Header: React.FC<HeaderProps> = ({
                         key={tool.id}
                         type="button"
                         onClick={() => handleSelectTab(tool.id)}
-                        className={`w-full text-left px-3.5 py-2.5 flex items-start gap-2.5 transition ${
+                        className={`w-full text-left px-4 py-3 flex items-start gap-3 transition ${
                           isToolActive
                             ? 'bg-[#EDF3FD] text-[#0F52BA]'
                             : 'hover:bg-[#F8FAFC] text-[#0F172A]'
@@ -369,8 +372,8 @@ export const Header: React.FC<HeaderProps> = ({
                           }`}
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold leading-tight">{tool.label}</div>
-                          <div className="text-[11px] text-[#475569] leading-snug mt-0.5">
+                          <div className="text-sm font-bold leading-tight">{tool.label}</div>
+                          <div className="text-xs text-[#475569] leading-snug mt-0.5">
                             {tool.description}
                           </div>
                         </div>
@@ -391,13 +394,13 @@ export const Header: React.FC<HeaderProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`flex items-center space-x-1.5 py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                  className={`flex items-center space-x-2 py-3 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     isActive
                       ? 'border-[#0F52BA] text-[#0F172A] font-bold'
-                      : 'border-transparent text-[#0F172A]/70 hover:text-[#0F172A] font-medium'
+                      : 'border-transparent text-[#0F172A]/75 hover:text-[#0F172A] font-medium'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#0F52BA]' : 'text-[#0F172A]/55'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#0F52BA]' : 'text-[#0F172A]/60'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -409,14 +412,14 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectTab('admin')}
-                  className={`flex items-center space-x-1.5 py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                  className={`flex items-center space-x-2 py-3 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                     activeTab === 'admin'
                       ? 'border-[#F5761A] text-[#0A2E6E] font-bold'
                       : 'border-transparent text-[#C25107] hover:text-[#0A2E6E] font-bold'
                   }`}
                 >
-                  <ShieldCheck className={`w-3.5 h-3.5 ${activeTab === 'admin' ? 'text-[#F5761A]' : 'text-[#F5761A]'}`} />
-                  <span>Admin</span>
+                  <ShieldCheck className="w-4 h-4 text-[#F5761A]" />
+                  <span>Admin Dashboard</span>
                 </button>
               </>
             )}
@@ -425,7 +428,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Mobile Compact Current-Tab Strip */}
-      <div className="md:hidden bg-[#F8FAFC] border-b border-[#0F172A]/10 px-4 py-1.5 flex items-center justify-between text-xs">
+      <div className="md:hidden bg-[#F8FAFC] border-b border-[#0F172A]/10 px-4 py-2 flex items-center justify-between text-sm">
         <span className="font-semibold text-[#0F172A] truncate">
           {activeTab === 'admin' ? 'Administrator Dashboard' : activeTabInfo?.label || 'Workspace'} ·{' '}
           {activeProfile.name || 'Active Business'}
@@ -434,9 +437,9 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenFeedbackModal}
-            className="text-[#0F52BA] font-semibold inline-flex items-center gap-1 shrink-0"
+            className="text-[#0F52BA] font-semibold inline-flex items-center gap-1.5 shrink-0"
           >
-            <MessageSquarePlus className="w-3.5 h-3.5" />
+            <MessageSquarePlus className="w-4 h-4" />
             <span>Feedback</span>
           </button>
         )}
@@ -445,11 +448,11 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile Collapsible Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-b border-[#0F172A]/15 shadow-lg px-4 py-4 space-y-4 max-h-[75vh] overflow-y-auto">
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#0F52BA] block">
+          <div className="space-y-2">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F52BA] block">
               Core Diagnostic Workflow
             </span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {CORE_TABS.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -458,13 +461,13 @@ export const Header: React.FC<HeaderProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => handleSelectTab(tab.id)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-semibold text-left ${
+                    className={`flex items-center gap-2 px-3.5 py-2.5 rounded border text-sm font-semibold text-left ${
                       active
                         ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
                         : 'bg-[#F8FAFC] text-[#0F172A] border-[#0F172A]/10'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#6495ED]' : 'text-[#0F52BA]'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#6495ED]' : 'text-[#0F52BA]'}`} />
                     <span className="truncate">{tab.label}</span>
                   </button>
                 );
@@ -472,11 +475,11 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#475569] block">
+          <div className="space-y-2">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#475569] block">
               Financial, Tracking &amp; Execution Tools
             </span>
-            <div className="grid grid-cols-1 gap-1.5">
+            <div className="grid grid-cols-1 gap-2">
               {TOOL_TABS.map((tool) => {
                 const Icon = tool.icon;
                 const active = activeTab === tool.id;
@@ -485,13 +488,13 @@ export const Header: React.FC<HeaderProps> = ({
                     key={tool.id}
                     type="button"
                     onClick={() => handleSelectTab(tool.id)}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded border text-xs font-semibold text-left ${
+                    className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded border text-sm font-semibold text-left ${
                       active
                         ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
                         : 'bg-[#F8FAFC] text-[#0F172A] border-[#0F172A]/10'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#6495ED]' : 'text-[#0F52BA]'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#6495ED]' : 'text-[#0F52BA]'}`} />
                     <span>{tool.label}</span>
                   </button>
                 );
@@ -499,11 +502,11 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#475569] block">
+          <div className="space-y-2">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#475569] block">
               AI Coach &amp; Account
             </span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {ADVISORY_TABS.map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
@@ -512,13 +515,13 @@ export const Header: React.FC<HeaderProps> = ({
                     key={tab.id}
                     type="button"
                     onClick={() => handleSelectTab(tab.id)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-semibold text-left ${
+                    className={`flex items-center gap-2 px-3.5 py-2.5 rounded border text-sm font-semibold text-left ${
                       active
                         ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
                         : 'bg-[#F8FAFC] text-[#0F172A] border-[#0F172A]/10'
                     }`}
                   >
-                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-[#6495ED]' : 'text-[#0F52BA]'}`} />
+                    <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#6495ED]' : 'text-[#0F52BA]'}`} />
                     <span>{tab.label}</span>
                   </button>
                 );
@@ -527,13 +530,13 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectTab('admin')}
-                  className={`flex items-center gap-2 px-3 py-2 rounded border text-xs font-semibold text-left ${
+                  className={`flex items-center gap-2 px-3.5 py-2.5 rounded border text-sm font-bold text-left ${
                     activeTab === 'admin'
                       ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
-                      : 'bg-[#FFF4EC] text-[#C25107] border-[#F5C5A3]'
+                      : 'bg-[#F5761A] text-[#071936] border-[#C25107]/40'
                   }`}
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>Admin Dashboard</span>
                 </button>
               )}
@@ -544,9 +547,9 @@ export const Header: React.FC<HeaderProps> = ({
                     setMobileMenuOpen(false);
                     onOpenCheckoutModal();
                   }}
-                  className="flex items-center gap-2 px-3 py-2 rounded border border-[#0F172A]/10 bg-[#F8FAFC] text-xs font-semibold text-[#0F172A]"
+                  className="flex items-center gap-2 px-3.5 py-2.5 rounded border border-[#0F172A]/10 bg-[#F8FAFC] text-sm font-semibold text-[#0F172A]"
                 >
-                  <Crown className="w-3.5 h-3.5 text-[#0F52BA]" />
+                  <Crown className="w-4 h-4 text-[#0F52BA]" />
                   <span>{tierLabel}</span>
                 </button>
               )}
@@ -557,9 +560,9 @@ export const Header: React.FC<HeaderProps> = ({
                     setMobileMenuOpen(false);
                     onSignOut();
                   }}
-                  className="flex items-center gap-2 px-3 py-2 rounded border border-[#FECACA] bg-[#FEF2F2] text-xs font-semibold text-[#B91C1C]"
+                  className="flex items-center gap-2 px-3.5 py-2.5 rounded border border-[#FECACA] bg-[#FEF2F2] text-sm font-semibold text-[#B91C1C]"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" />
                   <span>Sign Out</span>
                 </button>
               )}

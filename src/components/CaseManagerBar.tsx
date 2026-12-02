@@ -72,13 +72,13 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
     Object.values(c.healthInputs || {}).filter((h) => h.status !== 'unanswered').length;
 
   return (
-    <div className="bg-[#F1F5F9] border-b border-[#0F172A]/10 text-xs text-[#0F172A] py-2 px-4 sm:px-6 lg:px-8 print:hidden">
-      <div className="max-w-7xl mx-auto space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <div className="bg-[#F1F5F9] border-b border-[#0F172A]/10 text-sm text-[#0F172A] py-2.5 px-4 sm:px-6 lg:px-8 print:hidden">
+      <div className="max-w-7xl mx-auto space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Active Business Selector & Resume Dropdown */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[#0F172A]/65 font-mono uppercase tracking-[0.12em] text-[10px] flex items-center gap-1.5 whitespace-nowrap">
-            <Building2 className="w-3.5 h-3.5 text-[#0F52BA]" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-[#0F172A]/75 font-mono uppercase tracking-[0.12em] text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">
+            <Building2 className="w-4 h-4 text-[#0F52BA]" />
             <span>Active Business</span>
           </span>
 
@@ -89,24 +89,24 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                 setIsOpen(!isOpen);
                 setConfirmDeleteId(null);
               }}
-              className="flex items-center space-x-2 bg-white px-3 py-1.5 rounded border border-[#0F172A]/15 hover:border-[#0F52BA] text-[#0F172A] font-semibold transition"
+              className="flex items-center space-x-2 bg-white px-3.5 py-2 rounded border border-[#0F172A]/15 hover:border-[#0F52BA] text-[#0F172A] text-sm font-semibold transition"
             >
-              <FolderOpen className="w-3.5 h-3.5 text-[#0F52BA] shrink-0" />
-              <span className="max-w-[180px] sm:max-w-[260px] truncate text-left">
+              <FolderOpen className="w-4 h-4 text-[#0F52BA] shrink-0" />
+              <span className="max-w-[200px] sm:max-w-[280px] truncate text-left">
                 {activeCase.profile.name || 'New Business Assessment'}
               </span>
               {activeCase.profile.isDemonstrationCase && (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F52BA]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0F52BA]">
                   · Sample Demo (Not Real Data)
                 </span>
               )}
-              <ChevronDown className="w-3.5 h-3.5 text-[#475569]" />
+              <ChevronDown className="w-4 h-4 text-[#475569]" />
             </button>
 
             {isOpen && (
-              <div className="absolute left-0 top-full mt-1.5 w-80 sm:w-[420px] bg-white border border-[#0F172A]/15 rounded shadow-xl z-50 p-2.5 space-y-2">
-                <div className="px-2.5 py-1.5 border-b border-[#0F172A]/10 text-[11px] text-[#475569] flex items-center justify-between">
-                  <span className="font-bold text-[#0F172A]">Resume Saved Business</span>
+              <div className="absolute left-0 top-full mt-1.5 w-80 sm:w-[440px] bg-white border border-[#0F172A]/15 rounded shadow-xl z-50 p-3 space-y-2.5">
+                <div className="px-2.5 py-2 border-b border-[#0F172A]/10 text-xs text-[#475569] flex items-center justify-between">
+                  <span className="font-bold text-[#0F172A] text-sm">Resume Saved Business</span>
                   <span className="font-mono tabular-nums">{cases.length} saved</span>
                 </div>
 
@@ -123,7 +123,7 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                     return (
                       <div
                         key={c.id}
-                        className={`flex items-center justify-between p-2.5 rounded border transition ${
+                        className={`flex items-center justify-between p-3 rounded border transition ${
                           isCurrent
                             ? 'bg-[#EDF3FD] border-[#0F52BA]'
                             : 'bg-white border-transparent hover:bg-[#F8FAFC] hover:border-[#0F172A]/10'
@@ -139,14 +139,14 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                           className="flex-1 text-left min-w-0 mr-2"
                         >
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate text-xs font-bold text-[#0F172A]">
+                            <span className="truncate text-sm font-bold text-[#0F172A]">
                               {c.profile.name || 'Untitled Business'}
                             </span>
                             {isCurrent && (
-                              <span className="text-[10px] font-bold text-[#0F52BA]">(Active)</span>
+                              <span className="text-xs font-bold text-[#0F52BA]">(Active)</span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#475569] truncate mt-0.5 tabular-nums">
+                          <div className="text-xs text-[#475569] truncate mt-0.5 tabular-nums">
                             {c.profile.industry} · {c.profile.currency} · {answered}/12 Health · Score: {scoreText}
                             {docsCount > 0 ? ` · ${docsCount} doc${docsCount > 1 ? 's' : ''}` : ''}
                           </div>
@@ -154,11 +154,11 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
 
                         <div className="flex items-center gap-1 shrink-0">
                           {c.profile.isDemonstrationCase ? (
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F52BA]">
+                            <span className="text-xs font-bold uppercase tracking-wider text-[#0F52BA]">
                               Demo
                             </span>
                           ) : confirmDeleteId === c.id ? (
-                            <div className="flex items-center gap-1">
+                            <div className="flex items-center gap-1.5">
                               <button
                                 type="button"
                                 onClick={(e) => {
@@ -166,7 +166,7 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                                   onDeleteCase(c.id);
                                   setConfirmDeleteId(null);
                                 }}
-                                className="px-2 py-1 rounded bg-[#B91C1C] text-white text-[10px] font-bold hover:bg-[#991B1B]"
+                                className="px-2.5 py-1.5 rounded bg-[#B91C1C] text-white text-xs font-bold hover:bg-[#991B1B]"
                               >
                                 Confirm
                               </button>
@@ -176,7 +176,7 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                                   e.stopPropagation();
                                   setConfirmDeleteId(null);
                                 }}
-                                className="px-1.5 py-1 rounded bg-[#F1F5F9] text-[#475569] text-[10px] font-semibold"
+                                className="px-2 py-1.5 rounded bg-[#F1F5F9] text-[#475569] text-xs font-semibold"
                               >
                                 Cancel
                               </button>
@@ -188,10 +188,10 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                                 e.stopPropagation();
                                 setConfirmDeleteId(c.id);
                               }}
-                              className="text-[#64748B] hover:text-[#B91C1C] p-1 transition"
+                              className="text-[#64748B] hover:text-[#B91C1C] p-1.5 transition"
                               title="Delete business session"
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           )}
                         </div>
@@ -208,9 +208,9 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                       onNewCase();
                       setIsOpen(false);
                     }}
-                    className="p-2 rounded bg-[#0A2E6E] hover:bg-[#0F52BA] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
+                    className="p-2.5 rounded bg-[#0A2E6E] hover:bg-[#0F52BA] text-white font-bold text-sm flex items-center justify-center gap-1.5 transition"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[#6495ED]" />
+                    <Plus className="w-4 h-4 text-[#6495ED]" />
                     <span>New Business</span>
                   </button>
                   <button
@@ -219,9 +219,9 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                       onLoadDemoCase();
                       setIsOpen(false);
                     }}
-                    className="p-2 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 font-semibold text-xs flex items-center justify-center gap-1.5 transition"
+                    className="p-2.5 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 font-semibold text-sm flex items-center justify-center gap-1.5 transition"
                   >
-                    <FolderSync className="w-3.5 h-3.5 text-[#0F52BA]" />
+                    <FolderSync className="w-4 h-4 text-[#0F52BA]" />
                     <span>Sample Demo Business</span>
                   </button>
                 </div>
@@ -229,27 +229,27 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
             )}
           </div>
 
-          <span className="hidden md:inline-flex items-center px-2 py-1 rounded bg-white border border-[#0F172A]/10 text-[11px] font-medium text-[#475569] whitespace-nowrap">
+          <span className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded bg-white border border-[#0F172A]/10 text-xs font-medium text-[#475569] whitespace-nowrap">
             {activeCase.profile.industry} · {activeCase.profile.currency}
           </span>
 
           {lastSavedAt && (
-            <span className="hidden lg:inline-flex items-center gap-1 text-[11px] text-[#15803D] font-medium whitespace-nowrap">
-              <Check className="w-3 h-3" />
+            <span className="hidden lg:inline-flex items-center gap-1 text-xs text-[#15803D] font-medium whitespace-nowrap">
+              <Check className="w-3.5 h-3.5" />
               <span>Saved {lastSavedAt}</span>
             </span>
           )}
         </div>
 
         {/* Clear New Business, Save, Re-enter, Resume & Backup Controls */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onNewCase}
-            className="flex items-center space-x-1 px-2.5 py-1.5 rounded bg-[#0A2E6E] hover:bg-[#0F52BA] text-white transition text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap"
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded bg-[#0A2E6E] hover:bg-[#0F52BA] text-white transition text-xs sm:text-sm font-semibold uppercase tracking-wider whitespace-nowrap"
             title="Start a completely separate, clean business session"
           >
-            <Plus className="w-3 h-3 text-[#6495ED]" />
+            <Plus className="w-4 h-4 text-[#6495ED]" />
             <span>New Business</span>
           </button>
 
@@ -257,48 +257,48 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
             type="button"
             onClick={onSaveCase}
             disabled={isSyncing}
-            className="flex items-center space-x-1 px-2.5 py-1.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] disabled:opacity-60 text-white transition text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap"
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] disabled:opacity-60 text-white transition text-xs sm:text-sm font-semibold uppercase tracking-wider whitespace-nowrap"
             title="Save current business state to your private workspace"
           >
-            <Save className="w-3 h-3" />
+            <Save className="w-4 h-4" />
             <span>{isSyncing ? 'Saving...' : 'Save'}</span>
           </button>
 
           <button
             type="button"
             onClick={onReenterEssentials}
-            className="flex items-center space-x-1 px-2.5 py-1.5 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 transition text-[11px] font-semibold whitespace-nowrap"
+            className="flex items-center space-x-1.5 px-3.5 py-2 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 transition text-xs sm:text-sm font-semibold whitespace-nowrap"
             title="Re-enter or edit business essentials for this session"
           >
-            <Edit3 className="w-3 h-3 text-[#0F52BA]" />
+            <Edit3 className="w-4 h-4 text-[#0F52BA]" />
             <span className="hidden sm:inline">Re-enter Essentials</span>
           </button>
 
           <button
             type="button"
             onClick={onLoadDemoCase}
-            className="hidden md:flex items-center space-x-1 px-2.5 py-1.5 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 transition text-[11px] font-medium whitespace-nowrap"
+            className="hidden md:flex items-center space-x-1.5 px-3.5 py-2 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 transition text-xs sm:text-sm font-medium whitespace-nowrap"
             title="Load benchmark NZ Managed IT Services example"
           >
-            <FolderSync className="w-3 h-3 text-[#0F52BA]" />
+            <FolderSync className="w-4 h-4 text-[#0F52BA]" />
             <span>Sample Demo</span>
           </button>
 
           <button
             type="button"
             onClick={onExportJson}
-            className="flex items-center space-x-1 px-2 py-1.5 rounded bg-white hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border border-[#0F172A]/15 transition text-[11px] whitespace-nowrap"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded bg-white hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border border-[#0F172A]/15 transition text-xs sm:text-sm whitespace-nowrap"
             title="Download backup JSON for this business"
           >
-            <Download className="w-3 h-3" />
+            <Download className="w-4 h-4" />
             <span className="hidden xl:inline">Backup</span>
           </button>
 
           <label
-            className="flex items-center space-x-1 px-2 py-1.5 rounded bg-white hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border border-[#0F172A]/15 transition text-[11px] cursor-pointer whitespace-nowrap"
+            className="flex items-center space-x-1.5 px-3 py-2 rounded bg-white hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A] border border-[#0F172A]/15 transition text-xs sm:text-sm cursor-pointer whitespace-nowrap"
             title="Import a saved business JSON file as a separate session"
           >
-            <Upload className="w-3 h-3" />
+            <Upload className="w-4 h-4" />
             <span className="hidden xl:inline">Import</span>
             <input type="file" accept=".json" onChange={handleFileImport} className="hidden" />
           </label>
@@ -306,10 +306,10 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
         </div>
 
         {/* Clean Business Context Strip: Industry, Currency & Business Goal */}
-        <div className="pt-1.5 border-t border-[#0F172A]/8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-[#475569]">
-          <div className="flex items-center gap-1.5 min-w-0 flex-1">
-            <Target className="w-3.5 h-3.5 text-[#F5761A] shrink-0" />
-            <span className="font-mono uppercase tracking-wider text-[10px] font-semibold text-[#0F172A]/70 shrink-0">
+        <div className="pt-2 border-t border-[#0F172A]/8 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-[#475569]">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <Target className="w-4 h-4 text-[#F5761A] shrink-0" />
+            <span className="font-mono uppercase tracking-wider text-xs font-semibold text-[#0F172A]/75 shrink-0">
               Goal:
             </span>
             <span
@@ -320,7 +320,7 @@ export const CaseManagerBar: React.FC<CaseManagerBarProps> = ({
                 'No business goal set yet — use Re-enter Essentials to define your target.'}
             </span>
           </div>
-          <span className="md:hidden text-[11px] font-medium text-[#475569] shrink-0">
+          <span className="md:hidden text-xs font-medium text-[#475569] shrink-0">
             {activeCase.profile.industry} · {activeCase.profile.currency}
           </span>
         </div>

@@ -29,6 +29,10 @@ import { mergeDiagnosticsIntoActionPlan } from '../src/services/actionPlanEngine
 import { computeRoiMetrics } from '../src/services/roiEngine';
 import {
   DurableSaasStore,
+  assertNoUndefinedFirestoreValues,
+  buildAdminAuditRecord,
+  buildFirestoreAdminAuditDoc,
+  buildFirestoreUserBillingDoc,
   isAdminEmail,
   normalizeTierId,
   resolveEffectivePlan,
@@ -718,4 +722,66 @@ test('11. Pilot feedback entries persist across DurableSaasStore restarts and pi
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 });
+
+test('12. Admin audit logs & user billing payloads validate required identifiers and omit optional fields without undefined', () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bizpulse-audit-test-'));
+  try {
+    const storePath = path.join(tempDir, 'audit-saas.json');
+    const store = new DurableSaasStore(storePath);
+
+    // 1. System-wide overview action omits targetUid/targetEmail completely (never undefined)
+    const overviewLog = store.addAuditLog({
+      adminUid: 'admin-uid-1',
+      adminEmail: 'vish@relaunch.co.nz',
+      action: 'VIEW_ADMIN_OVERVIEW',
+      details: 'Viewed administrator dashboard overview.',
+    });
+    assert.equal('targetUid' in overviewLog, false);
+    assert.equal('targetEmail' in overviewLog, false);
+    const firestoreOverviewDoc = buildFirestoreAdminAuditDoc(overviewLog);
+    assert.equal('targetUid' in firestoreOverviewDoc, false);
+    assert.equal('targetEmail' in firestoreOverviewDoc, false);
+    assertNoUndefinedFirestoreValues(firestoreOverviewDoc, 'overviewDoc');
+
+    // 2. Targeted admin actions enforce non-empty targetUid
+    assert.throws(
+      () =>
+        buildAdminAuditRecord({
+          adminUid: 'admin-uid-1',
+          adminEmail: 'vish@relaunch.co.nz',
+          action: 'UPDATE_ACCOUNT_STATUS',
+          details: 'Attempted status update without target user.',
+        }),
+      /requires a valid targetUid/i
+    );
+    assert.throws(
+      () =>
+        buildAdminAuditRecord({
+          adminUid: '',
+          adminEmail: 'vish@relaunch.co.nz',
+          action: 'VIEW_ADMIN_OVERVIEW',
+          details: 'Missing adminUid.',
+        }),
+      /requires a valid adminUid/i
+    );
+
+    // 3. Nonexistent user status update returns null (404 path) rather than creating a phantom user
+    assert.equal(store.getUser('nonexistent-uid'), null);
+    assert.equal(store.setUserAccountStatus('nonexistent-uid', 'suspended', 'test'), null);
+    assert.equal(store.getUser('nonexistent-uid'), null);
+
+    // 4. Existing user billing doc serializes cleanly with zero undefined properties even when reason cleared
+    const existing = store.getOrInitUser('cust-uid-1', 'owner@example.co.nz');
+    store.setUserAccountStatus('cust-uid-1', 'suspended', 'Policy check');
+    const cleared = store.setUserAccountStatus('cust-uid-1', 'active');
+    assert.ok(cleared);
+    assert.equal('statusReason' in cleared!, false);
+    const billingDoc = buildFirestoreUserBillingDoc(existing);
+    assertNoUndefinedFirestoreValues(billingDoc, 'userBillingDoc');
+    assert.equal(billingDoc.statusReason, null);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
 

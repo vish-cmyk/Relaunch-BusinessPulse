@@ -19,6 +19,8 @@ import {
   DurableSaasStore,
   getCurrentMonthKey,
   createEmptyMonthlyCounters,
+  buildFirestoreAdminAuditDoc,
+  buildFirestoreUserBillingDoc,
   type UsageBucket,
   type ServerUserAccountState,
   type AccountLifecycleStatus,
@@ -55,15 +57,6 @@ const adminApp = getApps().length === 0
 
 const adminAuth = getAuth(adminApp);
 const adminDb = getFirestore(adminApp);
-try {
-  adminDb.settings({ ignoreUndefinedProperties: true });
-} catch {
-  // Settings already initialized
-}
-
-function toFirestoreSafeData<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value));
-}
 
 interface AuthenticatedRequest extends express.Request {
   user?: DecodedIdToken;
@@ -132,12 +125,13 @@ async function persistUserStateToAdminFirestore(uid: string): Promise<void> {
   if (!hasAdminCredentials) return;
   try {
     const userState = getOrInitUserState(uid);
+    const firestoreDoc = buildFirestoreUserBillingDoc(userState);
     await adminDb
       .collection('users')
       .doc(uid)
       .collection('account')
       .doc('billing')
-      .set(toFirestoreSafeData(userState), { merge: true });
+      .set(firestoreDoc, { merge: true });
   } catch (err: any) {
     console.warn('Firestore billing sync write notice:', err.message);
   }
@@ -1068,17 +1062,31 @@ COACHING & EVIDENCE RULES:
     targetUid?: string,
     targetEmail?: string
   ) {
+    const adminUid = typeof req.user?.uid === 'string' ? req.user.uid.trim() : '';
+    const adminEmail =
+      typeof req.user?.email === 'string' && req.user.email.trim()
+        ? req.user.email.trim()
+        : (req.user as any)?.admin === true && adminUid
+        ? `admin-claim:${adminUid}`
+        : '';
+
+    if (!adminUid || !adminEmail) {
+      throw new Error('Administrator identity (uid and email/claim) is required to record audit logs.');
+    }
+
     const entry = saasStore.addAuditLog({
-      adminUid: req.user!.uid,
-      adminEmail: req.user!.email || 'unknown-admin',
+      adminUid,
+      adminEmail,
       action,
       targetUid,
       targetEmail,
       details,
     });
+    const firestoreDoc = buildFirestoreAdminAuditDoc(entry);
+
     if (hasAdminCredentials) {
       try {
-        await adminDb.collection('adminAuditLogs').doc(entry.id).set(toFirestoreSafeData(entry));
+        await adminDb.collection('adminAuditLogs').doc(firestoreDoc.id).set(firestoreDoc);
       } catch (err: any) {
         console.warn('Admin audit Firestore write notice:', err?.message || err);
       }
@@ -1098,24 +1106,15 @@ COACHING & EVIDENCE RULES:
           latestLog.adminUid === req.user!.uid &&
           Date.now() - new Date(latestLog.createdAt).getTime() < 60_000;
         if (!recentlyLogged) {
-          await recordAdminAudit(
+          const auditEntry = await recordAdminAudit(
             req,
             'VIEW_ADMIN_OVERVIEW',
             `Viewed administrator dashboard overview (${overview.totals.totalUsers} users, ${overview.totals.totalRegisteredBusinesses} businesses).`
           );
+          overview.auditLogs = [auditEntry, ...(overview.auditLogs || [])].slice(0, 1000);
         }
       }
-      return res.json({ overview: saasStore.buildAdminOverview({
-        authUsers: overview.users.map((u) => ({
-          uid: u.uid,
-          email: u.email,
-          displayName: u.displayName,
-          registeredAt: u.registeredAt,
-          lastLoginAt: u.lastLoginAt,
-          adminClaim: u.isAdmin,
-        })),
-        businessesByUid: Object.fromEntries(overview.users.map((u) => [u.uid, u.businesses])),
-      }) });
+      return res.json({ overview });
     } catch (err: any) {
       const safe = toSafeApiError(err, 'Unable to load administrator overview.');
       return res.status(safe.status).json({ error: safe.message });
@@ -1138,7 +1137,24 @@ COACHING & EVIDENCE RULES:
         return res.status(400).json({ error: 'You cannot suspend your own active administrator account.' });
       }
 
-      const targetUser = saasStore.getOrInitUser(targetUid);
+      let targetUser = saasStore.getUser(targetUid);
+      if (!targetUser && hasAdminCredentials) {
+        try {
+          const authRecord = await adminAuth.getUser(targetUid);
+          targetUser = saasStore.getOrInitUser(targetUid, authRecord.email, {
+            displayName: authRecord.displayName,
+            registeredAt: authRecord.metadata.creationTime
+              ? new Date(authRecord.metadata.creationTime).toISOString()
+              : undefined,
+          });
+        } catch {
+          targetUser = null;
+        }
+      }
+      if (!targetUser) {
+        return res.status(404).json({ error: 'Target user account not found.' });
+      }
+
       const updated = saasStore.setUserAccountStatus(targetUid, status, reason);
       if (!updated) {
         return res.status(404).json({ error: 'Target user account not found.' });

@@ -221,6 +221,164 @@ export function resolveAccountLifecycleStatus(userState: Partial<ServerUserAccou
   return 'active';
 }
 
+const USER_TARGETED_ADMIN_ACTIONS = new Set([
+  'UPDATE_ACCOUNT_STATUS',
+  'UPDATE_FEEDBACK_STATUS',
+]);
+
+export function buildAdminAuditRecord(
+  entry: Omit<AdminAuditLogRecord, 'id' | 'createdAt'>
+): AdminAuditLogRecord {
+  const adminUid = typeof entry.adminUid === 'string' ? entry.adminUid.trim() : '';
+  const adminEmail = typeof entry.adminEmail === 'string' ? entry.adminEmail.trim() : '';
+  const action = typeof entry.action === 'string' ? entry.action.trim() : '';
+  const details = typeof entry.details === 'string' ? entry.details.trim().slice(0, 400) : '';
+  const targetUid = typeof entry.targetUid === 'string' ? entry.targetUid.trim() : '';
+  const targetEmail = typeof entry.targetEmail === 'string' ? entry.targetEmail.trim() : '';
+
+  if (!adminUid) {
+    throw new Error('Admin audit record requires a valid adminUid.');
+  }
+  if (!adminEmail) {
+    throw new Error('Admin audit record requires a valid adminEmail.');
+  }
+  if (!action) {
+    throw new Error('Admin audit record requires a valid action.');
+  }
+  if (!details) {
+    throw new Error('Admin audit record requires non-empty details.');
+  }
+  if (USER_TARGETED_ADMIN_ACTIONS.has(action) && !targetUid) {
+    throw new Error(`Admin audit action "${action}" requires a valid targetUid.`);
+  }
+
+  const record: AdminAuditLogRecord = {
+    id: `adm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    adminUid,
+    adminEmail,
+    action,
+    details,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (targetUid) {
+    record.targetUid = targetUid;
+  }
+  if (targetEmail) {
+    record.targetEmail = targetEmail;
+  }
+
+  return record;
+}
+
+export function assertNoUndefinedFirestoreValues(value: unknown, pathLabel = 'root'): void {
+  if (value === undefined) {
+    throw new Error(`Invalid Firestore document: undefined value at "${pathLabel}".`);
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, idx) => {
+      assertNoUndefinedFirestoreValues(item, `${pathLabel}[${idx}]`);
+    });
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+      if (nested === undefined) {
+        throw new Error(`Invalid Firestore document: undefined value at "${pathLabel}.${key}".`);
+      }
+      assertNoUndefinedFirestoreValues(nested, `${pathLabel}.${key}`);
+    }
+  }
+}
+
+export function buildFirestoreAdminAuditDoc(record: AdminAuditLogRecord): AdminAuditLogRecord {
+  const id = typeof record.id === 'string' ? record.id.trim() : '';
+  const adminUid = typeof record.adminUid === 'string' ? record.adminUid.trim() : '';
+  const adminEmail = typeof record.adminEmail === 'string' ? record.adminEmail.trim() : '';
+  const action = typeof record.action === 'string' ? record.action.trim() : '';
+  const details = typeof record.details === 'string' ? record.details.trim().slice(0, 400) : '';
+  const createdAt = typeof record.createdAt === 'string' ? record.createdAt.trim() : '';
+  const targetUid = typeof record.targetUid === 'string' ? record.targetUid.trim() : '';
+  const targetEmail = typeof record.targetEmail === 'string' ? record.targetEmail.trim() : '';
+
+  if (!id || !adminUid || !adminEmail || !action || !details || !createdAt) {
+    throw new Error('Admin audit Firestore document is missing required identifier or metadata fields.');
+  }
+  if (USER_TARGETED_ADMIN_ACTIONS.has(action) && !targetUid) {
+    throw new Error(`Admin audit Firestore document for "${action}" requires a valid targetUid.`);
+  }
+
+  const doc: AdminAuditLogRecord = {
+    id,
+    adminUid,
+    adminEmail,
+    action,
+    details,
+    createdAt,
+  };
+  if (targetUid) {
+    doc.targetUid = targetUid;
+  }
+  if (targetEmail) {
+    doc.targetEmail = targetEmail;
+  }
+
+  assertNoUndefinedFirestoreValues(doc, 'adminAuditLog');
+  return doc;
+}
+
+export function buildFirestoreUserBillingDoc(userState: ServerUserAccountState): Record<string, unknown> {
+  const uid = typeof userState.uid === 'string' ? userState.uid.trim() : '';
+  if (!uid) {
+    throw new Error('User billing Firestore document requires a valid uid.');
+  }
+
+  const sanitizedSummaries: Record<string, ServerBusinessSummary> = {};
+  for (const [caseId, summary] of Object.entries(userState.businessSummaries || {})) {
+    if (!caseId || !summary) continue;
+    sanitizedSummaries[caseId] = {
+      caseId: String(summary.caseId || caseId),
+      name: String(summary.name || 'Unnamed Business'),
+      industry: String(summary.industry || 'Other'),
+      country: String(summary.country || 'New Zealand'),
+      currency: String(summary.currency || 'NZD'),
+      isDemonstrationCase: Boolean(summary.isDemonstrationCase || caseId === 'case-demo-msp-nz'),
+      updatedAt: String(summary.updatedAt || userState.updatedAt || new Date().toISOString()),
+    };
+  }
+
+  const doc: Record<string, unknown> = {
+    uid,
+    accountStatus: userState.accountStatus || 'active',
+    statusReason: userState.statusReason ? String(userState.statusReason).trim().slice(0, 240) : null,
+    subscriptionTier: normalizeTierId(userState.subscriptionTier),
+    subscriptionStatus: String(userState.subscriptionStatus || 'free'),
+    stripeCustomerId: userState.stripeCustomerId ?? null,
+    stripeSubscriptionId: userState.stripeSubscriptionId ?? null,
+    currentPeriodEnd: userState.currentPeriodEnd ?? null,
+    ownedCaseIds: Array.isArray(userState.ownedCaseIds) ? userState.ownedCaseIds.filter(Boolean) : [],
+    businessSummaries: sanitizedSummaries,
+    monthlyUsage: userState.monthlyUsage || {},
+    updatedAt: userState.updatedAt || new Date().toISOString(),
+  };
+
+  if (typeof userState.email === 'string' && userState.email.trim()) {
+    doc.email = userState.email.trim();
+  }
+  if (typeof userState.displayName === 'string' && userState.displayName.trim()) {
+    doc.displayName = userState.displayName.trim().slice(0, 120);
+  }
+  if (typeof userState.registeredAt === 'string' && userState.registeredAt.trim()) {
+    doc.registeredAt = userState.registeredAt.trim();
+  }
+  if (typeof userState.lastLoginAt === 'string' && userState.lastLoginAt.trim()) {
+    doc.lastLoginAt = userState.lastLoginAt.trim();
+  }
+
+  assertNoUndefinedFirestoreValues(doc, 'userBilling');
+  return doc;
+}
+
 export class DurableSaasStore {
   private filePath: string;
   private cached: PersistentSaasStoreData | null = null;
@@ -293,6 +451,12 @@ export class DurableSaasStore {
     }
   }
 
+  getUser(uid: string): ServerUserAccountState | null {
+    if (!uid) return null;
+    const state = this.load();
+    return state.users[uid] || null;
+  }
+
   getOrInitUser(
     uid: string,
     email?: string,
@@ -303,10 +467,8 @@ export class DurableSaasStore {
     let changed = false;
 
     if (!state.users[uid]) {
-      state.users[uid] = {
+      const initialUser: ServerUserAccountState = {
         uid,
-        email,
-        displayName: opts?.displayName?.trim() || undefined,
         registeredAt: opts?.registeredAt || nowIso,
         lastLoginAt: nowIso,
         accountStatus: 'active',
@@ -320,6 +482,13 @@ export class DurableSaasStore {
         monthlyUsage: {},
         updatedAt: nowIso,
       };
+      if (email?.trim()) {
+        initialUser.email = email.trim();
+      }
+      if (opts?.displayName?.trim()) {
+        initialUser.displayName = opts.displayName.trim().slice(0, 120);
+      }
+      state.users[uid] = initialUser;
       changed = true;
     } else {
       const existing = state.users[uid];
@@ -389,7 +558,12 @@ export class DurableSaasStore {
     const userState = state.users[uid];
     if (!userState) return null;
     userState.accountStatus = status;
-    userState.statusReason = reason ? String(reason).trim().slice(0, 240) : undefined;
+    const trimmedReason = reason ? String(reason).trim().slice(0, 240) : '';
+    if (trimmedReason) {
+      userState.statusReason = trimmedReason;
+    } else {
+      delete userState.statusReason;
+    }
     userState.updatedAt = new Date().toISOString();
     this.save();
     return userState;
@@ -412,20 +586,11 @@ export class DurableSaasStore {
   }
 
   addAuditLog(entry: Omit<AdminAuditLogRecord, 'id' | 'createdAt'>): AdminAuditLogRecord {
+    const record = buildAdminAuditRecord(entry);
     const state = this.load();
     if (!Array.isArray(state.adminAuditLogs)) {
       state.adminAuditLogs = [];
     }
-    const record: AdminAuditLogRecord = {
-      id: `adm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      adminUid: entry.adminUid,
-      adminEmail: entry.adminEmail,
-      action: entry.action,
-      ...(entry.targetUid ? { targetUid: entry.targetUid } : {}),
-      ...(entry.targetEmail ? { targetEmail: entry.targetEmail } : {}),
-      details: String(entry.details || '').slice(0, 400),
-      createdAt: new Date().toISOString(),
-    };
     state.adminAuditLogs.unshift(record);
     if (state.adminAuditLogs.length > 1000) {
       state.adminAuditLogs = state.adminAuditLogs.slice(0, 1000);

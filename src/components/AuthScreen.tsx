@@ -16,10 +16,16 @@ import {
   Layers,
   Menu,
   X,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BIZPULSE_VISION, GROWTH_ROADMAP_PILLARS } from '../data/growthRoadmap';
 import { PricingPage } from './PricingPage';
+import {
+  HowToUseGuide,
+  BIZPULSE_GUIDE_STAGES,
+  type GuideRunState,
+} from './HowToUseGuide';
 
 interface AuthScreenProps {
   onSuccess?: () => void;
@@ -39,6 +45,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
   const [selectedPillarId, setSelectedPillarId] = useState<string>('all');
   const [preferredPlanLabel, setPreferredPlanLabel] = useState<string | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [howToUseOpen, setHowToUseOpen] = useState(false);
+  const [guideRunState, setGuideRunState] = useState<GuideRunState>('ready');
+  const [guideStageIndex, setGuideStageIndex] = useState(0);
 
   const emailInputRef = useRef<HTMLInputElement | null>(null);
   const authPanelRef = useRef<HTMLDivElement | null>(null);
@@ -162,13 +171,26 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             </span>
           </a>
 
-          <nav className="hidden lg:flex items-center gap-6 text-xs font-medium text-[#475569]" aria-label="Landing navigation">
+          <nav className="hidden lg:flex items-center gap-5 text-sm font-medium text-[#475569]" aria-label="Landing navigation">
             <button
               type="button"
               onClick={() => scrollToSection('who-its-for')}
               className="hover:text-[#0F172A] transition whitespace-nowrap shrink-0"
             >
               Who It&apos;s For
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHowToUseOpen((prev) => !prev);
+                setGuideRunState('ready');
+              }}
+              className={`inline-flex items-center gap-1.5 font-semibold transition whitespace-nowrap shrink-0 ${
+                howToUseOpen ? 'text-[#0F52BA]' : 'text-[#0A2E6E] hover:text-[#0F52BA]'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>How to use</span>
             </button>
             <button
               type="button"
@@ -200,20 +222,31 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             </button>
           </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setHowToUseOpen((prev) => !prev);
+                setGuideRunState('ready');
+              }}
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded border border-[#6495ED]/60 bg-[#EDF3FD] text-[#0A2E6E] text-sm font-semibold whitespace-nowrap shrink-0"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>How to use</span>
+            </button>
             <button
               type="button"
               onClick={() => focusAuthPanel('signin')}
-              className="px-3 py-2 rounded border border-[#0F52BA]/35 hover:bg-[#EDF3FD] text-[#0F52BA] text-xs font-semibold transition whitespace-nowrap shrink-0"
+              className="px-4 py-2 rounded border border-[#0F52BA]/35 hover:bg-[#EDF3FD] text-[#0F52BA] text-sm font-semibold transition whitespace-nowrap shrink-0"
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => focusAuthPanel('register', 'Free Forever')}
-              className="group px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white inline-flex items-center gap-2.5 transition-colors duration-200 shadow-xs whitespace-nowrap shrink-0"
+              className="group px-4 py-2.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white inline-flex items-center gap-2.5 transition-colors duration-200 shadow-xs whitespace-nowrap shrink-0"
             >
-              <strong className="text-xs font-semibold uppercase tracking-wider">
+              <strong className="text-sm font-semibold uppercase tracking-wider">
                 Get Started
               </strong>
               <i aria-hidden="true" className="h-4 w-px bg-white/30" />
@@ -245,7 +278,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               onClick={() => setMobileNavOpen((prev) => !prev)}
               aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileNavOpen}
-              className="lg:hidden p-2 rounded border border-[#0F172A]/15 text-[#0F172A] hover:bg-[#F8FAFC] transition"
+              className="lg:hidden p-2.5 rounded border border-[#0F172A]/15 text-[#0F172A] hover:bg-[#F8FAFC] transition"
             >
               {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -254,26 +287,68 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
         {mobileNavOpen && (
           <div className="lg:hidden border-t border-[#0F172A]/10 bg-white px-4 py-3 space-y-2">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-medium text-[#0F172A]">
-              <button type="button" onClick={() => scrollToSection('who-its-for')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm font-medium text-[#0F172A]">
+              <button type="button" onClick={() => scrollToSection('who-its-for')} className="text-left px-3 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
                 Who It&apos;s For
               </button>
-              <button type="button" onClick={() => scrollToSection('platform-today')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  setHowToUseOpen(true);
+                  setGuideRunState('ready');
+                }}
+                className="text-left px-3 py-2.5 rounded bg-[#EDF3FD] text-[#0A2E6E] font-semibold"
+              >
+                How to use
+              </button>
+              <button type="button" onClick={() => scrollToSection('platform-today')} className="text-left px-3 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
                 Membership
               </button>
-              <button type="button" onClick={() => scrollToSection('continuity-rhythm')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+              <button type="button" onClick={() => scrollToSection('continuity-rhythm')} className="text-left px-3 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
                 Continuity
               </button>
-              <button type="button" onClick={() => scrollToSection('membership-plans')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
+              <button type="button" onClick={() => scrollToSection('membership-plans')} className="text-left px-3 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
                 Plans &amp; Pricing
               </button>
-              <button type="button" onClick={() => scrollToSection('development-roadmap')} className="text-left px-2.5 py-2 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] col-span-2 sm:col-span-1">
+              <button type="button" onClick={() => scrollToSection('development-roadmap')} className="text-left px-3 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] col-span-2 sm:col-span-1">
                 Platform Capabilities
               </button>
             </div>
           </div>
         )}
       </header>
+
+      <HowToUseGuide
+        isOpen={howToUseOpen}
+        runState={guideRunState}
+        stageIndex={guideStageIndex}
+        isPublicPreview={true}
+        onStart={() => setGuideRunState('running')}
+        onStop={() => {
+          setGuideRunState('stopped');
+          setHowToUseOpen(false);
+        }}
+        onSkip={() => {
+          if (guideStageIndex >= BIZPULSE_GUIDE_STAGES.length - 1) {
+            setGuideRunState('stopped');
+            setHowToUseOpen(false);
+          } else {
+            setGuideStageIndex((prev) => prev + 1);
+          }
+        }}
+        onNext={() => {
+          if (guideStageIndex >= BIZPULSE_GUIDE_STAGES.length - 1) {
+            setGuideRunState('stopped');
+            setHowToUseOpen(false);
+          } else {
+            setGuideStageIndex((prev) => prev + 1);
+          }
+        }}
+        onPrev={() => setGuideStageIndex((prev) => Math.max(0, prev - 1))}
+        onSelectStage={(idx) => setGuideStageIndex(idx)}
+        onClose={() => setHowToUseOpen(false)}
+      />
 
       {/* Main Public Hero + Auth Workspace Split */}
       <main id="top" className="flex-1">

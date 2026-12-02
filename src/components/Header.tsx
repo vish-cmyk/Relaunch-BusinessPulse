@@ -22,6 +22,7 @@ import {
   Zap,
   MessageSquarePlus,
   ShieldCheck,
+  BookOpen,
 } from 'lucide-react';
 import {
   AccountUsageSummary,
@@ -39,6 +40,8 @@ interface HeaderProps {
   accountUsage?: AccountUsageSummary | null;
   isUnlocked?: boolean;
   userEmail?: string | null;
+  howToUseOpen?: boolean;
+  onToggleHowToUse?: () => void;
   onOpenCoachModal: () => void;
   onOpenExportModal: () => void;
   onOpenCheckoutModal?: () => void;
@@ -110,6 +113,8 @@ export const Header: React.FC<HeaderProps> = ({
   accountUsage,
   isUnlocked,
   userEmail,
+  howToUseOpen = false,
+  onToggleHowToUse,
   onOpenCoachModal,
   onOpenExportModal,
   onOpenCheckoutModal,
@@ -231,6 +236,23 @@ export const Header: React.FC<HeaderProps> = ({
                     ? `${overallHealth.overallScore}/100`
                     : overallHealth.overallRating}
                 </span>
+              </button>
+            )}
+
+            {onToggleHowToUse && (
+              <button
+                type="button"
+                onClick={onToggleHowToUse}
+                aria-pressed={howToUseOpen}
+                className={`flex items-center space-x-2 px-3.5 py-2.5 rounded border text-sm font-bold transition whitespace-nowrap shrink-0 ${
+                  howToUseOpen
+                    ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
+                    : 'bg-[#EDF3FD] hover:bg-[#DCE8FC] text-[#0A2E6E] border-[#6495ED]/60'
+                }`}
+                title="Open step-by-step How to use guide (Start, Stop, Skip)"
+              >
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <span>How to use</span>
               </button>
             )}
 
@@ -526,6 +548,23 @@ export const Header: React.FC<HeaderProps> = ({
                   </button>
                 );
               })}
+              {onToggleHowToUse && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onToggleHowToUse();
+                  }}
+                  className={`flex items-center gap-2 px-3.5 py-2.5 rounded border text-sm font-bold text-left ${
+                    howToUseOpen
+                      ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
+                      : 'bg-[#EDF3FD] text-[#0A2E6E] border-[#6495ED]/60'
+                  }`}
+                >
+                  <BookOpen className="w-4 h-4 shrink-0" />
+                  <span>How to use</span>
+                </button>
+              )}
               {isAdmin && (
                 <button
                   type="button"

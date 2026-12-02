@@ -21,6 +21,11 @@ import { PilotFeedbackModal } from './components/PilotFeedbackModal';
 import { AuthScreen } from './components/AuthScreen';
 import { GrowthRoadmapView } from './components/GrowthRoadmapView';
 import { AdminDashboardView } from './components/AdminDashboardView';
+import {
+  HowToUseGuide,
+  BIZPULSE_GUIDE_STAGES,
+  type GuideRunState,
+} from './components/HowToUseGuide';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 
 import {
@@ -73,6 +78,9 @@ function BizPulseWorkspace() {
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
   const [coachInitialPrompt, setCoachInitialPrompt] = useState<string | undefined>(undefined);
   const [pendingRoiDraft, setPendingRoiDraft] = useState<PendingRoiDraft | null>(null);
+  const [isHowToUseOpen, setIsHowToUseOpen] = useState<boolean>(false);
+  const [guideRunState, setGuideRunState] = useState<GuideRunState>('ready');
+  const [guideStageIndex, setGuideStageIndex] = useState<number>(0);
 
   const activeCaseRef = useRef<CaseRecord | null>(null);
   activeCaseRef.current = activeCase;
@@ -828,21 +836,91 @@ function BizPulseWorkspace() {
     );
   }
 
+  const handleToggleHowToUse = () => {
+    setIsHowToUseOpen((prev) => {
+      const nextOpen = !prev;
+      if (nextOpen) {
+        const matchedIdx = BIZPULSE_GUIDE_STAGES.findIndex((s) => s.tabId === activeTab);
+        setGuideStageIndex(matchedIdx >= 0 ? matchedIdx : 0);
+        setGuideRunState('ready');
+      }
+      return nextOpen;
+    });
+  };
+
+  const handleSelectWorkspaceTab = (nextTab: string) => {
+    setActiveTab(nextTab);
+    if (isHowToUseOpen && guideRunState === 'running') {
+      const matchedIdx = BIZPULSE_GUIDE_STAGES.findIndex((s) => s.tabId === nextTab);
+      if (matchedIdx >= 0) {
+        setGuideStageIndex(matchedIdx);
+      }
+    }
+  };
+
+  const handleGuideStart = () => {
+    const safeIdx = Math.max(0, Math.min(guideStageIndex, BIZPULSE_GUIDE_STAGES.length - 1));
+    setGuideRunState('running');
+    setActiveTab(BIZPULSE_GUIDE_STAGES[safeIdx].tabId);
+  };
+
+  const handleGuideStop = () => {
+    setGuideRunState('stopped');
+    setIsHowToUseOpen(false);
+    showNotice('How to use guide stopped. Reopen anytime from "How to use" in the header.');
+  };
+
+  const handleGuideSkip = () => {
+    if (guideStageIndex >= BIZPULSE_GUIDE_STAGES.length - 1) {
+      setGuideRunState('stopped');
+      setIsHowToUseOpen(false);
+      showNotice('You reached the end of the How to use walkthrough.');
+      return;
+    }
+    const nextIdx = guideStageIndex + 1;
+    setGuideStageIndex(nextIdx);
+    setActiveTab(BIZPULSE_GUIDE_STAGES[nextIdx].tabId);
+  };
+
+  const handleGuideNext = () => {
+    if (guideStageIndex >= BIZPULSE_GUIDE_STAGES.length - 1) {
+      handleGuideStop();
+      return;
+    }
+    const nextIdx = guideStageIndex + 1;
+    setGuideStageIndex(nextIdx);
+    setActiveTab(BIZPULSE_GUIDE_STAGES[nextIdx].tabId);
+  };
+
+  const handleGuidePrev = () => {
+    const prevIdx = Math.max(0, guideStageIndex - 1);
+    setGuideStageIndex(prevIdx);
+    setActiveTab(BIZPULSE_GUIDE_STAGES[prevIdx].tabId);
+  };
+
+  const handleGuideSelectStage = (idx: number) => {
+    const safeIdx = Math.max(0, Math.min(idx, BIZPULSE_GUIDE_STAGES.length - 1));
+    setGuideStageIndex(safeIdx);
+    setActiveTab(BIZPULSE_GUIDE_STAGES[safeIdx].tabId);
+  };
+
   // 4. Authenticated Workspace
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans selection:bg-[#0F52BA]/20 selection:text-[#0F172A]">
       <Header
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={handleSelectWorkspaceTab}
         activeProfile={activeCase.profile}
         overallHealth={activeCase.overallHealth}
         subscriptionTier={activeCase.subscriptionTier}
         accountUsage={accountUsage}
         isUnlocked={activeCase.isUnlocked}
         userEmail={currentUser.email}
+        howToUseOpen={isHowToUseOpen}
+        onToggleHowToUse={handleToggleHowToUse}
         onOpenCoachModal={() => {
           setCoachInitialPrompt(undefined);
-          setActiveTab('aicoach');
+          handleSelectWorkspaceTab('aicoach');
         }}
         onOpenExportModal={() => setIsExportModalOpen(true)}
         onOpenCheckoutModal={() => setIsCheckoutModalOpen(true)}
@@ -858,11 +936,24 @@ function BizPulseWorkspace() {
         onSwitchCase={handleSwitchCase}
         onNewCase={handleNewCase}
         onSaveCase={handleSaveCurrentCase}
-        onReenterEssentials={() => setActiveTab('essentials')}
+        onReenterEssentials={() => handleSelectWorkspaceTab('essentials')}
         onLoadDemoCase={handleLoadDemoCase}
         onDeleteCase={handleDeleteCase}
         onExportJson={handleExportJson}
         onImportJson={handleImportJson}
+      />
+
+      <HowToUseGuide
+        isOpen={isHowToUseOpen}
+        runState={guideRunState}
+        stageIndex={guideStageIndex}
+        onStart={handleGuideStart}
+        onStop={handleGuideStop}
+        onSkip={handleGuideSkip}
+        onNext={handleGuideNext}
+        onPrev={handleGuidePrev}
+        onSelectStage={handleGuideSelectStage}
+        onClose={() => setIsHowToUseOpen(false)}
       />
 
       {accountUsage?.subscription?.accountStatus === 'suspended' && (

@@ -55,6 +55,15 @@ const adminApp = getApps().length === 0
 
 const adminAuth = getAuth(adminApp);
 const adminDb = getFirestore(adminApp);
+try {
+  adminDb.settings({ ignoreUndefinedProperties: true });
+} catch {
+  // Settings already initialized
+}
+
+function toFirestoreSafeData<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value));
+}
 
 interface AuthenticatedRequest extends express.Request {
   user?: DecodedIdToken;
@@ -128,7 +137,7 @@ async function persistUserStateToAdminFirestore(uid: string): Promise<void> {
       .doc(uid)
       .collection('account')
       .doc('billing')
-      .set(userState, { merge: true });
+      .set(toFirestoreSafeData(userState), { merge: true });
   } catch (err: any) {
     console.warn('Firestore billing sync write notice:', err.message);
   }
@@ -1068,7 +1077,11 @@ COACHING & EVIDENCE RULES:
       details,
     });
     if (hasAdminCredentials) {
-      await adminDb.collection('adminAuditLogs').doc(entry.id).set(entry).catch(() => {});
+      try {
+        await adminDb.collection('adminAuditLogs').doc(entry.id).set(toFirestoreSafeData(entry));
+      } catch (err: any) {
+        console.warn('Admin audit Firestore write notice:', err?.message || err);
+      }
     }
     return entry;
   }

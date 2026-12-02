@@ -421,8 +421,8 @@ export class DurableSaasStore {
       adminUid: entry.adminUid,
       adminEmail: entry.adminEmail,
       action: entry.action,
-      targetUid: entry.targetUid,
-      targetEmail: entry.targetEmail,
+      ...(entry.targetUid ? { targetUid: entry.targetUid } : {}),
+      ...(entry.targetEmail ? { targetEmail: entry.targetEmail } : {}),
       details: String(entry.details || '').slice(0, 400),
       createdAt: new Date().toISOString(),
     };

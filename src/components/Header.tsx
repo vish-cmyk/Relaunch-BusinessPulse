@@ -178,7 +178,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-40 bg-white print:hidden">
       {/* Top Architectural Header Bar (shared brand lockup with public landing page) */}
       <div className="bg-white text-[#0F172A] border-b border-[#0F172A]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           {/* Brand Lockup */}
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#0A2E6E] flex items-center justify-center text-white font-bold text-sm sm:text-base shrink-0 border-b-2 border-[#F5761A]">
@@ -231,10 +231,10 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => handleSelectTab('admin')}
-                className={`hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 rounded border text-xs font-semibold transition whitespace-nowrap shrink-0 ${
+                className={`flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded border text-xs font-bold transition whitespace-nowrap shrink-0 ${
                   activeTab === 'admin'
                     ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
-                    : 'bg-[#FFF4EC] hover:bg-[#FDE6D4] text-[#C25107] border-[#F5C5A3]'
+                    : 'bg-[#F5761A] hover:bg-[#E0650D] text-[#071936] border-[#E0650D]'
                 }`}
                 title="Open BizPulse Administrator Dashboard (RELAUNCH / Continuum Limited)"
               >
@@ -402,6 +402,24 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               );
             })}
+
+            {isAdmin && (
+              <>
+                <div className="h-4 w-px bg-[#0F172A]/15 shrink-0" />
+                <button
+                  type="button"
+                  onClick={() => handleSelectTab('admin')}
+                  className={`flex items-center space-x-1.5 py-2.5 text-xs whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                    activeTab === 'admin'
+                      ? 'border-[#F5761A] text-[#0A2E6E] font-bold'
+                      : 'border-transparent text-[#C25107] hover:text-[#0A2E6E] font-bold'
+                  }`}
+                >
+                  <ShieldCheck className={`w-3.5 h-3.5 ${activeTab === 'admin' ? 'text-[#F5761A]' : 'text-[#F5761A]'}`} />
+                  <span>Admin</span>
+                </button>
+              </>
+            )}
           </nav>
         </div>
       </div>

@@ -117,16 +117,31 @@ function BizPulseWorkspace() {
       setAccountUsage(null);
       return;
     }
-    try {
-      const { data } = await apiFetchWithAuth<{ accountUsage?: AccountUsageSummary }>(
-        '/api/account/usage',
-        { method: 'GET' }
-      );
-      if (data.accountUsage) {
-        setAccountUsage(data.accountUsage);
+    const maxAttempts = 3;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const { data } = await apiFetchWithAuth<{ accountUsage?: AccountUsageSummary }>(
+          '/api/account/usage',
+          { method: 'GET' }
+        );
+        if (data.accountUsage) {
+          setAccountUsage(data.accountUsage);
+          const urlParams = new URLSearchParams(window.location.search);
+          if (
+            data.accountUsage.subscription?.isAdmin &&
+            (urlParams.get('tab') === 'admin' || window.location.hash === '#admin')
+          ) {
+            setActiveTab('admin');
+          }
+          return;
+        }
+      } catch (err) {
+        if (attempt === maxAttempts) {
+          console.warn('Unable to load account usage summary:', err);
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
       }
-    } catch (err) {
-      console.warn('Unable to load account usage summary:', err);
     }
   }, [currentUser]);
 

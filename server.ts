@@ -274,6 +274,12 @@ async function requireAuth(req: AuthenticatedRequest, res: express.Response, nex
   const idToken = authHeader.split('Bearer ')[1].trim();
   try {
     const decodedToken = await adminAuth.verifyIdToken(idToken);
+    if (!decodedToken.email_verified) {
+      return res.status(403).json({
+        error: 'Please verify your email address before accessing your BizPulse workspace.',
+        code: 'EMAIL_NOT_VERIFIED',
+      });
+    }
     req.user = decodedToken;
     getOrInitUserState(decodedToken.uid, decodedToken.email, {
       displayName: typeof decodedToken.name === 'string' ? decodedToken.name : undefined,

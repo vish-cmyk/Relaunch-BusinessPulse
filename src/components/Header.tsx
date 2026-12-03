@@ -40,6 +40,7 @@ interface HeaderProps {
   accountUsage?: AccountUsageSummary | null;
   isUnlocked?: boolean;
   userEmail?: string | null;
+  ownerDisplayName?: string | null;
   howToUseOpen?: boolean;
   onToggleHowToUse?: () => void;
   onOpenCoachModal: () => void;
@@ -113,6 +114,7 @@ export const Header: React.FC<HeaderProps> = ({
   accountUsage,
   isUnlocked,
   userEmail,
+  ownerDisplayName,
   howToUseOpen = false,
   onToggleHowToUse,
   onOpenCoachModal,
@@ -203,6 +205,12 @@ export const Header: React.FC<HeaderProps> = ({
                 RELAUNCH
               </span>
             </div>
+          </div>
+
+          {/* Signed-in identity: owner and active business */}
+          <div className="hidden sm:flex min-w-0 flex-col items-end leading-tight">
+            <span className="text-sm font-semibold text-[#0F172A] truncate max-w-[220px]">{ownerDisplayName || userEmail || 'Account holder'}</span>
+            <span className="text-xs text-[#475569] truncate max-w-[220px]">{activeProfile.name || 'Business not yet named'}</span>
           </div>
 
           {/* Executive Actions (wraps cleanly so Admin & actions are never clipped off-screen) */}

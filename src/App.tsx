@@ -228,10 +228,11 @@ function BizPulseWorkspace() {
           try {
             setIsSyncing(true);
             const freshCase = createPristineBlankCase({
-              name: 'My Business Assessment',
+              name: localStorage.getItem('bizpulse_pending_business_name') || 'My Business Assessment',
             });
             await saveCaseToFirestore(currentUser.uid, freshCase);
             localStorage.setItem(activeStorageKey, freshCase.id);
+            localStorage.removeItem('bizpulse_pending_business_name');
             setCases([freshCase]);
             setActiveCase(freshCase);
             setActiveTab('essentials');
@@ -934,6 +935,7 @@ function BizPulseWorkspace() {
         accountUsage={accountUsage}
         isUnlocked={activeCase.isUnlocked}
         userEmail={currentUser.email}
+        ownerDisplayName={currentUser.displayName}
         howToUseOpen={isHowToUseOpen}
         onToggleHowToUse={handleToggleHowToUse}
         onOpenCoachModal={() => {
@@ -1035,6 +1037,7 @@ function BizPulseWorkspace() {
             <BusinessEssentialsView
               key={`essentials-${activeCase.id}`}
               profile={activeCase.profile}
+              ownerDisplayName={currentUser.displayName}
               onUpdateProfile={handleUpdateProfile}
               onProceedToHealth={() => setActiveTab('health')}
               onProceedToDocuments={() => setActiveTab('documents')}

@@ -15,6 +15,7 @@ import { InfoTooltip } from './InfoTooltip';
 
 interface BusinessEssentialsViewProps {
   profile: BusinessProfile;
+  ownerDisplayName?: string | null;
   onUpdateProfile: (updated: BusinessProfile) => void;
   onProceedToHealth: () => void;
   onProceedToDocuments?: () => void;
@@ -142,6 +143,7 @@ const ESSENTIAL_STEPS: EssentialStepMeta[] = [
 
 export const BusinessEssentialsView: React.FC<BusinessEssentialsViewProps> = ({
   profile,
+  ownerDisplayName,
   onUpdateProfile,
   onProceedToHealth,
   onProceedToDocuments,
@@ -277,10 +279,14 @@ export const BusinessEssentialsView: React.FC<BusinessEssentialsViewProps> = ({
     switch (stepNumber) {
       case 1:
         return (
-          <div className="space-y-2">
+          <div className="space-y-3">
+            <div className="rounded border border-[#0F172A]/10 bg-[#F8FAFC] px-4 py-3">
+              <span className="bizpulse-label block mb-1">Account holder</span>
+              <span className="text-sm font-semibold text-[#0F172A]">{ownerDisplayName || 'Name not available'}</span>
+            </div>
             <label className="flex items-center justify-between">
               <span className="bizpulse-label">
-                Business / Trading Name <span className="text-[#B91C1C]">* (Mandatory)</span>
+                Business Name <span className="text-[#B91C1C]">* (Mandatory)</span>
               </span>
               <span className="text-[11px] text-[#475569]">Legal or Trading</span>
             </label>

@@ -144,6 +144,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return null;
       }
       await reload(auth.currentUser);
+      await auth.currentUser.getIdToken(true);
       const refreshedUser = auth.currentUser;
       setCurrentUser(refreshedUser);
       return refreshedUser;

@@ -22,6 +22,7 @@ import { AuthScreen } from './components/AuthScreen';
 import { GrowthRoadmapView } from './components/GrowthRoadmapView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { UserSecuritySection } from './components/UserSecuritySection';
+import { WorkspacePageNav } from './components/WorkspacePageNav';
 import {
   HowToUseGuide,
   BIZPULSE_GUIDE_STAGES,
@@ -905,6 +906,16 @@ function BizPulseWorkspace() {
     setActiveTab(BIZPULSE_GUIDE_STAGES[safeIdx].tabId);
   };
 
+  const handleNavigatePage = (nextTab: string) => {
+    handleSelectWorkspaceTab(nextTab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const isAdminUser = Boolean(
+    accountUsage?.subscription?.isAdmin ||
+      currentUser.email?.trim().toLowerCase() === 'vish@relaunch.co.nz'
+  );
+
   // 4. Authenticated Workspace
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans selection:bg-[#0F52BA]/20 selection:text-[#0F172A]">
@@ -1006,6 +1017,13 @@ function BizPulseWorkspace() {
 
       {/* Main Content Area (key={activeCase.id} enforces strict view isolation on switch/new case) */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <WorkspacePageNav
+          activeTab={activeTab}
+          isAdmin={isAdminUser}
+          variant="top"
+          onNavigatePage={handleNavigatePage}
+        />
+
         {activeTab === 'essentials' && (
           <>
             <BusinessEssentialsView
@@ -1209,15 +1227,20 @@ function BizPulseWorkspace() {
           />
         )}
 
-        {activeTab === 'admin' &&
-          (accountUsage?.subscription?.isAdmin ||
-            currentUser.email?.trim().toLowerCase() === 'vish@relaunch.co.nz') && (
+        {activeTab === 'admin' && isAdminUser && (
           <AdminDashboardView
             currentUserUid={currentUser.uid}
             currentUserEmail={currentUser.email}
             onClose={() => setActiveTab('memo')}
           />
         )}
+
+        <WorkspacePageNav
+          activeTab={activeTab}
+          isAdmin={isAdminUser}
+          variant="bottom"
+          onNavigatePage={handleNavigatePage}
+        />
       </main>
 
       <ReportExportModal

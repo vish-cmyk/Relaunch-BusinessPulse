@@ -811,8 +811,8 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
 
           {messages.length <= 1 && !isLoading && (
             <div className="pt-2 space-y-2">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#475569] block">
-                Starter Coaching Prompts for {profile.name}:
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#475569] block">
+                Suggested Coaching Prompts for {profile.name}:
               </span>
               <div className="flex flex-wrap gap-2">
                 {quickConversationStarters.map((starter, idx) => (

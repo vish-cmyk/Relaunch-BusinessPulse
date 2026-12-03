@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   BookOpen,
+  ArrowLeft,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BIZPULSE_VISION, GROWTH_ROADMAP_PILLARS } from '../data/growthRoadmap';
@@ -146,7 +147,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
     <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans selection:bg-[#0F52BA]/20 selection:text-[#0F172A]">
       {/* Top Bar (3-zone architectural header shared with logged-in workspace) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xs border-b border-[#0F172A]/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[72px] py-2.5 flex items-center justify-between gap-4">
           <a
             href="#top"
             onClick={(e) => {
@@ -155,17 +156,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             }}
             className="flex items-center gap-3 whitespace-nowrap shrink-0"
           >
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-[#0A2E6E] text-white font-bold text-sm sm:text-base inline-flex items-center justify-center border-b-2 border-[#F5761A] shrink-0">
+            <span className="w-9 h-9 rounded bg-[#0A2E6E] text-white font-bold text-base inline-flex items-center justify-center border-b-2 border-[#F5761A] shrink-0">
               BP
             </span>
             <span className="flex flex-col">
               <span
-                className="font-bold text-base sm:text-lg tracking-tight text-[#0F172A] leading-none"
+                className="font-bold text-lg tracking-tight text-[#0F172A] leading-none"
                 style={{ fontFamily: "'Space Grotesk', sans-serif" }}
               >
                 BizPulse
               </span>
-              <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1">
+              <span className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1">
                 RELAUNCH
               </span>
             </span>
@@ -357,12 +358,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             {/* Left Column: Owner-Centric Outcomes */}
             <div className="lg:col-span-7 space-y-8">
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569] font-mono uppercase tracking-widest">
-                  <Compass className="w-3.5 h-3.5 text-[#0F52BA]" />
-                  <span className="text-[14px] font-bold">For Trades, Service Businesses &amp; Family SMEs (1–20 Staff)</span>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-[#475569] font-mono uppercase tracking-wider">
+                  <Compass className="w-4 h-4 text-[#0F52BA]" />
+                  <span className="font-bold">For Trades, Service Businesses &amp; Family SMEs (1–20 Staff)</span>
                 </div>
 
-                <h1 className="text-[27px] text-justify font-bold tracking-tight text-[#060606] leading-[1.08] w-[539.4px] max-w-full">
+                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#060606] leading-[1.14] max-w-2xl">
                   Understand your business. Find hidden opportunities. Improve cash flow. Make better decisions. Keep moving forward.
                 </h1>
 
@@ -370,7 +371,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   Your Business. Your Opportunities. Your Next Move.
                 </p>
 
-                <div className="space-y-3 text-sm sm:text-base text-[#475569] leading-relaxed max-w-2xl pt-1">
+                <div className="space-y-3 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl pt-1">
                   <p>
                     <strong className="text-[#0F172A]">BizPulse</strong> (by RELAUNCH) is a practical business health, profit intelligence, and ongoing membership co-pilot built for busy owners — helping you spot cash-flow pressure, unbilled margin leakage, slow debtors, and owner bottlenecks before they turn into crises.
                   </p>
@@ -385,7 +386,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 <button
                   type="button"
                   onClick={() => focusAuthPanel('register', 'Free Forever')}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
                   <span>Get Started Free</span>
                   <ArrowRight className="w-4 h-4" />
@@ -393,9 +394,17 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 <button
                   type="button"
                   onClick={() => scrollToSection('membership-plans')}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded bg-white hover:bg-[#EDF3FD] text-[#0f52ba] border border-[#0f52ba] text-xs font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded bg-white hover:bg-[#EDF3FD] text-[#0f52ba] border border-[#0f52ba] text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
                   <span className="font-bold">Compare Plans (From NZ$0)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('who-its-for')}
+                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD] text-[#0F172A] border border-[#0F172A]/15 text-sm font-semibold transition whitespace-nowrap shrink-0"
+                >
+                  <span>Next Section: Who It&apos;s For</span>
+                  <ArrowRight className="w-4 h-4 text-[#0F52BA]" />
                 </button>
               </div>
 
@@ -403,28 +412,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               <div id="platform-today" className="pt-6 border-t border-[#0F172A]/10 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <span className="bizpulse-label">What Members Receive Inside Their Workspace</span>
-                  <span className="text-xs text-[#15803D] font-semibold">Live Today</span>
+                  <span className="text-sm text-[#15803D] font-semibold">Live Today</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div className="bg-white border border-[#0F172A]/12 rounded p-4 space-y-1.5">
                     <span className="text-xs font-mono font-bold text-[#0F52BA]">01</span>
-                    <h2 className="text-sm font-bold text-[#0F172A]">12-Capability Health &amp; Leakage Scan</h2>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <h2 className="text-base font-bold text-[#0F172A]">12-Capability Health &amp; Leakage Scan</h2>
+                    <p className="text-sm text-[#475569] leading-relaxed">
                       Diagnose cash flow, pricing, debtors, concentration, staffing, and sustainability across 16 SME profit-leakage levers.
                     </p>
                   </div>
                   <div className="bg-white border border-[#0F172A]/12 rounded p-4 space-y-1.5">
                     <span className="text-xs font-mono font-bold text-[#0F52BA]">02</span>
-                    <h2 className="text-sm font-bold text-[#0F172A]">Connected CRM, ROI &amp; Docs</h2>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <h2 className="text-base font-bold text-[#0F172A]">Connected CRM, ROI &amp; Docs</h2>
+                    <p className="text-sm text-[#475569] leading-relaxed">
                       Upload P&amp;L/debtor files for verified fact extraction alongside CRM follow-ups, ROI payback modeling, and cash checks.
                     </p>
                   </div>
                   <div className="bg-white border border-[#0F172A]/12 rounded p-4 space-y-1.5">
                     <span className="text-xs font-mono font-bold text-[#0F52BA]">03</span>
-                    <h2 className="text-sm font-bold text-[#0F172A]">Weekly, Monthly &amp; Quarterly Continuity</h2>
-                    <p className="text-xs text-[#475569] leading-relaxed">
+                    <h2 className="text-base font-bold text-[#0F172A]">Weekly, Monthly &amp; Quarterly Continuity</h2>
+                    <p className="text-sm text-[#475569] leading-relaxed">
                       Lock your joining baseline, track Weekly Business Pulses, run Monthly Reviews, Challenge Me sessions, and export Word/PDF/PPTX packs.
                     </p>
                   </div>
@@ -434,10 +443,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
             {/* Right Column: Private Workspace Auth Card */}
             <div ref={authPanelRef} className="lg:col-span-5 w-full">
-              <div className="bg-white border border-[#0F172A]/12 py-7 px-6 sm:px-8 rounded text-[17px] shadow-xs">
+              <div className="bg-white border border-[#0F172A]/12 py-7 px-6 sm:px-8 rounded text-base shadow-xs">
                 <div className="mb-5">
-                  <span className="font-mono uppercase tracking-[0.14em] block mb-1 text-[#0F52BA] font-bold text-left text-[12px]">Private Business Vault</span>
-                  <h2 className="text-lg font-bold text-[#0F172A]">
+                  <span className="font-mono uppercase tracking-[0.14em] block mb-1 text-[#0F52BA] font-bold text-left text-xs">Private Business Vault</span>
+                  <h2 className="text-xl font-bold text-[#0F172A]">
                     {mode === 'signin'
                       ? 'Sign In to Your Workspace'
                       : mode === 'register'
@@ -679,16 +688,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <div className="lg:col-span-6 space-y-4">
                 <span className="bizpulse-label flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-[#0F52BA]" />
-                  <span>Built for Real-World Small &amp; Family Businesses</span>
+                  <Users className="w-4 h-4 text-[#0F52BA]" />
+                  <span>Page 2 · Who It&apos;s For</span>
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
                   Designed for Trades, Service Firms &amp; Family Operators (1–20 Staff)
                 </h2>
-                <p className="text-sm text-[#475569] leading-relaxed">
+                <p className="text-base text-[#475569] leading-relaxed">
                   Whether you run an electrical, plumbing, or construction trade crew, a managed IT or accounting service firm, or a family-owned B2B operator, BizPulse gives you calm, structured clarity without jargon.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                   <div className="p-3.5 rounded bg-[#F8FAFC] border border-[#0F172A]/12 space-y-1">
                     <strong className="text-[#0F172A] block">Cash &amp; Debtor Strain</strong>
                     <span className="text-[#475569]">Spot overdue invoices, overdraft pressure, and unbilled variations before payroll week hits.</span>
@@ -704,20 +713,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#eff2f8] block">
                   Why BizPulse Differs from Generic ChatGPT
                 </span>
-                <h3 className="text-xl font-bold text-white">
+                <h3 className="text-2xl font-bold text-white">
                   Persistent Business Memory, Deterministic Math &amp; Honest Evidence
                 </h3>
-                <ul className="space-y-2.5 text-xs sm:text-sm text-[#CBD5E1]">
+                <ul className="space-y-2.5 text-sm sm:text-base text-[#CBD5E1]">
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#eef1f7] shrink-0 mt-0.5 [&_path]:font-bold" />
+                    <Check className="w-4 h-4 text-[#eef1f7] shrink-0 mt-1 [&_path]:font-bold" />
                     <span><strong className="text-white">Never starts from blank:</strong> Remembers your 12-Capability scores, ledger cash/AR/AP, CRM pipeline, ROI models, and prior monthly reviews.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#ebeef4] shrink-0 mt-0.5 font-bold" />
+                    <Check className="w-4 h-4 text-[#ebeef4] shrink-0 mt-1 font-bold" />
                     <span><strong className="text-white">Verified facts vs. assumptions:</strong> Never invents financial numbers — clearly marks missing figures as Insufficient Information.</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#edf0f6] shrink-0 mt-0.5 [&_path]:font-bold" />
+                    <Check className="w-4 h-4 text-[#edf0f6] shrink-0 mt-1 [&_path]:font-bold" />
                     <span><strong className="text-white">Challenges blind spots:</strong> Interactive &ldquo;Challenge Me&rdquo; mode tests decisions against your cash and staff capacity before you spend money.</span>
                   </li>
                 </ul>
@@ -728,31 +737,31 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             <div id="continuity-rhythm" className="pt-8 border-t border-[#0F172A]/10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7 space-y-4">
                 <span className="bizpulse-label flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-[#0F52BA]" />
+                  <TrendingUp className="w-4 h-4 text-[#0F52BA]" />
                   <span>Ongoing Membership Continuity</span>
                 </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+                <h3 className="text-2xl sm:text-3xl font-bold text-[#0F172A]">
                   From First Diagnostic to Measurable Month-on-Month Progress
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                   <div className="p-4 rounded bg-[#F8FAFC] border border-[#0F172A]/12 space-y-1">
-                    <span className="font-mono font-bold text-[#0F52BA] block">AT JOINING</span>
-                    <strong className="text-[#0F172A] block text-sm">Lock Your Baseline</strong>
+                    <span className="font-mono font-bold text-[#0F52BA] block text-xs">AT JOINING</span>
+                    <strong className="text-[#0F172A] block text-base">Lock Your Baseline</strong>
                     <p className="text-[#475569]">Saves your starting health score, bank cash, overdue invoices, primary concern, and initial priorities.</p>
                   </div>
                   <div className="p-4 rounded bg-[#F8FAFC] border border-[#0F172A]/12 space-y-1">
-                    <span className="font-mono font-bold text-[#0F52BA] block">WEEKLY</span>
-                    <strong className="text-[#0F172A] block text-sm">Weekly Business Pulse</strong>
+                    <span className="font-mono font-bold text-[#0F52BA] block text-xs">WEEKLY</span>
+                    <strong className="text-[#0F172A] block text-base">Weekly Business Pulse</strong>
                     <p className="text-[#475569]">10-minute Monday check-in tracking completed vs. stalled actions, cash alerts, and next week&apos;s top 3 priorities.</p>
                   </div>
                   <div className="p-4 rounded bg-[#F8FAFC] border border-[#0F172A]/12 space-y-1">
-                    <span className="font-mono font-bold text-[#0F52BA] block">MONTHLY</span>
-                    <strong className="text-[#0F172A] block text-sm">Monthly Business Review</strong>
+                    <span className="font-mono font-bold text-[#0F52BA] block text-xs">MONTHLY</span>
+                    <strong className="text-[#0F172A] block text-base">Monthly Business Review</strong>
                     <p className="text-[#475569]">Compares current reality against both your joining baseline and last month — highlighting real gains and unresolved issues.</p>
                   </div>
                   <div className="p-4 rounded bg-[#F8FAFC] border border-[#0F172A]/12 space-y-1">
-                    <span className="font-mono font-bold text-[#0F52BA] block">QUARTERLY</span>
-                    <strong className="text-[#0F172A] block text-sm">Sustainability Review</strong>
+                    <span className="font-mono font-bold text-[#0F52BA] block text-xs">QUARTERLY</span>
+                    <strong className="text-[#0F172A] block text-base">Sustainability Review</strong>
                     <p className="text-[#475569]">Tracks whether resilience is Strengthening, Holding, or Under Strain and guides whether to Stabilise, Improve, or Expand.</p>
                   </div>
                 </div>
@@ -760,39 +769,78 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
               <div className="lg:col-span-5 bg-[#F8FAFC] border border-[#0F172A]/12 rounded p-6 space-y-4">
                 <span className="bizpulse-label flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-[#0F52BA]" />
+                  <Layers className="w-4 h-4 text-[#0F52BA]" />
                   <span>What Happens After Registration</span>
                 </span>
-                <ol className="space-y-3 text-xs sm:text-sm text-[#0F172A]">
+                <ol className="space-y-3 text-sm sm:text-base text-[#0F172A]">
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
                     <div>
                       <strong className="block">Enter Your Business Profile &amp; 12 Health Checks</strong>
-                      <span className="text-xs text-[#475569]">Takes ~10 minutes on a clean workspace (plus an optional Sample Demo Business to explore).</span>
+                      <span className="text-sm text-[#475569]">Takes ~10 minutes on a clean workspace (plus an optional Sample Demo Business to explore).</span>
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
                     <div>
                       <strong className="block">Generate Your Profit, Cash &amp; Sustainability Plan</strong>
-                      <span className="text-xs text-[#475569]">Upload financials if available, review your 30/60/90-day plan, and lock your Joining Baseline.</span>
+                      <span className="text-sm text-[#475569]">Upload financials if available, review your 30/60/90-day plan, and lock your Joining Baseline.</span>
                     </div>
                   </li>
                   <li className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                    <span className="w-6 h-6 rounded bg-[#0f52ba] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
                     <div>
                       <strong className="block">Run Weekly Pulses, Coach Chats &amp; Monthly Reviews</strong>
-                      <span className="text-xs text-[#475569]">Stay on Free Forever with zero expiry, or upgrade to a monthly NZD plan whenever you need higher allowances or multiple businesses.</span>
+                      <span className="text-sm text-[#475569]">Stay on Free Forever with zero expiry, or upgrade to a monthly NZD plan whenever you need higher allowances or multiple businesses.</span>
                     </div>
                   </li>
                 </ol>
               </div>
             </div>
+
+            <div className="pt-4 border-t border-[#0F172A]/10 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => scrollToSection('top')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded border border-[#0F172A]/15 bg-[#F8FAFC] hover:bg-[#EDF3FD] text-sm font-semibold text-[#0F172A] transition"
+              >
+                <ArrowLeft className="w-4 h-4 text-[#0F52BA]" />
+                <span>Previous Section: Overview &amp; Sign In</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('membership-plans')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-sm font-semibold text-white transition"
+              >
+                <span>Next Section: Plans &amp; Pricing</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* Redesigned Four-Tier Pricing & Comparison Page */}
+        {/* Three-Tier Pricing & Comparison Page */}
         <PricingPage onSelectPlan={(planName) => focusAuthPanel('register', planName)} />
+        <div className="bg-[#f4f6fa] border-t border-[#0F172A]/10 py-4 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => scrollToSection('who-its-for')}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded border border-[#0F172A]/15 bg-white hover:bg-[#EDF3FD] text-sm font-semibold text-[#0F172A] transition"
+            >
+              <ArrowLeft className="w-4 h-4 text-[#0F52BA]" />
+              <span>Previous Section: Who It&apos;s For</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToSection('development-roadmap')}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-sm font-semibold text-white transition"
+            >
+              <span>Next Section: Platform Capabilities</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
 
         {/* Development Roadmap / Platform Capabilities Section */}
         <section
@@ -889,6 +937,24 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </article>
               ))}
             </div>
+            <div className="pt-4 border-t border-[#0F172A]/10 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => scrollToSection('membership-plans')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded border border-[#0F172A]/15 bg-[#F8FAFC] hover:bg-[#EDF3FD] text-sm font-semibold text-[#0F172A] transition"
+              >
+                <ArrowLeft className="w-4 h-4 text-[#0F52BA]" />
+                <span>Previous Section: Plans &amp; Pricing</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('our-commitment')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-sm font-semibold text-white transition"
+              >
+                <span>Next Section: Our Commitment</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </section>
 
@@ -928,9 +994,27 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               </div>
             </div>
 
-            <p className="pt-6 border-t border-white/15 text-xs italic text-[#CBD5E1]">
+            <p className="pt-6 border-t border-white/15 text-sm italic text-[#CBD5E1]">
               Commercial decision-support platform only — not formal tax, legal, valuation, or insolvency advice. Consult your Chartered Accountant or lawyer on regulated decisions.
             </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => scrollToSection('development-roadmap')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded border border-white/20 bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Previous Section: Platform Capabilities</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded bg-white text-[#071936] hover:bg-[#EDF3FD] text-sm font-semibold transition"
+              >
+                <span>Back to Top &amp; Sign In</span>
+                <ArrowRight className="w-4 h-4 text-[#0F52BA]" />
+              </button>
+            </div>
           </div>
         </section>
       </main>

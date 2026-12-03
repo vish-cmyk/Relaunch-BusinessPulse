@@ -323,7 +323,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
               {overview.totals.totalRegisteredBusinesses}
             </div>
             <div className="text-xs text-[#475569] tabular-nums">
-              Plus {overview.totals.totalDemoCases} demo case(s) · F:{overview.totals.tierCounts.free_trial} S:{overview.totals.tierCounts.starter_monthly} G:{overview.totals.tierCounts.growth_monthly} B+:{overview.totals.tierCounts.business_plus_monthly}
+              Plus {overview.totals.totalDemoCases} demo case(s) · F:{overview.totals.tierCounts.free_trial} G:{overview.totals.tierCounts.growth_monthly} B+:{overview.totals.tierCounts.business_plus_monthly}
             </div>
           </div>
 
@@ -418,7 +418,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
                   >
                     <option value="all">All Plans</option>
                     <option value="free_trial">Free Forever</option>
-                    <option value="starter_monthly">Starter (NZ$29)</option>
                     <option value="growth_monthly">Growth (NZ$59)</option>
                     <option value="business_plus_monthly">Business Plus (NZ$99)</option>
                   </select>

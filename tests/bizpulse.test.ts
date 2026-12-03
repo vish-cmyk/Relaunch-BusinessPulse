@@ -8,6 +8,7 @@ import JSZip from 'jszip';
 
 import { DEMO_MSP_CASE } from '../src/data/demonstrationCase';
 import { PUBLIC_MEMBERSHIP_PLANS } from '../src/data/membershipPlans';
+import { getWorkspacePagesList } from '../src/components/WorkspacePageNav';
 import { createPristineBlankCase } from '../src/services/firestoreStorage';
 import {
   buildSessionDimensionTrajectory,
@@ -373,8 +374,12 @@ test('4. Durable SaaS store persists across restarts, handles 5 Stripe webhook e
     assert.equal(canceledUser.subscriptionTier, 'free_trial');
     assert.equal(canceledUser.subscriptionStatus, 'canceled');
 
-    // Plan alignment check: UI plans match server plans
-    assert.equal(PUBLIC_MEMBERSHIP_PLANS.length, 4);
+    // Plan alignment check: UI plans match server plans (Starter Plan removed from public tiers)
+    assert.equal(PUBLIC_MEMBERSHIP_PLANS.length, 3);
+    assert.equal(
+      PUBLIC_MEMBERSHIP_PLANS.some((p) => /starter/i.test(p.name) || /starter/i.test(p.id)),
+      false
+    );
     assert.equal(normalizeTierId('essential_monthly'), 'starter_monthly');
     assert.equal(normalizeTierId('founding_monthly'), 'business_plus_monthly');
 
@@ -902,6 +907,25 @@ test('13. MFA enrollment generates QR image, encrypts secrets, verifies 6-digit 
     assert.equal(disabled.nextRecord?.enabled, false);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('14. WorkspacePageNav lists titles for every workspace page in order with optional admin page', () => {
+  const userPages = getWorkspacePagesList(false);
+  const adminPages = getWorkspacePagesList(true);
+
+  assert.equal(userPages.length, 14);
+  assert.equal(userPages[0].id, 'essentials');
+  assert.equal(userPages[userPages.length - 1].id, 'aicoach');
+  assert.equal(userPages.some((p) => p.id === 'admin'), false);
+
+  assert.equal(adminPages.length, 15);
+  assert.equal(adminPages[adminPages.length - 1].id, 'admin');
+
+  for (const page of adminPages) {
+    assert.ok(page.title.trim().length > 0);
+    assert.ok(page.shortTitle.trim().length > 0);
+    assert.ok(page.subtitle.trim().length > 0);
   }
 });
 

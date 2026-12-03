@@ -1602,7 +1602,7 @@ COACHING & EVIDENCE RULES:
       }
       const canonicalTier = normalizeTierId(tierId);
       if (canonicalTier === 'free_trial') {
-        return res.status(400).json({ error: 'Please select Starter, Growth, or Business Plus for paid checkout.' });
+        return res.status(400).json({ error: 'Please select Growth or Business Plus for paid checkout.' });
       }
 
       if (!stripe || !isStripeConfigured) {

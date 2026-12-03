@@ -30,7 +30,7 @@ interface CheckoutModalProps {
   onDeleteAccount?: () => Promise<void>;
 }
 
-type PaidTierId = 'starter_monthly' | 'growth_monthly' | 'business_plus_monthly';
+type PaidTierId = 'growth_monthly' | 'business_plus_monthly';
 
 interface AdminMetricsData {
   monthKey: string;
@@ -66,9 +66,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 }) => {
   const activeTierId = accountUsage?.subscription?.tierId || 'free_trial';
   const [selectedTier, setSelectedTier] = useState<PaidTierId>(
-    activeTierId === 'growth_monthly' || activeTierId === 'business_plus_monthly'
-      ? activeTierId
-      : 'starter_monthly'
+    activeTierId === 'business_plus_monthly'
+      ? 'business_plus_monthly'
+      : 'growth_monthly'
   );
   const [isLoading, setIsLoading] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'info' | 'error' | 'success'; text: string } | null>(
@@ -80,7 +80,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   useEffect(() => {
     if (
-      activeTierId === 'starter_monthly' ||
       activeTierId === 'growth_monthly' ||
       activeTierId === 'business_plus_monthly'
     ) {
@@ -376,12 +375,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             )}
           </div>
 
-          {/* 3-Tier Monthly Plans (Strictly NZD) */}
+          {/* 2-Tier Monthly Plans (Strictly NZD) */}
           <div className="space-y-2.5">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#475569] block">
+            <span className="text-sm font-bold uppercase tracking-wider text-[#475569] block">
               Select Paid Monthly Membership (Billed in NZD)
             </span>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {PAID_PLAN_CARDS.map((plan) => {
                 const isSelected = selectedTier === plan.id;
                 const isCurrent = activeTierId === plan.id;
@@ -402,29 +401,29 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`text-[10px] font-bold uppercase tracking-wider ${
+                          className={`text-xs font-bold uppercase tracking-wider ${
                             plan.id === 'business_plus_monthly' ? 'text-[#6495ED]' : 'text-[#0F52BA]'
                           }`}
                         >
                           {plan.badge}
                         </span>
                         {isCurrent ? (
-                          <span className="px-2 py-0.5 rounded bg-[#15803D] text-white text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[#15803D] text-white text-xs font-bold">
                             Active Plan
                           </span>
                         ) : isSelected ? (
-                          <span className="px-2 py-0.5 rounded bg-[#0F52BA] text-white text-[10px] font-bold">
+                          <span className="px-2 py-0.5 rounded bg-[#0F52BA] text-white text-xs font-bold">
                             Selected
                           </span>
                         ) : null}
                       </div>
 
                       <div>
-                        <h4 className="text-base font-bold">{plan.name}</h4>
+                        <h4 className="text-lg font-bold">{plan.name}</h4>
                         <div className="mt-1 flex items-baseline gap-1 font-mono tabular-nums">
                           <span className="text-2xl font-bold">NZ${plan.priceNzd}</span>
                           <span
-                            className={`text-xs ${
+                            className={`text-sm ${
                               plan.id === 'business_plus_monthly' ? 'text-[#CBD5E1]' : 'text-[#475569]'
                             }`}
                           >
@@ -434,7 +433,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       </div>
 
                       <ul
-                        className={`space-y-2 text-xs pt-2 border-t ${
+                        className={`space-y-2 text-sm pt-2 border-t ${
                           plan.id === 'business_plus_monthly'
                             ? 'border-white/15 text-[#E2E8F0]'
                             : 'border-[#0F172A]/10 text-[#0F172A]'
@@ -443,7 +442,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         {plan.features.map((feat) => (
                           <li key={feat} className="flex items-start gap-2">
                             <Check
-                              className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                              className={`w-4 h-4 shrink-0 mt-0.5 ${
                                 plan.id === 'business_plus_monthly' ? 'text-[#6495ED]' : 'text-[#15803D]'
                               }`}
                             />
@@ -574,8 +573,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <strong className="text-base font-mono text-[#0F172A]">
                     {adminMetrics.totalRegisteredAccounts} Total
                   </strong>
-                  <span className="text-[10px] text-[#475569] block">
-                    F:{adminMetrics.tierCounts.free_trial || 0} S:{adminMetrics.tierCounts.starter_monthly || 0} G:{adminMetrics.tierCounts.growth_monthly || 0} B+:{adminMetrics.tierCounts.business_plus_monthly || 0}
+                  <span className="text-xs text-[#475569] block">
+                    F:{adminMetrics.tierCounts.free_trial || 0} G:{adminMetrics.tierCounts.growth_monthly || 0} B+:{adminMetrics.tierCounts.business_plus_monthly || 0}
                   </span>
                 </div>
                 <div className="p-3 rounded bg-[#F8FAFC] border border-[#0F172A]/12">

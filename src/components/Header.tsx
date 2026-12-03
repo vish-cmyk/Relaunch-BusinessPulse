@@ -162,10 +162,10 @@ export const Header: React.FC<HeaderProps> = ({
       ? 'Business Plus'
       : resolvedTier === 'growth_monthly'
       ? 'Growth Plan'
-      : resolvedTier === 'starter_monthly' || resolvedTier === 'essential_monthly' || isUnlocked
-      ? 'Starter Plan'
       : isPilotMode
       ? 'Pilot Access'
+      : resolvedTier === 'starter_monthly' || resolvedTier === 'essential_monthly' || isUnlocked
+      ? 'Member Plan'
       : 'Free Forever';
 
   const remainingCoach = accountUsage?.remaining?.coachMessages;

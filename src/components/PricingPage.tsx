@@ -112,18 +112,18 @@ export const PricingPage: React.FC<PricingPageProps> = ({
         {/* Section Heading & Clear Value Proposition */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#0F172A]/12 text-[#0F172A] pb-7">
           <div className="space-y-3 max-w-3xl">
-            <span className="text-xs font-mono uppercase tracking-[0.16em] text-[#0F52BA] font-semibold block">
-              Transparent Membership Plans · New Zealand Dollars
+            <span className="text-sm font-mono uppercase tracking-[0.14em] text-[#0F52BA] font-semibold block">
+              Plans &amp; Pricing · Transparent Membership Plans (NZD)
             </span>
-            <h2 className="text-2xl sm:text-4xl font-bold text-[#071936] tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#071936] tracking-tight leading-tight">
               Permanent Free Access. Upgrade Only When Your Business Needs More Capacity.
             </h2>
-            <p className="text-sm sm:text-base text-[#334155] leading-relaxed max-w-2xl">
+            <p className="text-base sm:text-lg text-[#334155] leading-relaxed max-w-2xl">
               Start on <strong className="text-[#071936] font-semibold">Free Forever</strong> with zero expiry and zero obligation. Paid plans are optional and progressively unlock deeper financial analysis, CRM, ROI scenarios, reporting, and ongoing reviews.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#0A2E6E] font-semibold shrink-0">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#0A2E6E] font-semibold shrink-0">
             <span>Free Never Expires</span>
             <span aria-hidden="true" className="text-[#F5761A]">·</span>
             <span>No Card Required</span>
@@ -132,8 +132,8 @@ export const PricingPage: React.FC<PricingPageProps> = ({
           </div>
         </div>
 
-        {/* Four-Tier Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 items-stretch">
+        {/* Three-Tier Pricing Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {PUBLIC_MEMBERSHIP_PLANS.map((plan) => {
             const chrome = getCardChrome(plan);
             const isCurrent = currentTierId === plan.id;
@@ -150,14 +150,14 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                   <div className="p-6 sm:p-7 space-y-5">
                     {/* Kicker + Title */}
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-mono font-bold uppercase tracking-[0.14em]">
+                      <div className="flex items-center justify-between gap-2 text-xs font-mono font-bold uppercase tracking-[0.14em]">
                         <span className={chrome.kicker}>{plan.badge}</span>
                         {isCurrent && (
                           <span className="text-[#15803D] font-semibold">Current Plan</span>
                         )}
                       </div>
 
-                      <h3 className="text-xl font-bold text-[#071936] tracking-tight">
+                      <h3 className="text-2xl font-bold text-[#071936] tracking-tight">
                         {plan.name}
                       </h3>
                     </div>
@@ -168,18 +168,18 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                         <span className="text-4xl sm:text-[42px] font-extrabold leading-none tracking-tight text-[#071936]">
                           NZ${plan.priceNzd}
                         </span>
-                        <span className="text-sm font-semibold text-[#475569]">/ month</span>
+                        <span className="text-base font-semibold text-[#475569]">/ month</span>
                       </div>
-                      <p className="text-xs font-medium text-[#0F52BA] mt-2">
+                      <p className="text-sm font-medium text-[#0F52BA] mt-2">
                         {plan.billingLabel}
                       </p>
-                      <p className={`text-xs sm:text-[13px] mt-3 leading-relaxed ${chrome.subtitle}`}>
+                      <p className={`text-sm mt-3 leading-relaxed ${chrome.subtitle}`}>
                         {plan.audience}
                       </p>
                     </div>
 
                     {/* Feature List */}
-                    <ul className="space-y-2.5 text-xs sm:text-[13px] text-[#0F172A]">
+                    <ul className="space-y-2.5 text-sm text-[#0F172A]">
                       {plan.features.map((feat) => (
                         <li key={feat} className="flex items-start gap-2.5 leading-snug">
                           <Check
@@ -198,10 +198,10 @@ export const PricingPage: React.FC<PricingPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectPlan?.(plan.name, plan.id)}
-                    className={`w-full min-h-[44px] py-2.5 px-4 rounded text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 whitespace-nowrap shrink-0 ${chrome.cta}`}
+                    className={`w-full min-h-[44px] py-3 px-4 rounded text-sm font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 whitespace-nowrap shrink-0 ${chrome.cta}`}
                   >
                     <span>{plan.ctaLabel}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
               </article>
@@ -209,21 +209,21 @@ export const PricingPage: React.FC<PricingPageProps> = ({
           })}
         </div>
 
-        {/* Full Feature Comparison Table Across All Four Plans */}
+        {/* Full Feature Comparison Table Across All Three Plans */}
         <div className="bg-white text-[#071936] rounded-md border border-[#B7CEF7] shadow-[0_20px_48px_-22px_rgba(5,14,36,0.58)] overflow-hidden">
           <div className="px-6 py-4 bg-[#F4F8FF] border-b border-[#0F172A]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#0F52BA] block">
+              <span className="text-xs font-mono font-bold uppercase tracking-[0.14em] text-[#0F52BA] block">
                 Plan Comparison
               </span>
-              <h3 className="text-lg font-bold text-[#071936]">
+              <h3 className="text-xl font-bold text-[#071936]">
                 Full Feature &amp; Monthly Allowance Breakdown
               </h3>
             </div>
             <button
               type="button"
               onClick={() => setComparisonExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-white hover:bg-[#EDF3FD] text-[#071936] border border-[#0F172A]/15 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded bg-white hover:bg-[#EDF3FD] text-[#071936] border border-[#0F172A]/15 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
             >
               <span>{comparisonExpanded ? 'Hide Comparison Table' : 'Show Comparison Table'}</span>
               {comparisonExpanded ? (
@@ -240,53 +240,44 @@ export const PricingPage: React.FC<PricingPageProps> = ({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#0F172A]/12 bg-[#F8FAFC] text-xs font-bold uppercase tracking-wider text-[#071936]">
-                      <th className="py-3.5 px-6 w-[32%]">Capability</th>
-                      <th className="py-3.5 px-4 text-center w-[17%]">
+                    <tr className="border-b border-[#0F172A]/12 bg-[#F8FAFC] text-sm font-bold uppercase tracking-wider text-[#071936]">
+                      <th className="py-4 px-6 w-[40%]">Capability</th>
+                      <th className="py-4 px-4 text-center w-[20%]">
                         Free Forever
-                        <span className="block font-mono text-[11px] font-bold text-[#0F52BA] mt-0.5 tabular-nums">
+                        <span className="block font-mono text-xs font-bold text-[#0F52BA] mt-0.5 tabular-nums">
                           NZ$0 / mo
                         </span>
                       </th>
-                      <th className="py-3.5 px-4 text-center w-[17%]">
-                        Starter
-                        <span className="block font-mono text-[11px] font-bold text-[#0F52BA] mt-0.5 tabular-nums">
-                          NZ$29 / mo
-                        </span>
-                      </th>
-                      <th className="py-3.5 px-4 text-center w-[17%] bg-[#EDF3FD]/70">
+                      <th className="py-4 px-4 text-center w-[20%] bg-[#EDF3FD]/70">
                         Growth
-                        <span className="block font-mono text-[11px] font-bold text-[#C25107] mt-0.5 tabular-nums">
+                        <span className="block font-mono text-xs font-bold text-[#C25107] mt-0.5 tabular-nums">
                           NZ$59 / mo
                         </span>
                       </th>
-                      <th className="py-3.5 px-4 text-center w-[17%]">
+                      <th className="py-4 px-4 text-center w-[20%]">
                         Business Plus
-                        <span className="block font-mono text-[11px] font-bold text-[#0A2E6E] mt-0.5 tabular-nums">
+                        <span className="block font-mono text-xs font-bold text-[#0A2E6E] mt-0.5 tabular-nums">
                           NZ$99 / mo
                         </span>
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#0F172A]/8 text-xs sm:text-[13px]">
+                  <tbody className="divide-y divide-[#0F172A]/8 text-sm">
                     {PLAN_COMPARISON_ROWS.map((row) => (
                       <tr key={row.capability} className="hover:bg-[#F8FAFC] transition-colors">
-                        <td className="py-3 px-6">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-[#475569] block">
+                        <td className="py-3.5 px-6">
+                          <span className="text-xs font-mono uppercase tracking-wider text-[#475569] block">
                             {row.category}
                           </span>
                           <span className="font-semibold text-[#071936]">{row.capability}</span>
                         </td>
-                        <td className="py-3 px-4 text-center text-[#0F172A] font-medium tabular-nums">
+                        <td className="py-3.5 px-4 text-center text-[#0F172A] font-medium tabular-nums">
                           {row.free}
                         </td>
-                        <td className="py-3 px-4 text-center text-[#0F172A] font-medium tabular-nums">
-                          {row.starter}
-                        </td>
-                        <td className="py-3 px-4 text-center text-[#071936] font-semibold bg-[#EDF3FD]/45 tabular-nums">
+                        <td className="py-3.5 px-4 text-center text-[#071936] font-semibold bg-[#EDF3FD]/45 tabular-nums">
                           {row.growth}
                         </td>
-                        <td className="py-3 px-4 text-center text-[#0F172A] font-medium tabular-nums">
+                        <td className="py-3.5 px-4 text-center text-[#0F172A] font-medium tabular-nums">
                           {row.businessPlus}
                         </td>
                       </tr>
@@ -298,34 +289,28 @@ export const PricingPage: React.FC<PricingPageProps> = ({
               {/* Mobile Card-Row Comparison Layout */}
               <div className="md:hidden divide-y divide-[#0F172A]/10">
                 {PLAN_COMPARISON_ROWS.map((row) => (
-                  <div key={row.capability} className="p-4 space-y-2.5 text-xs">
+                  <div key={row.capability} className="p-4 space-y-2.5 text-sm">
                     <div>
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#475569] block">
+                      <span className="text-xs font-mono uppercase tracking-wider text-[#475569] block">
                         {row.category}
                       </span>
-                      <strong className="text-sm text-[#071936]">{row.capability}</strong>
+                      <strong className="text-base text-[#071936]">{row.capability}</strong>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 tabular-nums">
-                      <div className="bg-[#F8FAFC] p-2 rounded border border-[#0F172A]/8">
-                        <span className="block text-[10px] font-bold text-[#0F52BA] uppercase">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 tabular-nums">
+                      <div className="bg-[#F8FAFC] p-2.5 rounded border border-[#0F172A]/8">
+                        <span className="block text-xs font-bold text-[#0F52BA] uppercase">
                           Free Forever (NZ$0)
                         </span>
                         <span className="text-[#0F172A] font-medium">{row.free}</span>
                       </div>
-                      <div className="bg-[#F8FAFC] p-2 rounded border border-[#0F172A]/8">
-                        <span className="block text-[10px] font-bold text-[#0F52BA] uppercase">
-                          Starter (NZ$29)
-                        </span>
-                        <span className="text-[#0F172A] font-medium">{row.starter}</span>
-                      </div>
-                      <div className="bg-[#EDF3FD] p-2 rounded border border-[#6495ED]/40">
-                        <span className="block text-[10px] font-bold text-[#C25107] uppercase">
+                      <div className="bg-[#EDF3FD] p-2.5 rounded border border-[#6495ED]/40">
+                        <span className="block text-xs font-bold text-[#C25107] uppercase">
                           Growth (NZ$59)
                         </span>
                         <span className="text-[#071936] font-semibold">{row.growth}</span>
                       </div>
-                      <div className="bg-[#F4F8FF] p-2 rounded border border-[#B7CEF7]">
-                        <span className="block text-[10px] font-bold text-[#071936] uppercase">
+                      <div className="bg-[#F4F8FF] p-2.5 rounded border border-[#B7CEF7]">
+                        <span className="block text-xs font-bold text-[#071936] uppercase">
                           Business Plus (NZ$99)
                         </span>
                         <span className="text-[#0F172A] font-medium">{row.businessPlus}</span>
@@ -339,7 +324,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({
         </div>
 
         {/* Access Rules, Auto-Reset & Data Protection Guarantee */}
-        <div className="bg-[#F4F8FF] text-[#071936] border border-[#B7CEF7] rounded-md p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs sm:text-[13px]">
+        <div className="bg-[#F4F8FF] text-[#071936] border border-[#B7CEF7] rounded-md p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
           <div className="space-y-1.5">
             <strong className="text-[#071936] flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />

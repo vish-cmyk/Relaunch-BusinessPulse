@@ -19,6 +19,7 @@ import { ReportExportModal } from './components/ReportExportModal';
 import { CheckoutModal } from './components/CheckoutModal';
 import { PilotFeedbackModal } from './components/PilotFeedbackModal';
 import { AuthScreen } from './components/AuthScreen';
+import { EmailVerificationScreen } from './components/EmailVerificationScreen';
 import { GrowthRoadmapView } from './components/GrowthRoadmapView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { UserSecuritySection } from './components/UserSecuritySection';
@@ -821,6 +822,11 @@ function BizPulseWorkspace() {
   // 2. Auth gate
   if (!currentUser) {
     return <AuthScreen />;
+  }
+
+  // Email verification is required before entering any private workspace.
+  if (!currentUser.emailVerified) {
+    return <EmailVerificationScreen />;
   }
 
   // 3. Initial Firestore load

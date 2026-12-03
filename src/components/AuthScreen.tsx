@@ -371,15 +371,22 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center gap-2 text-sm text-[#475569] font-mono uppercase tracking-wider">
                   <Compass className="w-4 h-4 text-[#0F52BA]" />
-                  <span className="font-bold">For Trades, Service Businesses &amp; Family SMEs (1–20 Staff)</span>
+                  <span className="font-bold">For SMEs (1–20 Staff), Service and Trades Businesses, and Family Businesses</span>
                 </div>
 
                 <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#060606] leading-[1.14] max-w-2xl">
-                  Understand your business. Find hidden opportunities. Improve cash flow. Make better decisions. Keep moving forward.
+                  Understand your business.
                 </h1>
-
-                <p className="text-lg sm:text-xl font-bold text-[#020203]">
-                  Your Business. Your Opportunities. Your Next Move.
+                <div className="space-y-2 text-lg sm:text-xl font-semibold text-[#0F52BA] leading-relaxed max-w-xl">
+                  <p>Find hidden opportunities.</p>
+                  <p className="pl-4 sm:pl-7">Improve cash flow.</p>
+                  <p className="pl-8 sm:pl-14">Make better decisions.</p>
+                  <p className="pl-12 sm:pl-21">Keep moving forward.</p>
+                </div>
+                <p className="flex flex-wrap gap-x-3 gap-y-1 text-lg sm:text-xl font-bold text-[#020203]">
+                  <span className="underline decoration-[#F5761A] decoration-2 underline-offset-4">Your Business.</span>
+                  <span className="underline decoration-[#F5761A] decoration-2 underline-offset-4">Your Opportunities.</span>
+                  <span className="underline decoration-[#F5761A] decoration-2 underline-offset-4">Your Next Move.</span>
                 </p>
 
                 <div className="space-y-3 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl pt-1">

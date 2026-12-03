@@ -5,6 +5,8 @@ import {
   signInWithEmailAndPassword, 
   signOut, 
   sendPasswordResetEmail,
+  sendEmailVerification,
+  reload,
   onAuthStateChanged,
   UserCredential
 } from 'firebase/auth';
@@ -19,6 +21,8 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<UserCredential>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
+  refreshCurrentUser: () => Promise<User | null>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -88,7 +92,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (email: string, pass: string): Promise<UserCredential> => {
     try {
       setAuthError(null);
-      return await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      await sendEmailVerification(credential.user);
+      return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);
@@ -118,6 +124,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+
+  const resendVerificationEmail = async (): Promise<void> => {
+    try {
+      setAuthError(null);
+      if (!auth.currentUser) throw new Error('Please sign in again before requesting another verification email.');
+      await sendEmailVerification(auth.currentUser);
+    } catch (err: any) {
+      const msg = formatFirebaseError(err);
+      setAuthError(msg);
+      throw new Error(msg);
+    }
+  };
+
+  const refreshCurrentUser = async (): Promise<User | null> => {
+    try {
+      if (!auth.currentUser) {
+        setCurrentUser(null);
+        return null;
+      }
+      await reload(auth.currentUser);
+      const refreshedUser = auth.currentUser;
+      setCurrentUser(refreshedUser);
+      return refreshedUser;
+    } catch (err: any) {
+      const msg = formatFirebaseError(err);
+      setAuthError(msg);
+      throw new Error(msg);
+    }
+  };
+
   const resetPassword = async (email: string): Promise<void> => {
     try {
       setAuthError(null);
@@ -140,6 +176,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         login,
         logout,
         resetPassword,
+        resendVerificationEmail,
+        refreshCurrentUser,
       }}
     >
       {children}

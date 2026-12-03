@@ -1037,6 +1037,7 @@ function BizPulseWorkspace() {
             <BusinessEssentialsView
               key={`essentials-${activeCase.id}`}
               profile={activeCase.profile}
+              ownerDisplayName={currentUser.displayName}
               onUpdateProfile={handleUpdateProfile}
               onProceedToHealth={() => setActiveTab('health')}
               onProceedToDocuments={() => setActiveTab('documents')}

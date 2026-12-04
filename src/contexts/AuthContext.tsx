@@ -8,6 +8,9 @@ import {
   sendEmailVerification,
   reload,
   updateProfile,
+  GoogleAuthProvider,
+  OAuthProvider,
+  signInWithPopup,
   onAuthStateChanged,
   UserCredential
 } from 'firebase/auth';
@@ -20,6 +23,8 @@ interface AuthContextType {
   clearAuthError: () => void;
   register: (email: string, password: string, fullName: string) => Promise<UserCredential>;
   login: (email: string, password: string) => Promise<UserCredential>;
+  signInWithGoogle: () => Promise<UserCredential>;
+  signInWithMicrosoft: () => Promise<UserCredential>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
@@ -115,6 +120,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const signInWithGoogle = async (): Promise<UserCredential> => {
+    try {
+      setAuthError(null);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      return await signInWithPopup(auth, provider);
+    } catch (err: any) {
+      const msg = formatFirebaseError(err);
+      setAuthError(msg);
+      throw new Error(msg);
+    }
+  };
+
+  const signInWithMicrosoft = async (): Promise<UserCredential> => {
+    try {
+      setAuthError(null);
+      const provider = new OAuthProvider('microsoft.com');
+      provider.setCustomParameters({ prompt: 'select_account' });
+      provider.addScope('email');
+      provider.addScope('profile');
+      return await signInWithPopup(auth, provider);
+    } catch (err: any) {
+      const msg = formatFirebaseError(err);
+      setAuthError(msg);
+      throw new Error(msg);
+    }
+  };
+
   const logout = async (): Promise<void> => {
     try {
       setAuthError(null);
@@ -177,6 +210,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearAuthError,
         register,
         login,
+        signInWithGoogle,
+        signInWithMicrosoft,
         logout,
         resetPassword,
         resendVerificationEmail,

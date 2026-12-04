@@ -166,9 +166,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
         : await signInWithMicrosoft();
       const providerName = credential.user.displayName?.trim() || fullName.trim();
       if (providerName) setFullName(providerName);
-      if (mode === 'register') {
-        localStorage.setItem('bizpulse_pending_business_name', businessName.trim());
-      }
+      localStorage.setItem('bizpulse_pending_business_name', businessName.trim());
       onSuccess?.();
     } catch {
       // The authentication context supplies the user-facing error.
@@ -704,7 +702,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   </button>
                 </form>
 
-                {mode !== 'forgot' && (
+                {mode === 'register' && (
                   <div className="mt-5 space-y-3">
                     <div className="relative flex items-center">
                       <div className="flex-1 border-t border-[#0F172A]/10" />
@@ -718,7 +716,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                       className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded border border-[#0F172A]/15 bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-sm font-semibold transition disabled:opacity-50"
                     >
                       <span aria-hidden="true" className="font-bold text-base text-[#4285F4]">G</span>
-                      <span>Continue with Google</span>
+                      <span>Register with Google</span>
                     </button>
                     <button
                       type="button"
@@ -727,7 +725,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                       className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded border border-[#0F172A]/15 bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-sm font-semibold transition disabled:opacity-50"
                     >
                       <span aria-hidden="true" className="font-bold text-base text-[#2563EB]">▦</span>
-                      <span>Continue with Microsoft</span>
+                      <span>Register with Microsoft</span>
                     </button>
                     {mode === 'register' && (
                       <p className="text-[11px] leading-relaxed text-[#64748B] text-center">

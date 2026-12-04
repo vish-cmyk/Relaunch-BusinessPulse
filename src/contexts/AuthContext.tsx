@@ -8,6 +8,9 @@ import {
   sendEmailVerification,
   reload,
   updateProfile,
+  GoogleAuthProvider,
+  OAuthProvider,
+  signInWithPopup,
   onAuthStateChanged,
   UserCredential
 } from 'firebase/auth';
@@ -20,6 +23,8 @@ interface AuthContextType {
   clearAuthError: () => void;
   register: (email: string, password: string, fullName: string) => Promise<UserCredential>;
   login: (email: string, password: string) => Promise<UserCredential>;
+  signInWithGoogle: () => Promise<UserCredential>;
+  signInWithMicrosoft: () => Promise<UserCredential>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
@@ -51,6 +56,8 @@ function formatFirebaseError(err: any): string {
       return 'Incorrect email or password. Please verify and try again.';
     case 'auth/email-already-in-use':
       return 'An account already exists with this email address. Please sign in instead.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already uses this email address with a different sign-in method. Please sign in using your original method; contact support if you need help linking accounts.';
     case 'auth/weak-password':
       return 'The password is too weak. Please use at least 6 characters.';
     case 'auth/operation-not-allowed':
@@ -108,6 +115,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setAuthError(null);
       return await signInWithEmailAndPassword(auth, email.trim(), pass);
+    } catch (err: any) {
+      const msg = formatFirebaseError(err);
+      setAuthError(msg);
+      throw new Error(msg);
+    }
+  };
+
+  const signInWithGoogle = async (): Promise<UserCredential> => {
+    try {
+      setAuthError(null);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      return await signInWithPopup(auth, provider);
+    } catch (err: any) {
+      const msg = formatFirebaseError(err);
+      setAuthError(msg);
+      throw new Error(msg);
+    }
+  };
+
+  const signInWithMicrosoft = async (): Promise<UserCredential> => {
+    try {
+      setAuthError(null);
+      const provider = new OAuthProvider('microsoft.com');
+      provider.setCustomParameters({ prompt: 'select_account' });
+      provider.addScope('email');
+      provider.addScope('profile');
+      return await signInWithPopup(auth, provider);
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);
@@ -177,6 +212,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearAuthError,
         register,
         login,
+        signInWithGoogle,
+        signInWithMicrosoft,
         logout,
         resetPassword,
         resendVerificationEmail,

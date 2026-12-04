@@ -33,7 +33,7 @@ interface AuthScreenProps {
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
-  const { login, register, resetPassword, authError, clearAuthError } = useAuth();
+  const { login, register, signInWithGoogle, signInWithMicrosoft, resetPassword, authError, clearAuthError } = useAuth();
 
   const [mode, setMode] = useState<'signin' | 'register' | 'forgot'>('signin');
   const [fullName, setFullName] = useState('');
@@ -146,6 +146,32 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
       } finally {
         setIsSubmitting(false);
       }
+    }
+  };
+
+  const handleSocialSignIn = async (provider: 'google' | 'microsoft') => {
+    clearAuthError();
+    setValidationError(null);
+    setSuccessNotice(null);
+
+    if (mode === 'register' && !businessName.trim()) {
+      setValidationError('Please enter your business name before continuing.');
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const credential = provider === 'google'
+        ? await signInWithGoogle()
+        : await signInWithMicrosoft();
+      const providerName = credential.user.displayName?.trim() || fullName.trim();
+      if (providerName) setFullName(providerName);
+      localStorage.setItem('bizpulse_pending_business_name', businessName.trim());
+      onSuccess?.();
+    } catch {
+      // The authentication context supplies the user-facing error.
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -675,6 +701,39 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                     )}
                   </button>
                 </form>
+
+                {mode === 'register' && (
+                  <div className="mt-5 space-y-3">
+                    <div className="relative flex items-center">
+                      <div className="flex-1 border-t border-[#0F172A]/10" />
+                      <span className="px-3 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Or continue with</span>
+                      <div className="flex-1 border-t border-[#0F172A]/10" />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => handleSocialSignIn('google')}
+                      className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded border border-[#0F172A]/15 bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-sm font-semibold transition disabled:opacity-50"
+                    >
+                      <span aria-hidden="true" className="font-bold text-base text-[#4285F4]">G</span>
+                      <span>Register with Google</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => handleSocialSignIn('microsoft')}
+                      className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded border border-[#0F172A]/15 bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-sm font-semibold transition disabled:opacity-50"
+                    >
+                      <span aria-hidden="true" className="font-bold text-base text-[#2563EB]">▦</span>
+                      <span>Register with Microsoft</span>
+                    </button>
+                    {mode === 'register' && (
+                      <p className="text-[11px] leading-relaxed text-[#64748B] text-center">
+                        Your business name is required above. Your name will be taken from your Google or Microsoft profile when available.
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Quick toggle at bottom */}
                 <div className="mt-5 pt-4 border-t border-[#0F172A]/10 text-center text-xs text-[#475569]">

@@ -56,6 +56,8 @@ function formatFirebaseError(err: any): string {
       return 'Incorrect email or password. Please verify and try again.';
     case 'auth/email-already-in-use':
       return 'An account already exists with this email address. Please sign in instead.';
+    case 'auth/account-exists-with-different-credential':
+      return 'An account already uses this email address with a different sign-in method. Please sign in using your original method; contact support if you need help linking accounts.';
     case 'auth/weak-password':
       return 'The password is too weak. Please use at least 6 characters.';
     case 'auth/operation-not-allowed':

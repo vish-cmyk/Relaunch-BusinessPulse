@@ -805,6 +805,12 @@ function BizPulseWorkspace() {
     }
   };
 
+  // Explicit, read-only landing-page preview. Does not sign out or alter the authenticated session.
+  const isLandingPagePreview = new URLSearchParams(window.location.search).get('preview') === 'landing';
+  if (isLandingPagePreview) {
+    return <AuthScreen />;
+  }
+
   // 1. Auth verification screen
   if (authLoading) {
     return (

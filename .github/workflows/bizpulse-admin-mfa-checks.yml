@@ -1,4 +1,5 @@
 # Test-only workflow; intentionally contains no deployment or release steps.
+# The Bun lockfile is synchronised and checked before running the same build used by Render.
 name: BizPulse admin MFA checks
 
 on:

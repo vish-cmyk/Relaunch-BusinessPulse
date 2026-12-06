@@ -186,6 +186,18 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     if (adminMfaAssertion) void loadOverview(true);
   }, [adminMfaAssertion, loadOverview]);
 
+  useEffect(() => {
+    if (!adminMfaAssertion) return;
+    return () => {
+      void apiFetchWithAuth('/api/account/mfa/revoke-session', {
+        method: 'POST',
+        adminMfaAssertion,
+      }).catch(() => {
+        // The assertion still has a short server-enforced expiry if revocation is unreachable.
+      });
+    };
+  }, [adminMfaAssertion]);
+
   const showTempNotice = (msg: string) => {
     setActionNotice(msg);
     setTimeout(() => setActionNotice(null), 5000);

@@ -376,12 +376,17 @@ export const OptionsEvaluationMatrix: React.FC<OptionsEvaluationMatrixProps> = (
   }, [activeScenario]);
 
   // Liquidity & Health Guardrail Check
+  // A green result requires a complete cash and credit-facility baseline.
   const liquidityGuardrail = useMemo(() => {
     if (!activeScenario) return null;
     const cash = fin?.cashInBank ?? null;
-    const facilityLimit = fin?.creditFacilityLimit ?? 0;
-    const facilityUsed = fin?.creditFacilityUsed ?? 0;
-    const headroom = cash !== null ? cash + Math.max(0, facilityLimit - facilityUsed) : null;
+    const facilityLimit = fin?.creditFacilityLimit ?? null;
+    const facilityUsed = fin?.creditFacilityUsed ?? null;
+    const facilityDetailsComplete = facilityLimit !== null && facilityUsed !== null;
+    const facilityAvailable = facilityDetailsComplete
+      ? Math.max(0, facilityLimit - facilityUsed)
+      : 0;
+    const headroom = cash !== null ? cash + facilityAvailable : null;
     const moneyStatus = caseRecord?.healthInputs?.money?.status;
     const firstQuarterCashOutlay =
       activeScenario.upfrontInvestment + activeScenario.monthlyOperatingCost * 3;
@@ -394,26 +399,50 @@ export const OptionsEvaluationMatrix: React.FC<OptionsEvaluationMatrixProps> = (
       };
     }
 
-    if (headroom !== null && firstQuarterCashOutlay > headroom * 0.5) {
-      return {
-        tone: 'amber' as const,
-        title: 'Working Capital Concentration Warning',
-        message: `First 90-day cash outlay (${currency} ${firstQuarterCashOutlay.toLocaleString()}) absorbs over 50% of available cash + credit facility headroom (${currency} ${headroom.toLocaleString()}). Ensure payback speed or upfront client deposit covers delivery costs.`,
-      };
-    }
-
     if (cash === null) {
       return {
         tone: 'amber' as const,
         title: 'Cash Baseline Missing',
-        message: `Enter current Cash in Bank and Credit Facility figures on the Cash Flow tab so BizPulse can stress-test this ROI scenario against real solvency headroom.`,
+        message: 'Enter current Cash in Bank on the Cash Flow tab. BizPulse cannot assess solvency headroom without a cash balance.',
+      };
+    }
+
+    if (facilityLimit !== null && facilityUsed !== null && facilityUsed > facilityLimit) {
+      return {
+        tone: 'red' as const,
+        title: 'Credit Facility Limit Exceeded',
+        message: `Recorded facility usage (${currency} ${facilityUsed.toLocaleString()}) exceeds the recorded limit (${currency} ${facilityLimit.toLocaleString()}). Resolve this discrepancy before treating this scenario as affordable.`,
+      };
+    }
+
+    if (headroom !== null && headroom <= 0 && firstQuarterCashOutlay > 0) {
+      return {
+        tone: 'red' as const,
+        title: 'No Available Cash Headroom',
+        message: 'The recorded cash balance and available credit facility provide no positive headroom for this investment. Defer or identify committed funding first.',
+      };
+    }
+
+    if (headroom !== null && firstQuarterCashOutlay > headroom * 0.5) {
+      return {
+        tone: 'amber' as const,
+        title: 'Working Capital Concentration Warning',
+        message: `First 90-day cash outlay (${currency} ${firstQuarterCashOutlay.toLocaleString()}) absorbs over 50% of recorded available headroom (${currency} ${headroom.toLocaleString()}). Check GST, PAYE, supplier commitments and timing of debtor receipts before proceeding.`,
+      };
+    }
+
+    if (!facilityDetailsComplete) {
+      return {
+        tone: 'amber' as const,
+        title: 'Credit Facility Details Incomplete',
+        message: `Cash in Bank is recorded as ${currency} ${cash.toLocaleString()}, but the credit facility limit and amount used are not both confirmed. The check is cash-only and cannot be marked as passed until both facility figures are entered (or confirmed as zero) on the Cash Flow tab.`,
       };
     }
 
     return {
       tone: 'green' as const,
-      title: 'Liquidity Headroom Check Passed',
-      message: `Upfront + 90-day operating outlay (${currency} ${firstQuarterCashOutlay.toLocaleString()}) sits within current cash + facility headroom (${currency} ${headroom?.toLocaleString()}).`,
+      title: 'Recorded Liquidity Headroom Check Passed',
+      message: `First 90-day cash outlay (${currency} ${firstQuarterCashOutlay.toLocaleString()}) is within recorded cash plus unused facility headroom (${currency} ${headroom?.toLocaleString()}). This is not a full solvency assessment: retain provision for GST, PAYE, suppliers and other committed payments.`,
     };
   }, [activeScenario, fin, caseRecord, currency]);
 

@@ -52,6 +52,7 @@ export interface AdminSecurityDeps {
   ) => Promise<UserMfaRecord>;
   verifyAndSaveAdminMfaChallenge?: (params: { uid: string; email?: string; code: string; accountLabel: string; nowMs: number }) => Promise<ReturnType<typeof verifyAdminMfaChallenge>>;
   beginAndSaveAdminMfaRecovery?: (params: { uid: string; email?: string; recoveryCode: string; assertionToken: string; authTime: number; nowMs: number }) => Promise<Awaited<ReturnType<typeof beginAdminMfaRecovery>>>;
+  verifyAndSaveMfaSetup?: (params: { uid: string; email?: string; code: string; accountLabel: string; nowMs: number }) => Promise<ReturnType<typeof verifyAndActivateTotp>>;
   recordAdminAudit: (
     req: MfaAuthenticatedRequest,
     action: string,
@@ -344,22 +345,19 @@ export function createAdminSecurityHandlers(deps: AdminSecurityDeps) {
       });
     }
 
-    const existingRecord = await deps.loadUserMfaRecord(uid);
     const accountLabel = (req.user?.email && req.user.email.trim()) || uid;
     const nowMs = getNowMs();
-    const result = verifyAndActivateTotp({
-      record: existingRecord,
-      code: String(req.body?.code || ''),
-      accountLabel,
-      keyMaterial: deps.keyMaterial,
-      dataDir: deps.dataDir,
-      nowMs,
-    });
+    const code = String(req.body?.code || '');
+    let result: ReturnType<typeof verifyAndActivateTotp>;
+    if (deps.verifyAndSaveMfaSetup) {
+      result = await deps.verifyAndSaveMfaSetup({ uid, email: req.user?.email, code, accountLabel, nowMs });
+    } else {
+      const existingRecord = await deps.loadUserMfaRecord(uid);
+      result = verifyAndActivateTotp({ record: existingRecord, code, accountLabel, keyMaterial: deps.keyMaterial, dataDir: deps.dataDir, nowMs });
+      if (result.nextRecord) await deps.saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
+    }
 
     if (!result.ok || !result.nextRecord) {
-      if (result.nextRecord) {
-        await deps.saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
-      }
       if (isVerifiedAdminRequest(req)) {
         await safeAudit(
           req,
@@ -378,8 +376,6 @@ export function createAdminSecurityHandlers(deps: AdminSecurityDeps) {
         code: result.errorCode || 'INVALID_MFA_CODE',
       });
     }
-
-    await deps.saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
 
     if (isVerifiedAdminRequest(req)) {
       const issued = issueAdminMfaAssertion({

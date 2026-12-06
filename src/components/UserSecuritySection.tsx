@@ -39,6 +39,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
   const [disableCode, setDisableCode] = useState('');
   const [showDisablePrompt, setShowDisablePrompt] = useState(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [pendingAdminAssertion, setPendingAdminAssertion] = useState<string | null>(null);
 
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
   const [isGeneratingQr, setIsGeneratingQr] = useState(false);
@@ -184,7 +185,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
       }
       setSetupData(null);
       setVerificationCode('');
-      if (isAdmin && data.mfaAssertion) onAdminMfaAssertion?.(data.mfaAssertion);
+      if (isAdmin && data.mfaAssertion) setPendingAdminAssertion(data.mfaAssertion);
       if (Array.isArray(data.recoveryCodes) && data.recoveryCodes.length > 0) {
         setRecoveryCodes(data.recoveryCodes);
       }
@@ -520,7 +521,13 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setRecoveryCodes(null)}
+                onClick={() => {
+                  setRecoveryCodes(null);
+                  if (isAdmin && pendingAdminAssertion) {
+                    onAdminMfaAssertion?.(pendingAdminAssertion);
+                    setPendingAdminAssertion(null);
+                  }
+                }}
                 className="px-3.5 py-2 rounded bg-[#0A2E6E] text-white text-xs font-semibold hover:bg-[#0F52BA] transition"
               >
                 I saved these

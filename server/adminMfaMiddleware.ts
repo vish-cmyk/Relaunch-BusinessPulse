@@ -51,6 +51,7 @@ export interface AdminSecurityDeps {
     record: UserMfaRecord
   ) => Promise<UserMfaRecord>;
   verifyAndSaveAdminMfaChallenge?: (params: { uid: string; email?: string; code: string; accountLabel: string; nowMs: number }) => Promise<ReturnType<typeof verifyAdminMfaChallenge>>;
+  beginAndSaveAdminMfaRecovery?: (params: { uid: string; email?: string; recoveryCode: string; assertionToken: string; authTime: number; nowMs: number }) => Promise<Awaited<ReturnType<typeof beginAdminMfaRecovery>>>;
   recordAdminAudit: (
     req: MfaAuthenticatedRequest,
     action: string,
@@ -574,35 +575,27 @@ export function createAdminSecurityHandlers(deps: AdminSecurityDeps) {
       });
     }
 
-    const existingRecord = await deps.loadUserMfaRecord(uid);
     const assertionHeader = extractAdminMfaAssertionHeader(req);
-    const activeAssertionCheck = assertionHeader
-      ? verifyAdminMfaAssertion({
-          token: assertionHeader,
-          expectedUid: uid,
-          expectedAuthTime: authTime,
-          currentRecord: existingRecord,
-          keyMaterial: deps.keyMaterial,
-          dataDir: deps.dataDir,
-          nowMs,
-        })
-      : { valid: false };
-
-    const result = await beginAdminMfaRecovery({
-      uid,
-      email: req.user?.email,
-      existingRecord,
-      recoveryCode: typeof req.body?.recoveryCode === 'string' ? req.body.recoveryCode : '',
-      allowActiveAssertion: activeAssertionCheck.valid,
-      keyMaterial: deps.keyMaterial,
-      dataDir: deps.dataDir,
-      nowMs,
-    });
+    const recoveryCode = typeof req.body?.recoveryCode === 'string' ? req.body.recoveryCode : '';
+    let result: Awaited<ReturnType<typeof beginAdminMfaRecovery>>;
+    if (deps.beginAndSaveAdminMfaRecovery) {
+      result = await deps.beginAndSaveAdminMfaRecovery({
+        uid, email: req.user?.email, recoveryCode, assertionToken: assertionHeader, authTime, nowMs,
+      });
+    } else {
+      const existingRecord = await deps.loadUserMfaRecord(uid);
+      const activeAssertionCheck = assertionHeader
+        ? verifyAdminMfaAssertion({ token: assertionHeader, expectedUid: uid, expectedAuthTime: authTime, currentRecord: existingRecord, keyMaterial: deps.keyMaterial, dataDir: deps.dataDir, nowMs })
+        : { valid: false };
+      result = await beginAdminMfaRecovery({
+        uid, email: req.user?.email, existingRecord, recoveryCode,
+        allowActiveAssertion: activeAssertionCheck.valid,
+        keyMaterial: deps.keyMaterial, dataDir: deps.dataDir, nowMs,
+      });
+      if (result.nextRecord) await deps.saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
+    }
 
     if (!result.ok || !result.nextRecord || !result.setupPayload) {
-      if (result.nextRecord) {
-        await deps.saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
-      }
       await safeAudit(
         req,
         'ADMIN_MFA_RECOVERY_FAILED',
@@ -620,7 +613,6 @@ export function createAdminSecurityHandlers(deps: AdminSecurityDeps) {
       });
     }
 
-    await deps.saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
     await safeAudit(
       req,
       'ADMIN_MFA_RECOVERY_STARTED',

@@ -137,6 +137,21 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     void checkAdminMfaStatus();
   };
 
+  const closeAdminDashboard = async () => {
+    if (adminMfaAssertion) {
+      try {
+        await apiFetchWithAuth('/api/account/mfa/revoke-session', {
+          method: 'POST',
+          adminMfaAssertion,
+        });
+      } catch {
+        // The server-side assertion still expires automatically if revocation cannot be reached.
+      }
+    }
+    setAdminMfaAssertion(null);
+    onClose?.();
+  };
+
   const loadOverview = useCallback(async (logView = true) => {
     if (!adminMfaAssertion) return;
     setLoading(true);
@@ -181,6 +196,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       await loadOverview(false);
       showTempNotice(`Updated ${user.email} account status to "${nextStatus}".`);
     } catch (err: any) {
+      if (String(err?.code || '').startsWith('ADMIN_MFA_')) setAdminMfaAssertion(null);
       setError(err?.message || 'Failed to update customer account status.');
     } finally {
       setUpdatingUid(null);
@@ -200,6 +216,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       await loadOverview(false);
       showTempNotice(`Feedback item marked as "${status}".`);
     } catch (err: any) {
+      if (String(err?.code || '').startsWith('ADMIN_MFA_')) setAdminMfaAssertion(null);
       setError(err?.message || 'Failed to update feedback status.');
     } finally {
       setUpdatingFeedbackId(null);
@@ -223,7 +240,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       });
       if (!res.ok) {
         const text = await res.text();
-        throw new Error(text || 'Export failed.');
+        let payload: any = {};
+        try { payload = JSON.parse(text); } catch { /* use plain response below */ }
+        if (String(payload?.code || '').startsWith('ADMIN_MFA_')) setAdminMfaAssertion(null);
+        throw new Error(payload?.error || text || 'Export failed.');
       }
       const csvBlob = await res.blob();
       const url = URL.createObjectURL(csvBlob);
@@ -290,7 +310,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     </div>
   );
 
-  if (!adminMfaStatus?.mfaEnabled) return (
+  if (!adminMfaStatus) return (
+    <div className="max-w-3xl mx-auto p-6 bg-white border border-[#0F172A]/12 rounded space-y-3">
+      <h2 className="text-xl font-bold text-[#0F172A]">Administrator security check unavailable</h2>
+      <p className="text-sm text-[#475569]">BizPulse could not confirm your MFA status. Administrator information remains locked.</p>
+      {adminMfaError && <p role="alert" className="text-sm text-[#B91C1C]">{adminMfaError}</p>}
+      <button type="button" onClick={() => void checkAdminMfaStatus()} className="px-4 py-2 rounded bg-[#0F52BA] text-white text-sm font-semibold">Retry security check</button>
+    </div>
+  );
+
+  if (!adminMfaStatus.mfaEnabled) return (
     <div className="max-w-4xl mx-auto p-5 sm:p-6 bg-white border border-[#0F172A]/12 rounded space-y-4">
       <h2 className="text-xl font-bold text-[#0F172A]">Administrator authenticator setup required</h2>
       <p className="text-sm text-[#475569]">Administrator controls remain locked until you enrol an authenticator and verify the first code. Your recovery codes will be shown once; save them securely.</p>
@@ -354,7 +383,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
             {onClose && (
               <button
                 type="button"
-                onClick={onClose}
+                onClick={() => void closeAdminDashboard()}
                 className="px-4 py-2.5 rounded bg-white text-[#0A2E6E] hover:bg-[#EDF3FD] text-sm font-bold transition"
               >
                 Back to Workspace

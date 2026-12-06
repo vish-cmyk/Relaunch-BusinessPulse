@@ -17,10 +17,14 @@ import { MfaSetupResponse, MfaStatusSummary } from '../types/bizpulse';
 
 interface UserSecuritySectionProps {
   accountStatus?: 'active' | 'inactive' | 'suspended';
+  isAdmin?: boolean;
+  onAdminMfaAssertion?: (assertion: string) => void;
 }
 
 export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
   accountStatus = 'active',
+  isAdmin = false,
+  onAdminMfaAssertion,
 }) => {
   const { currentUser } = useAuth();
 
@@ -134,6 +138,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
     setSuccessMsg(null);
 
     if (mfaStatus.mfaEnabled) {
+      if (isAdmin) return;
       setShowDisablePrompt((prev) => !prev);
       setDisableCode('');
       return;
@@ -166,6 +171,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
         enabled?: boolean;
         mfa?: MfaStatusSummary;
         recoveryCodes?: string[];
+        mfaAssertion?: string;
       }>('/api/account/mfa/verify-setup', {
         method: 'POST',
         body: { code: cleanCode },
@@ -178,6 +184,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
       }
       setSetupData(null);
       setVerificationCode('');
+      if (isAdmin && data.mfaAssertion) onAdminMfaAssertion?.(data.mfaAssertion);
       if (Array.isArray(data.recoveryCodes) && data.recoveryCodes.length > 0) {
         setRecoveryCodes(data.recoveryCodes);
       }
@@ -282,7 +289,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1">
           <div className="text-left sm:text-right">
             <span className="text-xs font-semibold text-[#0F172A] block">
-              Enable MFA (Authenticator App)
+              {isAdmin ? 'Mandatory administrator MFA' : 'Enable MFA (Authenticator App)'}
             </span>
             <span
               className={`text-xs font-medium ${
@@ -308,7 +315,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
             role="switch"
             aria-checked={isToggleActive}
             aria-label="Enable Multi-Factor Authentication"
-            disabled={isSuspended || isLoadingStatus || isGeneratingQr || isSubmittingCode}
+            disabled={isSuspended || isLoadingStatus || isGeneratingQr || isSubmittingCode || (isAdmin && mfaStatus.mfaEnabled)}
             onClick={handleToggleMfa}
             className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F52BA] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
               isToggleActive ? 'bg-[#0F52BA]' : 'bg-[#CBD5E1]'
@@ -322,6 +329,13 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
           </button>
         </div>
       </div>
+
+      {isAdmin && (
+        <div className="p-3.5 rounded bg-[#EDF3FD] border border-[#B7CEF7] text-xs text-[#0F52BA] flex items-center gap-2 font-medium">
+          <Lock className="w-4 h-4 shrink-0" />
+          <span>Administrator authenticator protection is mandatory and cannot be disabled through ordinary account settings.</span>
+        </div>
+      )}
 
       {isSuspended && (
         <div className="p-3.5 rounded bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C] flex items-center gap-2 font-medium">

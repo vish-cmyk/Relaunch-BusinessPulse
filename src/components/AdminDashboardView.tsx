@@ -137,7 +137,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       mfaEnabled: true,
       pendingSetup: false,
       method: 'totp',
-      recoveryCodesRemaining: current?.recoveryCodesRemaining ?? 8,
+      recoveryCodesRemaining: 8,
       isAdmin: true,
       mfaRequiredForAdmin: true,
       mfaVerifiedForSession: true,

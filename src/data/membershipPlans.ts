@@ -153,7 +153,7 @@ export const PLAN_COMPARISON_ROWS: PlanComparisonRow[] = [
   {
     category: 'AI Coaching',
     capability: 'AI-generated coaching plans',
-    free: '1 / month',
+    free: '3 / month',
     growth: '20 / month',
     businessPlus: '60 / month',
   },
@@ -167,14 +167,14 @@ export const PLAN_COMPARISON_ROWS: PlanComparisonRow[] = [
   {
     category: 'AI Coaching',
     capability: 'AI Coach interactions',
-    free: '3 / month',
+    free: '15 / month',
     growth: '120 / month',
     businessPlus: '400 / month',
   },
   {
     category: 'Financial Intelligence',
     capability: 'Financial document audits',
-    free: '1 / month',
+    free: '2 / month',
     growth: '35 / month',
     businessPlus: '120 / month',
   },

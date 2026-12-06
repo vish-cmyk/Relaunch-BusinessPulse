@@ -27,7 +27,7 @@ import {
   type AdminFeedbackStatus,
   type ServerBusinessSummary,
 } from './server/billingStore';
-import { beginAdminMfaRecovery, verifyAdminMfaAssertion, verifyAdminMfaChallenge, type UserMfaRecord } from './server/mfaService';
+import { beginAdminMfaRecovery, verifyAdminMfaAssertion, verifyAdminMfaChallenge, verifyAndActivateTotp, type UserMfaRecord } from './server/mfaService';
 import {
   createAdminSecurityHandlers,
   type MfaAuthenticatedRequest,
@@ -232,6 +232,34 @@ const adminSecurity = createAdminSecurityHandlers({
   getOrInitUserState,
   loadUserMfaRecord,
   saveUserMfaRecord,
+  verifyAndSaveMfaSetup: async ({ uid, email, code, accountLabel, nowMs }) => {
+    if (hasAdminCredentials) {
+      const ref = adminDb.collection('userMfaSecrets').doc(uid);
+      const result = await adminDb.runTransaction<ReturnType<typeof verifyAndActivateTotp>>(async (transaction) => {
+        const snap = await transaction.get(ref);
+        const record = snap.exists ? snap.data() as UserMfaRecord : saasStore.getUserMfaRecord(uid);
+        const verification = verifyAndActivateTotp({ record, code, accountLabel, nowMs, dataDir: saasStore.getDataDir() });
+        if (verification.nextRecord) transaction.set(ref, verification.nextRecord);
+        return verification;
+      });
+      if (result.nextRecord) saasStore.setUserMfaRecord(uid, email, result.nextRecord);
+      return result;
+    }
+
+    const previous = adminMfaChallengeLocks.get(uid) || Promise.resolve();
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => { release = resolve; });
+    adminMfaChallengeLocks.set(uid, current);
+    await previous;
+    try {
+      const verification = verifyAndActivateTotp({ record: saasStore.getUserMfaRecord(uid), code, accountLabel, nowMs, dataDir: saasStore.getDataDir() });
+      if (verification.nextRecord) await saveUserMfaRecord(uid, email, verification.nextRecord);
+      return verification;
+    } finally {
+      release();
+      if (adminMfaChallengeLocks.get(uid) === current) adminMfaChallengeLocks.delete(uid);
+    }
+  },
   verifyAndSaveAdminMfaChallenge: async ({ uid, email, code, accountLabel, nowMs }) => {
     if (hasAdminCredentials) {
       const ref = adminDb.collection('userMfaSecrets').doc(uid);

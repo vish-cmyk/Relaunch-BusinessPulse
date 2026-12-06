@@ -27,7 +27,7 @@ import {
   type AdminFeedbackStatus,
   type ServerBusinessSummary,
 } from './server/billingStore';
-import { type UserMfaRecord } from './server/mfaService';
+import { verifyAdminMfaChallenge, type UserMfaRecord } from './server/mfaService';
 import {
   createAdminSecurityHandlers,
   type MfaAuthenticatedRequest,
@@ -162,17 +162,13 @@ function buildAccountUsageSummary(
 async function loadUserMfaRecord(uid: string): Promise<UserMfaRecord | null> {
   const localRecord = saasStore.getUserMfaRecord(uid);
   if (!hasAdminCredentials) return localRecord;
-  try {
-    const snap = await adminDb.collection('userMfaSecrets').doc(uid).get();
-    if (snap.exists) {
-      const fsRecord = snap.data() as UserMfaRecord;
-      if (!localRecord || (fsRecord.updatedAt || '') > (localRecord.updatedAt || '')) {
-        saasStore.setUserMfaRecord(uid, undefined, fsRecord);
-        return fsRecord;
-      }
-    }
-  } catch (err: any) {
-    console.warn('Firestore MFA read notice:', err?.message || err);
+  // Firestore is authoritative when configured. A read failure must not silently
+  // fall back to a possibly stale local copy for administrator security decisions.
+  const snap = await adminDb.collection('userMfaSecrets').doc(uid).get();
+  if (snap.exists) {
+    const fsRecord = snap.data() as UserMfaRecord;
+    saasStore.setUserMfaRecord(uid, undefined, fsRecord);
+    return fsRecord;
   }
   return localRecord;
 }
@@ -182,15 +178,11 @@ async function saveUserMfaRecord(
   email: string | undefined,
   record: UserMfaRecord
 ): Promise<UserMfaRecord> {
-  const saved = saasStore.setUserMfaRecord(uid, email, record);
   if (hasAdminCredentials) {
-    try {
-      await adminDb.collection('userMfaSecrets').doc(uid).set(saved);
-    } catch (err: any) {
-      console.warn('Firestore MFA write notice:', err?.message || err);
-    }
+    // Persist the security record to the authoritative store before updating the local cache.
+    await adminDb.collection('userMfaSecrets').doc(uid).set(record);
   }
-  return saved;
+  return saasStore.setUserMfaRecord(uid, email, record);
 }
 
 async function recordAdminAudit(
@@ -232,12 +224,51 @@ async function recordAdminAudit(
   return entry;
 }
 
+const adminMfaChallengeLocks = new Map<string, Promise<void>>();
+
 const adminSecurity = createAdminSecurityHandlers({
   verifyIdToken: (idToken, checkRevoked) => adminAuth.verifyIdToken(idToken, checkRevoked),
   hasAdminCredentials,
   getOrInitUserState,
   loadUserMfaRecord,
   saveUserMfaRecord,
+  verifyAndSaveAdminMfaChallenge: async ({ uid, email, code, accountLabel, nowMs }) => {
+    if (hasAdminCredentials) {
+      const ref = adminDb.collection('userMfaSecrets').doc(uid);
+      const result = await adminDb.runTransaction(async (transaction) => {
+        const snap = await transaction.get(ref);
+        const record = snap.exists ? snap.data() as UserMfaRecord : saasStore.getUserMfaRecord(uid);
+        if (!record || !record.enabled || !record.secretEncrypted) {
+          return { ok: false, errorCode: 'MFA_NOT_ENROLLED', errorMessage: 'Mandatory administrator MFA must be enrolled before verification.' };
+        }
+        const verification = verifyAdminMfaChallenge({ record, code, accountLabel, nowMs, dataDir: saasStore.getDataDir() });
+        if (verification.nextRecord) transaction.set(ref, verification.nextRecord);
+        return verification;
+      });
+      if (result.nextRecord) saasStore.setUserMfaRecord(uid, email, result.nextRecord);
+      return result;
+    }
+
+    // The non-Firestore pilot store is single-process; serialize per-admin updates so
+    // a TOTP or recovery code cannot be accepted twice by concurrent requests.
+    const previous = adminMfaChallengeLocks.get(uid) || Promise.resolve();
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => { release = resolve; });
+    adminMfaChallengeLocks.set(uid, current);
+    await previous;
+    try {
+      const record = saasStore.getUserMfaRecord(uid);
+      if (!record || !record.enabled || !record.secretEncrypted) {
+        return { ok: false, errorCode: 'MFA_NOT_ENROLLED', errorMessage: 'Mandatory administrator MFA must be enrolled before verification.' };
+      }
+      const verification = verifyAdminMfaChallenge({ record, code, accountLabel, nowMs, dataDir: saasStore.getDataDir() });
+      if (verification.nextRecord) await saveUserMfaRecord(uid, email, verification.nextRecord);
+      return verification;
+    } finally {
+      release();
+      if (adminMfaChallengeLocks.get(uid) === current) adminMfaChallengeLocks.delete(uid);
+    }
+  },
   recordAdminAudit: (req, action, details, targetUid, targetEmail) =>
     recordAdminAudit(req as AuthenticatedRequest, action, details, targetUid, targetEmail),
   dataDir: saasStore.getDataDir(),

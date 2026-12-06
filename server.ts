@@ -193,11 +193,8 @@ async function enforceAiQuota(
   }
   const summary = buildAccountUsageSummary(uid, stripeConfigured, email);
 
-  // During invitation-only pilot phase (when Stripe billing is inactive), do not block testers on Free caps;
-  // usage counters and per-minute anti-abuse rate limits remain active.
-  if (!stripeConfigured) {
-    return { allowed: true, accountUsage: summary };
-  }
+  // Apply the published plan quotas during pilot as well as paid operation.
+  // Stripe being disabled must not create an unlimited AI-cost path.
 
   if (bucket === 'coach' && summary.remaining.coachMessages <= 0) {
     return {

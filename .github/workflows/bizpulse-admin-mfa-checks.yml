@@ -1,0 +1,53 @@
+name: BizPulse admin MFA checks
+
+on:
+  push:
+    branches:
+      - feature/bizpulse-admin-mfa-ui
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/bizpulse-admin-mfa-checks.yml'
+      - 'server.ts'
+      - 'server/**'
+      - 'src/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bizpulse-admin-mfa-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Test, type-check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --no-package-lock
+
+      - name: Run BizPulse tests
+        run: npm test
+
+      - name: Run TypeScript checks
+        run: npm run lint
+
+      - name: Build application
+        run: npm run build

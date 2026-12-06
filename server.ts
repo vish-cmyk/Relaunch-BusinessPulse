@@ -2021,6 +2021,7 @@ Return strictly valid JSON matching the schema.`;
 
   // 2. Dynamic Structured Recommendation & 12-Area Profit Opportunity Engine
   app.post('/api/coach/generate-recommendation', requireAuth, verifyCaseOwnership, async (req: AuthenticatedRequest, res) => {
+    const coachingStartedAt = Date.now();
     try {
       const uid = req.user!.uid;
       const quota = await enforceAiQuota(uid, 'recommendations', isStripeConfigured, req.user?.email);
@@ -2249,6 +2250,13 @@ Strictly do NOT invent financial facts that were not supplied. Return strictly v
         { uid, bucket: 'recommendations' }
       );
 
+      console.info('[BizPulse coaching] generation completed', {
+        durationMs: Date.now() - coachingStartedAt,
+        inputChars: systemInstruction.length + prompt.length,
+        outputChars: String(response?.text || '').length,
+        documentCount: Array.isArray(uploadedDocuments) ? uploadedDocuments.length : 0,
+        crmRecordCount: Array.isArray(crmContacts) ? crmContacts.length : 0,
+      });
       const parsedJson = extractJsonFromAiResponse(response, 'Coaching & Recommendations');
       const normalizeHorizon = (raw?: string): '0-30 Days' | '30-90 Days' | '90-180 Days' => {
         if (raw?.includes('90-180') || raw?.includes('180')) return '90-180 Days';
@@ -2324,7 +2332,11 @@ Strictly do NOT invent financial facts that were not supplied. Return strictly v
         accountUsage: buildAccountUsageSummary(uid, isStripeConfigured, req.user?.email),
       });
     } catch (err: any) {
-      console.error('Recommendation Generation Error:', { message: err?.message, status: err?.status ?? err?.statusCode });
+      console.error('Recommendation Generation Error:', {
+        message: err?.message,
+        status: err?.status ?? err?.statusCode,
+        durationMs: Date.now() - coachingStartedAt,
+      });
       const safe = toSafeApiError(err, 'Unable to generate Coaching & Actions diagnostic.', 502);
       return res.status(safe.status).json({ error: safe.message, code: safe.code });
     }

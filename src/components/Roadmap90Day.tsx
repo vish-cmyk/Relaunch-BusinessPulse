@@ -79,9 +79,12 @@ export const Roadmap90Day: React.FC<Roadmap90DayProps> = ({
   };
 
   const handleImportFromDiagnostics = () => {
-    const baseRecord: CaseRecord = { ...caseRecord, actionPlan: tasks };
+    // Compare against the persisted plan, not the derived display fallback in `tasks`.
+    // Otherwise an empty plan appears populated and the import action never saves it.
+    const persistedPlan = Array.isArray(caseRecord.actionPlan) ? caseRecord.actionPlan : [];
+    const baseRecord: CaseRecord = { ...caseRecord, actionPlan: persistedPlan };
     const merged = mergeDiagnosticsIntoActionPlan(baseRecord);
-    const addedCount = merged.length - tasks.length;
+    const addedCount = merged.length - persistedPlan.length;
 
     if (addedCount <= 0) {
       setImportNotice(
@@ -89,7 +92,7 @@ export const Roadmap90Day: React.FC<Roadmap90DayProps> = ({
       );
     } else {
       onUpdateActionPlan?.(merged);
-      setImportNotice(`Imported ${addedCount} action item(s) without overwriting existing work.`);
+      setImportNotice(`Imported ${addedCount} action item(s) and saved them to your Action Plan without overwriting existing work.`);
     }
     setTimeout(() => setImportNotice(null), 4000);
   };

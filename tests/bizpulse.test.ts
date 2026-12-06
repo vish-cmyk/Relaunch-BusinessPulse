@@ -944,7 +944,6 @@ test('15. Mandatory administrator MFA verifies active TOTP, consumes recovery co
     const nowMs = Date.now();
     const uid = 'continuum-admin-test';
     const email = 'admin@example.test';
-    const keyMaterial = 'unit-test-admin-mfa-key-material-32bytes';
     const enrollment = await beginTotpEnrollment({ uid, email, dataDir: tempDir, nowMs });
     const setupCode = buildTotpInstance(email, enrollment.setupPayload.manualEntryKey).generate({ timestamp: nowMs });
     const activated = verifyAndActivateTotp({ record: enrollment.nextRecord, code: setupCode, accountLabel: email, dataDir: tempDir, nowMs });

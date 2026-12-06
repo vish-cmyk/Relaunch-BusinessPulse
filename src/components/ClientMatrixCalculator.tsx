@@ -304,9 +304,22 @@ export const ClientMatrixCalculator: React.FC<ClientMatrixCalculatorProps> = ({
       return;
     }
 
+    const opportunityRaw = formState.opportunityValue.trim();
+    const monthlyRaw = formState.monthlyValue.trim();
+    const opportunityNumber = opportunityRaw === '' ? 0 : Number(opportunityRaw);
+    const monthlyNumber = monthlyRaw === '' ? 0 : Number(monthlyRaw);
+    if (!Number.isFinite(opportunityNumber) || opportunityNumber < 0) {
+      setFormError('Opportunity value must be a valid non-negative number.');
+      return;
+    }
+    if (!Number.isFinite(monthlyNumber) || monthlyNumber < 0) {
+      setFormError('Monthly value must be a valid non-negative number.');
+      return;
+    }
+
     const now = new Date().toISOString();
-    const oppVal = Math.max(0, Number(formState.opportunityValue) || 0);
-    const monVal = Math.max(0, Number(formState.monthlyValue) || 0);
+    const oppVal = opportunityNumber;
+    const monVal = monthlyNumber;
 
     if (editingId) {
       const updated = crmContacts.map((c) =>
@@ -361,6 +374,19 @@ export const ClientMatrixCalculator: React.FC<ClientMatrixCalculatorProps> = ({
   };
 
   const handleDeleteContact = (id: string) => {
+    const contact = crmContacts.find((c) => c.id === id);
+    if (!contact) return;
+    const linkedScenarioCount = (caseRecord?.roiScenarios || []).filter(
+      (scenario) => scenario.linkedCrmId === id
+    ).length;
+    const linkedWarning = linkedScenarioCount > 0
+      ? `\\n\\n${linkedScenarioCount} ROI scenario(s) reference this CRM record. Those scenario records will remain, but their CRM link will no longer resolve.`
+      : '';
+    const confirmed = window.confirm(
+      `Delete the CRM record for "${contact.companyOrName}"? This cannot be undone.${linkedWarning}`
+    );
+    if (!confirmed) return;
+
     const remaining = crmContacts.filter((c) => c.id !== id);
     onUpdateCrmContacts?.(remaining);
     if (selectedContactId === id) {

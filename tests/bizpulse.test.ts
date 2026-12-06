@@ -41,11 +41,13 @@ import {
 import {
   beginTotpEnrollment,
   buildMfaStatusSummary,
+  issueAdminMfaAssertion,
   buildTotpInstance,
   decryptMfaSecret,
   verifyAndActivateTotp,
   verifyDisableTotp,
 } from '../server/mfaService';
+import { createAdminSecurityHandlers } from '../server/adminMfaMiddleware';
 import {
   KPI_BUSINESS_TYPE_PRESETS,
   KPI_CATALOG,
@@ -929,5 +931,60 @@ test('14. WorkspacePageNav lists titles for every workspace page in order with o
   }
 });
 
+test('15. Administrator API middleware rejects requests without a valid MFA assertion', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bizpulse-admin-middleware-test-'));
+  try {
+    const uid = 'admin-mfa-middleware-test';
+    const email = 'admin@example.test';
+    const authTime = Math.floor(Date.now() / 1000) - 30;
+    const nowMs = Date.now();
+    const keyMaterial = 'unit-test-admin-mfa-signing-key-material';
+    const record = { enabled: true, method: 'totp' as const, secretEncrypted: 'test-encrypted-secret', sessionGeneration: 3, updatedAt: new Date(nowMs).toISOString() };
+    const handlers = createAdminSecurityHandlers({
+      verifyIdToken: async () => ({ uid, email, email_verified: true, admin: true, auth_time: authTime }),
+      hasAdminCredentials: false,
+      getOrInitUserState: (() => ({ accountStatus: 'active' })) as any,
+      loadUserMfaRecord: async () => record,
+      saveUserMfaRecord: async (_uid, _email, next) => next,
+      recordAdminAudit: async () => undefined,
+      dataDir: tempDir,
+      keyMaterial,
+      nowMs: () => nowMs,
+    });
+    const makeResponse = () => {
+      const result: any = { statusCode: 200, body: undefined };
+      result.status = (code: number) => { result.statusCode = code; return result; };
+      result.json = (body: any) => { result.body = body; return result; };
+      return result;
+    };
+    const makeRequest = (assertion = ''): any => ({
+      user: { uid, email, email_verified: true, admin: true, auth_time: authTime },
+      headers: assertion ? { 'x-admin-mfa-assertion': assertion } : {},
+      path: '/api/admin/overview',
+    });
 
+    const blockedResponse = makeResponse();
+    let blockedNext = false;
+    await handlers.requireAdmin(makeRequest(), blockedResponse, () => { blockedNext = true; });
+    assert.equal(blockedResponse.statusCode, 403);
+    assert.equal(blockedResponse.body.code, 'ADMIN_MFA_CHALLENGE_REQUIRED');
+    assert.equal(blockedNext, false);
+
+    const issued = issueAdminMfaAssertion({ uid, authTime, sessionGeneration: 3, method: 'totp', keyMaterial, dataDir: tempDir, nowMs });
+    const allowedResponse = makeResponse();
+    let allowedNext = false;
+    await handlers.requireAdmin(makeRequest(issued.token), allowedResponse, () => { allowedNext = true; });
+    assert.equal(allowedNext, true);
+    assert.equal(allowedResponse.body, undefined);
+
+    const wrongUser = makeResponse();
+    let wrongUserNext = false;
+    await handlers.requireAdmin({ ...makeRequest(issued.token), user: { uid: 'different-admin', email, email_verified: true, admin: true, auth_time: authTime } }, wrongUser, () => { wrongUserNext = true; });
+    assert.equal(wrongUser.statusCode, 403);
+    assert.equal(wrongUser.body.code, 'ADMIN_MFA_UID_MISMATCH');
+    assert.equal(wrongUserNext, false);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
 

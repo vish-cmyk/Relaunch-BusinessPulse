@@ -376,6 +376,12 @@ test('4. Durable SaaS store persists across restarts, handles 5 Stripe webhook e
 
     // Plan alignment check: UI plans match server plans (Starter Plan removed from public tiers)
     assert.equal(PUBLIC_MEMBERSHIP_PLANS.length, 3);
+    assert.deepEqual(PUBLIC_MEMBERSHIP_PLANS[0].limits, {
+      maxCustomCases: 1,
+      coachMessagesPerMonth: 15,
+      documentAuditsPerMonth: 2,
+      recommendationsPerMonth: 3,
+    });
     assert.equal(
       PUBLIC_MEMBERSHIP_PLANS.some((p) => /starter/i.test(p.name) || /starter/i.test(p.id)),
       false

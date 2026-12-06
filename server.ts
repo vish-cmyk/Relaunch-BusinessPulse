@@ -27,13 +27,11 @@ import {
   type AdminFeedbackStatus,
   type ServerBusinessSummary,
 } from './server/billingStore';
+import { type UserMfaRecord } from './server/mfaService';
 import {
-  beginTotpEnrollment,
-  buildMfaStatusSummary,
-  verifyAndActivateTotp,
-  verifyDisableTotp,
-  type UserMfaRecord,
-} from './server/mfaService';
+  createAdminSecurityHandlers,
+  type MfaAuthenticatedRequest,
+} from './server/adminMfaMiddleware';
 
 dotenv.config();
 
@@ -65,7 +63,7 @@ const adminApp = getApps().length === 0
 const adminAuth = getAuth(adminApp);
 const adminDb = getFirestore(adminApp);
 
-interface AuthenticatedRequest extends express.Request {
+interface AuthenticatedRequest extends MfaAuthenticatedRequest {
   user?: DecodedIdToken;
   rawBody?: Buffer;
 }
@@ -144,9 +142,106 @@ async function persistUserStateToAdminFirestore(uid: string): Promise<void> {
   }
 }
 
-function buildAccountUsageSummary(uid: string, stripeConfigured: boolean, email?: string | null) {
-  return saasStore.buildAccountUsageSummary(uid, stripeConfigured, billingModeResolved, email);
+function buildAccountUsageSummary(
+  uid: string,
+  stripeConfigured: boolean,
+  email?: string | null,
+  adminClaim?: boolean,
+  emailVerified?: boolean
+) {
+  return saasStore.buildAccountUsageSummary(
+    uid,
+    stripeConfigured,
+    billingModeResolved,
+    email,
+    adminClaim,
+    emailVerified
+  );
 }
+
+async function loadUserMfaRecord(uid: string): Promise<UserMfaRecord | null> {
+  const localRecord = saasStore.getUserMfaRecord(uid);
+  if (!hasAdminCredentials) return localRecord;
+  try {
+    const snap = await adminDb.collection('userMfaSecrets').doc(uid).get();
+    if (snap.exists) {
+      const fsRecord = snap.data() as UserMfaRecord;
+      if (!localRecord || (fsRecord.updatedAt || '') > (localRecord.updatedAt || '')) {
+        saasStore.setUserMfaRecord(uid, undefined, fsRecord);
+        return fsRecord;
+      }
+    }
+  } catch (err: any) {
+    console.warn('Firestore MFA read notice:', err?.message || err);
+  }
+  return localRecord;
+}
+
+async function saveUserMfaRecord(
+  uid: string,
+  email: string | undefined,
+  record: UserMfaRecord
+): Promise<UserMfaRecord> {
+  const saved = saasStore.setUserMfaRecord(uid, email, record);
+  if (hasAdminCredentials) {
+    try {
+      await adminDb.collection('userMfaSecrets').doc(uid).set(saved);
+    } catch (err: any) {
+      console.warn('Firestore MFA write notice:', err?.message || err);
+    }
+  }
+  return saved;
+}
+
+async function recordAdminAudit(
+  req: AuthenticatedRequest,
+  action: string,
+  details: string,
+  targetUid?: string,
+  targetEmail?: string
+) {
+  const adminUid = typeof req.user?.uid === 'string' ? req.user.uid.trim() : '';
+  const adminEmail =
+    typeof req.user?.email === 'string' && req.user.email.trim()
+      ? req.user.email.trim()
+      : (req.user as any)?.admin === true && adminUid
+      ? `admin-claim:${adminUid}`
+      : '';
+
+  if (!adminUid || !adminEmail) {
+    throw new Error('Administrator identity (uid and email/claim) is required to record audit logs.');
+  }
+
+  const entry = saasStore.addAuditLog({
+    adminUid,
+    adminEmail,
+    action,
+    targetUid,
+    targetEmail,
+    details,
+  });
+  const firestoreDoc = buildFirestoreAdminAuditDoc(entry);
+
+  if (hasAdminCredentials) {
+    try {
+      await adminDb.collection('adminAuditLogs').doc(firestoreDoc.id).set(firestoreDoc);
+    } catch (err: any) {
+      console.warn('Admin audit Firestore write notice:', err?.message || err);
+    }
+  }
+  return entry;
+}
+
+const adminSecurity = createAdminSecurityHandlers({
+  verifyIdToken: (idToken, checkRevoked) => adminAuth.verifyIdToken(idToken, checkRevoked),
+  hasAdminCredentials,
+  getOrInitUserState,
+  loadUserMfaRecord,
+  saveUserMfaRecord,
+  recordAdminAudit: (req, action, details, targetUid, targetEmail) =>
+    recordAdminAudit(req as AuthenticatedRequest, action, details, targetUid, targetEmail),
+  dataDir: saasStore.getDataDir(),
+});
 
 // Per-user sliding window rate limiter (20 AI requests per 60 seconds)
 const userMinuteTimestamps = new Map<string, number[]>();
@@ -262,50 +357,8 @@ function recordAiUsage(uid: string, bucket: UsageBucket, usageMetadata?: any) {
 // ==========================================
 // AUTH & CASE OWNERSHIP MIDDLEWARE
 // ==========================================
-async function requireAuth(req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({
-      error: 'Unauthorized: Sign in is required before accessing executive coaching or document analysis.',
-      code: 'AUTH_REQUIRED',
-    });
-  }
-
-  const idToken = authHeader.split('Bearer ')[1].trim();
-  try {
-    const decodedToken = await adminAuth.verifyIdToken(idToken);
-    req.user = decodedToken;
-    getOrInitUserState(decodedToken.uid, decodedToken.email, {
-      displayName: typeof decodedToken.name === 'string' ? decodedToken.name : undefined,
-      touchLogin: true,
-    });
-    next();
-  } catch (err: any) {
-    console.error('Server Firebase ID token verification failed:', err.message);
-    return res.status(401).json({
-      error: 'Unauthorized: Invalid or expired session token. Please sign in again.',
-      code: 'INVALID_TOKEN',
-    });
-  }
-}
-
-function isRequestAdmin(req: AuthenticatedRequest): boolean {
-  return isAdminPrincipal({
-    email: req.user?.email,
-    emailVerified: req.user?.email_verified,
-    adminClaim: req.user?.admin === true,
-  });
-}
-
-function requireAdmin(req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) {
-  if (!req.user || !isRequestAdmin(req)) {
-    return res.status(403).json({
-      error: 'Forbidden: Continuum Limited / RELAUNCH administrator access is required.',
-      code: 'ADMIN_REQUIRED',
-    });
-  }
-  next();
-}
+const requireAuth = adminSecurity.requireAuth;
+const requireAdmin = adminSecurity.requireAdmin;
 
 function sanitizeCsvCell(val: unknown): string {
   const str = String(val ?? '');
@@ -949,7 +1002,8 @@ COACHING & EVIDENCE RULES:
           isStripeConfigured,
           billingModeResolved,
           req.user?.email,
-          req.user?.admin === true
+          req.user?.admin === true,
+          req.user?.email_verified === true
         ),
       });
     } catch (err: any) {
@@ -959,45 +1013,9 @@ COACHING & EVIDENCE RULES:
     }
   });
 
-  async function loadUserMfaRecord(uid: string): Promise<UserMfaRecord | null> {
-    const localRecord = saasStore.getUserMfaRecord(uid);
-    if (!hasAdminCredentials) return localRecord;
-    try {
-      const snap = await adminDb.collection('userMfaSecrets').doc(uid).get();
-      if (snap.exists) {
-        const fsRecord = snap.data() as UserMfaRecord;
-        if (!localRecord || (fsRecord.updatedAt || '') > (localRecord.updatedAt || '')) {
-          saasStore.setUserMfaRecord(uid, undefined, fsRecord);
-          return fsRecord;
-        }
-      }
-    } catch (err: any) {
-      console.warn('Firestore MFA read notice:', err?.message || err);
-    }
-    return localRecord;
-  }
-
-  async function saveUserMfaRecord(
-    uid: string,
-    email: string | undefined,
-    record: UserMfaRecord
-  ): Promise<UserMfaRecord> {
-    const saved = saasStore.setUserMfaRecord(uid, email, record);
-    if (hasAdminCredentials) {
-      try {
-        await adminDb.collection('userMfaSecrets').doc(uid).set(saved);
-      } catch (err: any) {
-        console.warn('Firestore MFA write notice:', err?.message || err);
-      }
-    }
-    return saved;
-  }
-
   app.get('/api/account/mfa/status', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const uid = req.user!.uid;
-      const record = await loadUserMfaRecord(uid);
-      return res.json({ mfa: buildMfaStatusSummary(record) });
+      return await adminSecurity.handleMfaStatus(req, res);
     } catch (err: any) {
       const safe = toSafeApiError(err, 'Unable to load account security status.');
       return res.status(safe.status).json({ error: safe.message });
@@ -1006,37 +1024,7 @@ COACHING & EVIDENCE RULES:
 
   app.post('/api/account/mfa/setup', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const uid = req.user!.uid;
-      const userState = getOrInitUserState(uid, req.user?.email);
-      if (resolveAccountLifecycleStatus(userState) === 'suspended') {
-        return res.status(403).json({
-          error: 'Suspended accounts cannot modify multi-factor authentication settings.',
-          code: 'ACCOUNT_SUSPENDED',
-        });
-      }
-
-      const existingRecord = await loadUserMfaRecord(uid);
-      if (existingRecord?.enabled && existingRecord.secretEncrypted) {
-        return res.status(409).json({
-          error: 'Multi-factor authentication is already enabled on this account.',
-          code: 'MFA_ALREADY_ENABLED',
-          mfa: buildMfaStatusSummary(existingRecord),
-        });
-      }
-
-      const { nextRecord, setupPayload } = await beginTotpEnrollment({
-        uid,
-        email: req.user?.email,
-        existingRecord,
-        dataDir: saasStore.getDataDir(),
-      });
-
-      await saveUserMfaRecord(uid, req.user?.email, nextRecord);
-
-      return res.json({
-        setup: setupPayload,
-        mfa: buildMfaStatusSummary(nextRecord),
-      });
+      return await adminSecurity.handleMfaSetup(req, res);
     } catch (err: any) {
       console.error('MFA Setup Error:', err);
       const safe = toSafeApiError(err, 'Unable to generate authenticator QR setup.');
@@ -1046,40 +1034,7 @@ COACHING & EVIDENCE RULES:
 
   app.post('/api/account/mfa/verify-setup', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const uid = req.user!.uid;
-      const userState = getOrInitUserState(uid, req.user?.email);
-      if (resolveAccountLifecycleStatus(userState) === 'suspended') {
-        return res.status(403).json({
-          error: 'Suspended accounts cannot modify multi-factor authentication settings.',
-          code: 'ACCOUNT_SUSPENDED',
-        });
-      }
-
-      const existingRecord = await loadUserMfaRecord(uid);
-      const accountLabel = (req.user?.email && req.user.email.trim()) || uid;
-      const result = verifyAndActivateTotp({
-        record: existingRecord,
-        code: String(req.body?.code || ''),
-        accountLabel,
-        dataDir: saasStore.getDataDir(),
-      });
-
-      if (!result.ok || !result.nextRecord) {
-        if (result.nextRecord) {
-          await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
-        }
-        return res.status(result.errorCode === 'MFA_RATE_LIMITED' ? 429 : 400).json({
-          error: result.errorMessage || 'Verification failed.',
-          code: result.errorCode || 'INVALID_MFA_CODE',
-        });
-      }
-
-      await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
-      return res.json({
-        enabled: true,
-        mfa: buildMfaStatusSummary(result.nextRecord),
-        recoveryCodes: result.recoveryCodes || [],
-      });
+      return await adminSecurity.handleMfaVerifySetup(req, res);
     } catch (err: any) {
       console.error('MFA Verification Error:', err);
       const safe = toSafeApiError(err, 'Unable to verify authenticator code.');
@@ -1089,63 +1044,48 @@ COACHING & EVIDENCE RULES:
 
   app.post('/api/account/mfa/cancel-setup', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const uid = req.user!.uid;
-      const existingRecord = await loadUserMfaRecord(uid);
-      if (existingRecord && !existingRecord.enabled) {
-        const cleared: UserMfaRecord = {
-          enabled: false,
-          method: 'totp',
-          failedAttempts: existingRecord.failedAttempts || [],
-          updatedAt: new Date().toISOString(),
-        };
-        await saveUserMfaRecord(uid, req.user?.email, cleared);
-        return res.json({ canceled: true, mfa: buildMfaStatusSummary(cleared) });
-      }
-      return res.json({ canceled: false, mfa: buildMfaStatusSummary(existingRecord) });
+      return await adminSecurity.handleMfaCancelSetup(req, res);
     } catch (err: any) {
       const safe = toSafeApiError(err, 'Unable to cancel MFA setup.');
       return res.status(safe.status).json({ error: safe.message });
     }
   });
 
+  app.post('/api/account/mfa/challenge', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      return await adminSecurity.handleMfaChallenge(req, res);
+    } catch (err: any) {
+      console.error('Admin MFA Challenge Error:', err);
+      const safe = toSafeApiError(err, 'Unable to verify administrator MFA code.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.post('/api/account/mfa/recover', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      return await adminSecurity.handleMfaRecover(req, res);
+    } catch (err: any) {
+      console.error('Admin MFA Recovery Error:', err);
+      const safe = toSafeApiError(err, 'Unable to initiate administrator MFA recovery.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
   app.post('/api/account/mfa/disable', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
-      const uid = req.user!.uid;
-      const userState = getOrInitUserState(uid, req.user?.email);
-      if (resolveAccountLifecycleStatus(userState) === 'suspended') {
-        return res.status(403).json({
-          error: 'Suspended accounts cannot modify multi-factor authentication settings.',
-          code: 'ACCOUNT_SUSPENDED',
-        });
-      }
-
-      const existingRecord = await loadUserMfaRecord(uid);
-      const accountLabel = (req.user?.email && req.user.email.trim()) || uid;
-      const result = verifyDisableTotp({
-        record: existingRecord,
-        code: typeof req.body?.code === 'string' ? req.body.code : '',
-        accountLabel,
-        dataDir: saasStore.getDataDir(),
-      });
-
-      if (!result.ok || !result.nextRecord) {
-        if (result.nextRecord) {
-          await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
-        }
-        return res.status(result.errorCode === 'MFA_RATE_LIMITED' ? 429 : 400).json({
-          error: result.errorMessage || 'Unable to disable MFA.',
-          code: result.errorCode || 'INVALID_MFA_CODE',
-        });
-      }
-
-      await saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
-      return res.json({
-        disabled: true,
-        mfa: buildMfaStatusSummary(result.nextRecord),
-      });
+      return await adminSecurity.handleMfaDisable(req, res);
     } catch (err: any) {
       console.error('MFA Disable Error:', err);
       const safe = toSafeApiError(err, 'Unable to disable multi-factor authentication.');
+      return res.status(safe.status).json({ error: safe.message });
+    }
+  });
+
+  app.post('/api/account/mfa/revoke-session', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      return await adminSecurity.handleMfaRevokeSession(req, res);
+    } catch (err: any) {
+      const safe = toSafeApiError(err, 'Unable to revoke administrator MFA session.');
       return res.status(safe.status).json({ error: safe.message });
     }
   });
@@ -1251,45 +1191,6 @@ COACHING & EVIDENCE RULES:
     }
 
     return saasStore.buildAdminOverview({ authUsers, businessesByUid });
-  }
-
-  async function recordAdminAudit(
-    req: AuthenticatedRequest,
-    action: string,
-    details: string,
-    targetUid?: string,
-    targetEmail?: string
-  ) {
-    const adminUid = typeof req.user?.uid === 'string' ? req.user.uid.trim() : '';
-    const adminEmail =
-      typeof req.user?.email === 'string' && req.user.email.trim()
-        ? req.user.email.trim()
-        : (req.user as any)?.admin === true && adminUid
-        ? `admin-claim:${adminUid}`
-        : '';
-
-    if (!adminUid || !adminEmail) {
-      throw new Error('Administrator identity (uid and email/claim) is required to record audit logs.');
-    }
-
-    const entry = saasStore.addAuditLog({
-      adminUid,
-      adminEmail,
-      action,
-      targetUid,
-      targetEmail,
-      details,
-    });
-    const firestoreDoc = buildFirestoreAdminAuditDoc(entry);
-
-    if (hasAdminCredentials) {
-      try {
-        await adminDb.collection('adminAuditLogs').doc(firestoreDoc.id).set(firestoreDoc);
-      } catch (err: any) {
-        console.warn('Admin audit Firestore write notice:', err?.message || err);
-      }
-    }
-    return entry;
   }
 
   app.get('/api/admin/overview', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {

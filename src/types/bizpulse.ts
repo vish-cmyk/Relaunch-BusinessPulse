@@ -428,6 +428,10 @@ export interface MfaStatusSummary {
   method: 'totp' | null;
   enrolledAt?: string;
   recoveryCodesRemaining: number;
+  isAdmin?: boolean;
+  mfaRequiredForAdmin?: boolean;
+  mfaVerifiedForSession?: boolean;
+  mfaSessionExpiresAt?: string;
 }
 
 export interface MfaSetupResponse {

@@ -206,6 +206,17 @@ export function isAdminPrincipal(params?: {
   adminClaim?: boolean;
 }): boolean {
   if (!params) return false;
+  if (params.emailVerified === false) return false;
+  if (params.adminClaim === true) return true;
+  return isAdminEmail(params.email);
+}
+
+export function isVerifiedAdminPrincipal(params?: {
+  email?: string | null;
+  emailVerified?: boolean;
+  adminClaim?: boolean;
+}): boolean {
+  if (!params || params.emailVerified !== true) return false;
   if (params.adminClaim === true) return true;
   return isAdminEmail(params.email);
 }
@@ -777,7 +788,8 @@ export class DurableSaasStore {
     stripeConfigured: boolean,
     billingMode: 'live' | 'test' | 'unconfigured',
     email?: string | null,
-    adminClaim?: boolean
+    adminClaim?: boolean,
+    emailVerified?: boolean
   ) {
     const userState = this.getOrInitUser(uid, email || undefined);
     const monthKey = getCurrentMonthKey();
@@ -827,7 +839,7 @@ export class DurableSaasStore {
         stripeConfigured,
         billingMode,
         pilotMode: !stripeConfigured,
-        isAdmin: isAdminPrincipal({ email: email || userState.email, adminClaim }),
+        isAdmin: isAdminPrincipal({ email: email || userState.email, adminClaim, emailVerified }),
         accountStatus: resolveAccountLifecycleStatus(userState),
       },
     };

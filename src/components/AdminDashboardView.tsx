@@ -346,7 +346,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       <p className="text-sm text-[#475569]">Enter the current six-digit authenticator code or an unused recovery code. The verification session expires after 15 minutes and is held only in this page's memory.</p>
       <form onSubmit={handleAdminMfaChallenge} className="space-y-3">
         <label className="block text-sm font-semibold text-[#0F172A]" htmlFor="admin-mfa-code">Authenticator or recovery code</label>
-        <input id="admin-mfa-code" value={adminMfaCode} onChange={(e) => setAdminMfaCode(e.target.value)} autoComplete="one-time-code" inputMode="numeric" className="w-full px-3 py-2.5 border border-[#0F172A]/20 rounded" placeholder="Enter your code" />
+        <input id="admin-mfa-code" value={adminMfaCode} onChange={(e) => setAdminMfaCode(e.target.value)} autoComplete="one-time-code" className="w-full px-3 py-2.5 border border-[#0F172A]/20 rounded" placeholder="Enter your code" />
         {adminMfaError && <p role="alert" className="text-sm text-[#B91C1C]">{adminMfaError}</p>}
         <button type="submit" disabled={adminMfaSubmitting || !adminMfaCode.trim()} className="px-4 py-2.5 rounded bg-[#0F52BA] text-white text-sm font-semibold disabled:opacity-50">{adminMfaSubmitting ? 'Verifying...' : 'Verify and open dashboard'}</button>
       </form>

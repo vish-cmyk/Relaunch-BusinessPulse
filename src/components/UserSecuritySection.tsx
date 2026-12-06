@@ -38,6 +38,8 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
   const [verificationCode, setVerificationCode] = useState('');
   const [disableCode, setDisableCode] = useState('');
   const [showDisablePrompt, setShowDisablePrompt] = useState(false);
+  const [showAdminRecoveryPrompt, setShowAdminRecoveryPrompt] = useState(false);
+  const [adminRecoveryCode, setAdminRecoveryCode] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [pendingAdminAssertion, setPendingAdminAssertion] = useState<string | null>(null);
 
@@ -236,6 +238,34 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
       setSuccessMsg('Two-factor authentication has been turned off for this account.');
     } catch (err: any) {
       setErrorMsg(err?.message || 'Unable to verify code to disable MFA.');
+    } finally {
+      setIsSubmittingCode(false);
+    }
+  };
+
+  const handleAdminMfaRecovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAdmin || isSuspended || isSubmittingCode) return;
+    const recoveryCode = adminRecoveryCode.trim();
+    if (!recoveryCode) { setErrorMsg('Enter an unused recovery code.'); return; }
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setIsSubmittingCode(true);
+    try {
+      const { data } = await apiFetchWithAuth<{ setup?: MfaSetupResponse; mfa?: MfaStatusSummary }>('/api/account/mfa/recover', {
+        method: 'POST',
+        body: { recoveryCode },
+      });
+      if (!data.setup) throw new Error('The server did not return a replacement authenticator setup.');
+      setSetupData(data.setup);
+      if (data.mfa) setMfaStatus(data.mfa);
+      setAdminRecoveryCode('');
+      setShowAdminRecoveryPrompt(false);
+      setSuccessMsg('Recovery code accepted. Scan the new QR code and verify it to replace your authenticator.');
+    } catch (err: any) {
+      setErrorMsg(err?.code === 'REAUTH_REQUIRED'
+        ? 'For security, sign out and sign back in, then return here and enter your unused recovery code. Your sign-in must be less than 10 minutes old.'
+        : err?.message || 'Unable to start authenticator recovery.');
     } finally {
       setIsSubmittingCode(false);
     }
@@ -569,17 +599,42 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setShowDisablePrompt((prev) => !prev);
-                setErrorMsg(null);
-              }}
-              className="text-xs font-semibold text-[#B91C1C] hover:underline whitespace-nowrap"
-            >
-              {showDisablePrompt ? 'Keep MFA enabled' : 'Turn off MFA'}
-            </button>
+            {isAdmin ? (
+              <button
+                type="button"
+                onClick={() => { setShowAdminRecoveryPrompt((prev) => !prev); setErrorMsg(null); }}
+                className="text-xs font-semibold text-[#0F52BA] hover:underline whitespace-nowrap"
+              >
+                {showAdminRecoveryPrompt ? 'Cancel authenticator recovery' : 'Replace authenticator'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDisablePrompt((prev) => !prev);
+                  setErrorMsg(null);
+                }}
+                className="text-xs font-semibold text-[#B91C1C] hover:underline whitespace-nowrap"
+              >
+                {showDisablePrompt ? 'Keep MFA enabled' : 'Turn off MFA'}
+              </button>
+            )}
           </div>
+
+          {isAdmin && showAdminRecoveryPrompt && (
+            <form onSubmit={handleAdminMfaRecovery} className="p-4 rounded bg-[#EDF3FD] border border-[#B7CEF7] space-y-3">
+              <div className="text-xs text-[#0F52BA] space-y-1">
+                <p className="font-semibold">Identity-verified authenticator replacement</p>
+                <p>Use an unused recovery code. BizPulse also requires a fresh sign-in completed within the last 10 minutes. If prompted, sign out and sign back in before retrying.</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <input type="text" value={adminRecoveryCode} onChange={(e) => setAdminRecoveryCode(e.target.value)} autoComplete="off" placeholder="XXXX-XXXX" className="bg-white border border-[#B7CEF7] rounded px-3.5 py-2 text-sm font-mono text-[#0F172A] w-52" />
+                <button type="submit" disabled={isSubmittingCode || !adminRecoveryCode.trim()} className="px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] disabled:opacity-50 text-white text-xs font-semibold transition">
+                  {isSubmittingCode ? 'Checking...' : 'Verify and replace authenticator'}
+                </button>
+              </div>
+            </form>
+          )}
 
           {showDisablePrompt && (
             <form

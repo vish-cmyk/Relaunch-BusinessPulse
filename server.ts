@@ -729,6 +729,8 @@ async function startServer() {
     crossDocumentSynthesis?: any,
     continuity?: any
   ): string {
+    const compactText = (value: any, maxLength = 500) =>
+      String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLength);
     const businessName = profile?.name || 'Client SME';
     const industry = profile?.industry || 'Small & Medium Enterprise';
     const businessType = profile?.businessType || 'Privately-owned business';
@@ -745,7 +747,7 @@ async function startServer() {
     if (healthInputs && typeof healthInputs === 'object') {
       for (const [key, val] of Object.entries<any>(healthInputs)) {
         const evidenceLabel = val.evidenceType ? ` | Evidence: ${val.evidenceType}` : '';
-        healthSummary += `- ${val.title || key}: Status=${val.status || 'unanswered'}${evidenceLabel}. Notes: ${val.notes || 'None provided'}\n`;
+        healthSummary += `- ${compactText(val.title || key, 100)}: Status=${val.status || 'unanswered'}${evidenceLabel}. Notes: ${compactText(val.notes || 'None provided', 320)}\n`;
       }
     } else {
       healthSummary += 'Health capabilities not yet completed by owner.\n';
@@ -794,10 +796,10 @@ async function startServer() {
     let docsSummary = 'UPLOADED BUSINESS DOCUMENTS (Verified vs Assumed):\n';
     if (Array.isArray(uploadedDocuments) && uploadedDocuments.length > 0) {
       for (const docItem of uploadedDocuments.slice(0, 6)) {
-        docsSummary += `- Document "${docItem.fileName}" (${docItem.uploadedAt}): Summary: ${docItem.summary}. Verified Facts: ${(docItem.verifiedFacts || []).slice(0, 4).join('; ')}. Missing Figures: ${(docItem.missingFinancialFigures || []).slice(0, 3).join('; ')}\n`;
+        docsSummary += `- Document "${compactText(docItem.fileName, 90)}" (${compactText(docItem.uploadedAt, 40)}): Summary: ${compactText(docItem.summary, 900)}. Verified Facts: ${(docItem.verifiedFacts || []).slice(0, 4).map((v: any) => compactText(v, 220)).join('; ')}. Missing Figures: ${(docItem.missingFinancialFigures || []).slice(0, 3).map((v: any) => compactText(v, 180)).join('; ')}\n`;
       }
       if (crossDocumentSynthesis?.summary) {
-        docsSummary += `- Cross-Document Synthesis: ${crossDocumentSynthesis.summary}\n  Trends: ${(crossDocumentSynthesis.trends || []).slice(0, 3).join('; ')}\n  Unusual Movements: ${(crossDocumentSynthesis.unusualMovements || []).slice(0, 3).join('; ')}\n`;
+        docsSummary += `- Cross-Document Synthesis: ${compactText(crossDocumentSynthesis.summary, 1100)}\n  Trends: ${(crossDocumentSynthesis.trends || []).slice(0, 3).map((v: any) => compactText(v, 180)).join('; ')}\n  Unusual Movements: ${(crossDocumentSynthesis.unusualMovements || []).slice(0, 3).map((v: any) => compactText(v, 180)).join('; ')}\n`;
       }
     } else {
       docsSummary += 'No supporting documents uploaded yet.\n';
@@ -820,7 +822,7 @@ async function startServer() {
       );
       crmSummary += `- Total CRM Records: ${crmContacts.length} | Open Pipeline Opportunity Value: ${currency} ${openPipeline.toLocaleString()} | Active Monthly Recurring Base: ${currency} ${activeMonthly.toLocaleString()}/mo | Follow-Ups Due or At Risk: ${dueOrRisk.length}\n`;
       for (const c of crmContacts.slice(0, 8)) {
-        crmSummary += `  • [ID:${c.id}] ${c.companyOrName} (${c.recordType}, Tier: ${c.tier}, Stage: ${c.salesStage}, Status: ${c.status}, Opp: ${currency} ${Number(c.opportunityValue || 0).toLocaleString()}, Monthly: ${currency} ${Number(c.monthlyValue || 0).toLocaleString()}, Follow-up: ${c.nextFollowUpDate || 'Unscheduled'}): ${c.notes || 'No notes'}\n`;
+        crmSummary += `  • [ID:${compactText(c.id, 60)}] ${compactText(c.companyOrName, 100)} (${c.recordType}, Tier: ${c.tier}, Stage: ${c.salesStage}, Status: ${c.status}, Opp: ${currency} ${Number(c.opportunityValue || 0).toLocaleString()}, Monthly: ${currency} ${Number(c.monthlyValue || 0).toLocaleString()}, Follow-up: ${c.nextFollowUpDate || 'Unscheduled'}): ${compactText(c.notes || 'No notes', 240)}\n`;
       }
     } else {
       crmSummary += 'No CRM customer or prospect records entered yet.\n';
@@ -873,7 +875,7 @@ async function startServer() {
         .slice(0, 6);
       actionPlanSummary += `- Total Planned Actions: ${actionPlan.length} (${completedCount} completed, ${acceptedCount} accepted)\n`;
       for (const act of urgentPending) {
-        actionPlanSummary += `  • [${act.horizon || '30 Days'} | ${act.priority || 'Action'} | Status: ${act.status || 'pending'} | Decision: ${act.decisionStatus || 'pending_review'}${act.metricLink ? ` | Metric: ${act.metricLink}` : ''}] ${act.action} (Owner: ${act.accountableRole || 'Owner'}, Due: ${act.targetCompletionDate || act.timeframe || 'TBD'}${act.actualResult ? `, Actual Result: ${act.actualResult}` : ''})\n`;
+        actionPlanSummary += `  • [${act.horizon || '30 Days'} | ${act.priority || 'Action'} | Status: ${act.status || 'pending'} | Decision: ${act.decisionStatus || 'pending_review'}${act.metricLink ? ` | Metric: ${compactText(act.metricLink, 100)}` : ''}] ${compactText(act.action, 280)} (Owner: ${compactText(act.accountableRole || 'Owner', 60)}, Due: ${act.targetCompletionDate || act.timeframe || 'TBD'}${act.actualResult ? `, Actual Result: ${compactText(act.actualResult, 180)}` : ''})\n`;
       }
     } else {
       actionPlanSummary += 'No 30/60/90-day action plan tasks saved yet.\n';
@@ -1947,6 +1949,7 @@ Return strictly valid JSON matching the schema.`;
           contents: contentsTurns,
           config: {
             systemInstruction,
+            maxOutputTokens: 8192,
             responseMimeType: 'application/json',
             responseSchema: {
               type: Type.OBJECT,
@@ -2083,7 +2086,7 @@ Produce a tailored SME Revenue, Margin, Profit Leakage, & Sustainability Diagnos
    - disclaimer: "Commercial decision-support only — not formal business valuation, tax, legal, or insolvency advice."
 5. Hidden profit opportunities (2–4 concise summaries).
 6. Revenue flow improvements (2–4 cash collection, billing cadence, or recurring structure improvements).
-7. profitOpportunities (6–12 structured opportunities evaluating ALL 16 SME profit & revenue leakage areas and surfacing the highest-value ones):
+7. profitOpportunities (exactly 6 highest-value structured opportunities, selected after assessing ALL 16 SME profit & revenue leakage areas):
    1. Pricing Too Low | 2. Unbilled Extra or Out-of-Scope Work | 3. Weak Quoting or Low Win Rates | 4. Slow Invoicing or Late Collections |
    5. Poor Margin Tracking | 6. Unprofitable or Low-Value Customers | 7. Excessive Discounting | 8. Ineffective Marketing or Poor Lead Follow-Up |
    9. High Employee or Contractor Rework | 10. Inefficient Scheduling or Idle Capacity | 11. Poor Inventory or Supplier Cost Control |

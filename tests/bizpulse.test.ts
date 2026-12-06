@@ -40,12 +40,16 @@ import {
 } from '../server/billingStore';
 import {
   beginTotpEnrollment,
+  beginAdminMfaRecovery,
   buildMfaStatusSummary,
+  issueAdminMfaAssertion,
+  verifyAdminMfaChallenge,
   buildTotpInstance,
   decryptMfaSecret,
   verifyAndActivateTotp,
   verifyDisableTotp,
 } from '../server/mfaService';
+import { createAdminSecurityHandlers } from '../server/adminMfaMiddleware';
 import {
   KPI_BUSINESS_TYPE_PRESETS,
   KPI_CATALOG,
@@ -929,5 +933,117 @@ test('14. WorkspacePageNav lists titles for every workspace page in order with o
   }
 });
 
+test('15. Administrator API middleware rejects requests without a valid MFA assertion', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bizpulse-admin-middleware-test-'));
+  try {
+    const uid = 'admin-mfa-middleware-test';
+    const email = 'admin@example.test';
+    const authTime = Math.floor(Date.now() / 1000) - 30;
+    let clockMs = Date.now();
+    const nowMs = clockMs;
+    const keyMaterial = 'unit-test-admin-mfa-signing-key-material';
+    const record = { enabled: true, method: 'totp' as const, secretEncrypted: 'test-encrypted-secret', sessionGeneration: 3, updatedAt: new Date(nowMs).toISOString() };
+    const handlers = createAdminSecurityHandlers({
+      verifyIdToken: async () => ({ uid, email, email_verified: true, admin: true, auth_time: authTime }),
+      hasAdminCredentials: false,
+      getOrInitUserState: (() => ({ accountStatus: 'active' })) as any,
+      loadUserMfaRecord: async () => record,
+      saveUserMfaRecord: async (_uid, _email, next) => next,
+      recordAdminAudit: async () => undefined,
+      dataDir: tempDir,
+      keyMaterial,
+      nowMs: () => clockMs,
+    });
+    const makeResponse = () => {
+      const result: any = { statusCode: 200, body: undefined };
+      result.status = (code: number) => { result.statusCode = code; return result; };
+      result.json = (body: any) => { result.body = body; return result; };
+      return result;
+    };
+    const makeRequest = (assertion = ''): any => ({
+      user: { uid, email, email_verified: true, admin: true, auth_time: authTime },
+      headers: assertion ? { 'x-admin-mfa-assertion': assertion } : {},
+      path: '/api/admin/overview',
+    });
 
+    const blockedResponse = makeResponse();
+    let blockedNext = false;
+    await handlers.requireAdmin(makeRequest(), blockedResponse, () => { blockedNext = true; });
+    assert.equal(blockedResponse.statusCode, 403);
+    assert.equal(blockedResponse.body.code, 'ADMIN_MFA_CHALLENGE_REQUIRED');
+    assert.equal(blockedNext, false);
+
+    const issued = issueAdminMfaAssertion({ uid, authTime, sessionGeneration: 3, method: 'totp', keyMaterial, dataDir: tempDir, nowMs });
+    const allowedResponse = makeResponse();
+    let allowedNext = false;
+    await handlers.requireAdmin(makeRequest(issued.token), allowedResponse, () => { allowedNext = true; });
+    assert.equal(allowedNext, true);
+    assert.equal(allowedResponse.body, undefined);
+
+    const wrongUser = makeResponse();
+    let wrongUserNext = false;
+    await handlers.requireAdmin({ ...makeRequest(issued.token), user: { uid: 'different-admin', email, email_verified: true, admin: true, auth_time: authTime } }, wrongUser, () => { wrongUserNext = true; });
+    assert.equal(wrongUser.statusCode, 403);
+    assert.equal(wrongUser.body.code, 'ADMIN_MFA_UID_MISMATCH');
+    assert.equal(wrongUserNext, false);
+
+    const disableResponse = makeResponse();
+    await handlers.handleMfaDisable(makeRequest(), disableResponse);
+    assert.equal(disableResponse.statusCode, 403);
+    assert.equal(disableResponse.body.code, 'MFA_MANDATORY_FOR_ADMIN');
+
+    clockMs = nowMs + 16 * 60 * 1000;
+    const expiredResponse = makeResponse();
+    let expiredNext = false;
+    await handlers.requireAdmin(makeRequest(issued.token), expiredResponse, () => { expiredNext = true; });
+    assert.equal(expiredResponse.statusCode, 403);
+    assert.equal(expiredResponse.body.code, 'ADMIN_MFA_ASSERTION_EXPIRED');
+    assert.equal(expiredNext, false);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('16. Administrator MFA challenge prevents TOTP replay and recovery-code reuse', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bizpulse-admin-challenge-test-'));
+  try {
+    const uid = 'admin-challenge-test';
+    const email = 'admin@example.test';
+    const nowMs = Date.now();
+    const enrollment = await beginTotpEnrollment({ uid, email, dataDir: tempDir, nowMs });
+    const totp = buildTotpInstance(email, enrollment.setupPayload.manualEntryKey);
+    const setupCode = totp.generate({ timestamp: nowMs });
+    const activated = verifyAndActivateTotp({ record: enrollment.nextRecord, code: setupCode, accountLabel: email, dataDir: tempDir, nowMs });
+    assert.equal(activated.ok, true);
+    assert.ok(activated.nextRecord);
+
+    const recoveryCode = activated.recoveryCodes?.[0];
+    assert.ok(recoveryCode);
+    const recoveryResult = verifyAdminMfaChallenge({ record: activated.nextRecord, code: recoveryCode!, accountLabel: email, dataDir: tempDir, nowMs: nowMs + 1000 });
+    assert.equal(recoveryResult.ok, true);
+    assert.equal(recoveryResult.method, 'recovery');
+    const recoveryReplay = verifyAdminMfaChallenge({ record: recoveryResult.nextRecord, code: recoveryCode!, accountLabel: email, dataDir: tempDir, nowMs: nowMs + 2000 });
+    assert.equal(recoveryReplay.ok, false);
+
+    const resetRecoveryCode = activated.recoveryCodes?.[1];
+    assert.ok(resetRecoveryCode);
+    const reset = await beginAdminMfaRecovery({ uid, email, existingRecord: activated.nextRecord, recoveryCode: resetRecoveryCode!, dataDir: tempDir, nowMs: nowMs + 3000 });
+    assert.equal(reset.ok, true);
+    assert.equal(reset.nextRecord?.pendingRecoveryAuthorized, true);
+    assert.ok(reset.setupPayload?.qrCodeDataUrl.startsWith('data:image/png;base64,'));
+    const resetReplay = await beginAdminMfaRecovery({ uid, email, existingRecord: reset.nextRecord, recoveryCode: resetRecoveryCode!, dataDir: tempDir, nowMs: nowMs + 4000 });
+    assert.equal(resetReplay.ok, false);
+    assert.equal(resetReplay.errorCode, 'INVALID_RECOVERY_CODE');
+
+    const nextWindowMs = nowMs + 30000;
+    const nextCode = totp.generate({ timestamp: nextWindowMs });
+    const totpResult = verifyAdminMfaChallenge({ record: activated.nextRecord, code: nextCode, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(totpResult.ok, true);
+    const totpReplay = verifyAdminMfaChallenge({ record: totpResult.nextRecord, code: nextCode, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(totpReplay.ok, false);
+    assert.equal(totpReplay.errorCode, 'MFA_CODE_REPLAYED');
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
 

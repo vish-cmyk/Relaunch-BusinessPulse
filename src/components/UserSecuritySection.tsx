@@ -17,10 +17,14 @@ import { MfaSetupResponse, MfaStatusSummary } from '../types/bizpulse';
 
 interface UserSecuritySectionProps {
   accountStatus?: 'active' | 'inactive' | 'suspended';
+  isAdmin?: boolean;
+  onAdminMfaAssertion?: (assertion: string) => void;
 }
 
 export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
   accountStatus = 'active',
+  isAdmin = false,
+  onAdminMfaAssertion,
 }) => {
   const { currentUser } = useAuth();
 
@@ -34,7 +38,10 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
   const [verificationCode, setVerificationCode] = useState('');
   const [disableCode, setDisableCode] = useState('');
   const [showDisablePrompt, setShowDisablePrompt] = useState(false);
+  const [showAdminRecoveryPrompt, setShowAdminRecoveryPrompt] = useState(false);
+  const [adminRecoveryCode, setAdminRecoveryCode] = useState('');
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [pendingAdminAssertion, setPendingAdminAssertion] = useState<string | null>(null);
 
   const [isLoadingStatus, setIsLoadingStatus] = useState(true);
   const [isGeneratingQr, setIsGeneratingQr] = useState(false);
@@ -134,6 +141,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
     setSuccessMsg(null);
 
     if (mfaStatus.mfaEnabled) {
+      if (isAdmin) return;
       setShowDisablePrompt((prev) => !prev);
       setDisableCode('');
       return;
@@ -166,6 +174,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
         enabled?: boolean;
         mfa?: MfaStatusSummary;
         recoveryCodes?: string[];
+        mfaAssertion?: string;
       }>('/api/account/mfa/verify-setup', {
         method: 'POST',
         body: { code: cleanCode },
@@ -178,6 +187,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
       }
       setSetupData(null);
       setVerificationCode('');
+      if (isAdmin && data.mfaAssertion) setPendingAdminAssertion(data.mfaAssertion);
       if (Array.isArray(data.recoveryCodes) && data.recoveryCodes.length > 0) {
         setRecoveryCodes(data.recoveryCodes);
       }
@@ -233,6 +243,34 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
     }
   };
 
+  const handleAdminMfaRecovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAdmin || isSuspended || isSubmittingCode) return;
+    const recoveryCode = adminRecoveryCode.trim();
+    if (!recoveryCode) { setErrorMsg('Enter an unused recovery code.'); return; }
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setIsSubmittingCode(true);
+    try {
+      const { data } = await apiFetchWithAuth<{ setup?: MfaSetupResponse; mfa?: MfaStatusSummary }>('/api/account/mfa/recover', {
+        method: 'POST',
+        body: { recoveryCode },
+      });
+      if (!data.setup) throw new Error('The server did not return a replacement authenticator setup.');
+      setSetupData(data.setup);
+      if (data.mfa) setMfaStatus(data.mfa);
+      setAdminRecoveryCode('');
+      setShowAdminRecoveryPrompt(false);
+      setSuccessMsg('Recovery code accepted. Scan the new QR code and verify it to replace your authenticator.');
+    } catch (err: any) {
+      setErrorMsg(err?.code === 'REAUTH_REQUIRED'
+        ? 'For security, sign out and sign back in, then return here and enter your unused recovery code. Your sign-in must be less than 10 minutes old.'
+        : err?.message || 'Unable to start authenticator recovery.');
+    } finally {
+      setIsSubmittingCode(false);
+    }
+  };
+
   const handleCopyManualKey = async () => {
     if (!setupData?.manualEntryKey) return;
     try {
@@ -282,7 +320,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
         <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1">
           <div className="text-left sm:text-right">
             <span className="text-xs font-semibold text-[#0F172A] block">
-              Enable MFA (Authenticator App)
+              {isAdmin ? 'Mandatory administrator MFA' : 'Enable MFA (Authenticator App)'}
             </span>
             <span
               className={`text-xs font-medium ${
@@ -307,8 +345,8 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
             type="button"
             role="switch"
             aria-checked={isToggleActive}
-            aria-label="Enable Multi-Factor Authentication"
-            disabled={isSuspended || isLoadingStatus || isGeneratingQr || isSubmittingCode}
+            aria-label={isAdmin ? "Mandatory administrator MFA" : "Enable Multi-Factor Authentication"}
+            disabled={isSuspended || isLoadingStatus || isGeneratingQr || isSubmittingCode || (isAdmin && mfaStatus.mfaEnabled)}
             onClick={handleToggleMfa}
             className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F52BA] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
               isToggleActive ? 'bg-[#0F52BA]' : 'bg-[#CBD5E1]'
@@ -322,6 +360,13 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
           </button>
         </div>
       </div>
+
+      {isAdmin && (
+        <div className="p-3.5 rounded bg-[#EDF3FD] border border-[#B7CEF7] text-xs text-[#0F52BA] flex items-center gap-2 font-medium">
+          <Lock className="w-4 h-4 shrink-0" />
+          <span>Administrator authenticator protection is mandatory and cannot be disabled through ordinary account settings.</span>
+        </div>
+      )}
 
       {isSuspended && (
         <div className="p-3.5 rounded bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#B91C1C] flex items-center gap-2 font-medium">
@@ -506,7 +551,13 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setRecoveryCodes(null)}
+                onClick={() => {
+                  setRecoveryCodes(null);
+                  if (isAdmin && pendingAdminAssertion) {
+                    onAdminMfaAssertion?.(pendingAdminAssertion);
+                    setPendingAdminAssertion(null);
+                  }
+                }}
                 className="px-3.5 py-2 rounded bg-[#0A2E6E] text-white text-xs font-semibold hover:bg-[#0F52BA] transition"
               >
                 I saved these
@@ -548,17 +599,43 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
               </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setShowDisablePrompt((prev) => !prev);
-                setErrorMsg(null);
-              }}
-              className="text-xs font-semibold text-[#B91C1C] hover:underline whitespace-nowrap"
-            >
-              {showDisablePrompt ? 'Keep MFA enabled' : 'Turn off MFA'}
-            </button>
+            {isAdmin ? (
+              <button
+                type="button"
+                onClick={() => { setShowAdminRecoveryPrompt((prev) => !prev); setErrorMsg(null); }}
+                className="text-xs font-semibold text-[#0F52BA] hover:underline whitespace-nowrap"
+              >
+                {showAdminRecoveryPrompt ? 'Cancel authenticator recovery' : 'Replace authenticator'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDisablePrompt((prev) => !prev);
+                  setErrorMsg(null);
+                }}
+                className="text-xs font-semibold text-[#B91C1C] hover:underline whitespace-nowrap"
+              >
+                {showDisablePrompt ? 'Keep MFA enabled' : 'Turn off MFA'}
+              </button>
+            )}
           </div>
+
+          {isAdmin && showAdminRecoveryPrompt && (
+            <form onSubmit={handleAdminMfaRecovery} className="p-4 rounded bg-[#EDF3FD] border border-[#B7CEF7] space-y-3">
+              <div className="text-xs text-[#0F52BA] space-y-1">
+                <p className="font-semibold">Identity-verified authenticator replacement</p>
+                <p>Use an unused recovery code. BizPulse also requires a fresh sign-in completed within the last 10 minutes. If prompted, sign out and sign back in before retrying.</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <label htmlFor="admin-recovery-code" className="sr-only">Unused administrator recovery code</label>
+                <input id="admin-recovery-code" type="text" value={adminRecoveryCode} onChange={(e) => setAdminRecoveryCode(e.target.value)} autoComplete="off" autoCapitalize="characters" placeholder="XXXX-XXXX" className="bg-white border border-[#B7CEF7] rounded px-3.5 py-2 text-sm font-mono text-[#0F172A] w-52" />
+                <button type="submit" disabled={isSubmittingCode || !adminRecoveryCode.trim()} className="px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] disabled:opacity-50 text-white text-xs font-semibold transition">
+                  {isSubmittingCode ? 'Checking...' : 'Verify and replace authenticator'}
+                </button>
+              </div>
+            </form>
+          )}
 
           {showDisablePrompt && (
             <form

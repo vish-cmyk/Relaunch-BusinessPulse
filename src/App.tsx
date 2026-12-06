@@ -1037,6 +1037,7 @@ function BizPulseWorkspace() {
               <UserSecuritySection
                 key={`security-${currentUser.uid}`}
                 accountStatus={accountUsage?.subscription?.accountStatus}
+                isAdmin={isAdminUser}
               />
             )}
           </>

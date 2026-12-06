@@ -27,7 +27,7 @@ import {
   type AdminFeedbackStatus,
   type ServerBusinessSummary,
 } from './server/billingStore';
-import { verifyAdminMfaChallenge, type UserMfaRecord } from './server/mfaService';
+import { beginAdminMfaRecovery, verifyAdminMfaAssertion, verifyAdminMfaChallenge, type UserMfaRecord } from './server/mfaService';
 import {
   createAdminSecurityHandlers,
   type MfaAuthenticatedRequest,
@@ -264,6 +264,44 @@ const adminSecurity = createAdminSecurityHandlers({
       const verification = verifyAdminMfaChallenge({ record, code, accountLabel, nowMs, dataDir: saasStore.getDataDir() });
       if (verification.nextRecord) await saveUserMfaRecord(uid, email, verification.nextRecord);
       return verification;
+    } finally {
+      release();
+      if (adminMfaChallengeLocks.get(uid) === current) adminMfaChallengeLocks.delete(uid);
+    }
+  },
+  beginAndSaveAdminMfaRecovery: async ({ uid, email, recoveryCode, assertionToken, authTime, nowMs }) => {
+    const evaluate = async (record: UserMfaRecord | null) => {
+      const assertionCheck = assertionToken
+        ? verifyAdminMfaAssertion({ token: assertionToken, expectedUid: uid, expectedAuthTime: authTime, currentRecord: record, dataDir: saasStore.getDataDir(), nowMs })
+        : { valid: false };
+      return beginAdminMfaRecovery({
+        uid, email, existingRecord: record, recoveryCode,
+        allowActiveAssertion: assertionCheck.valid,
+        nowMs, dataDir: saasStore.getDataDir(),
+      });
+    };
+    if (hasAdminCredentials) {
+      const ref = adminDb.collection('userMfaSecrets').doc(uid);
+      const result = await adminDb.runTransaction<Awaited<ReturnType<typeof beginAdminMfaRecovery>>>(async (transaction) => {
+        const snap = await transaction.get(ref);
+        const record = snap.exists ? snap.data() as UserMfaRecord : saasStore.getUserMfaRecord(uid);
+        const recovery = await evaluate(record);
+        if (recovery.nextRecord) transaction.set(ref, recovery.nextRecord);
+        return recovery;
+      });
+      if (result.nextRecord) saasStore.setUserMfaRecord(uid, email, result.nextRecord);
+      return result;
+    }
+
+    const previous = adminMfaChallengeLocks.get(uid) || Promise.resolve();
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => { release = resolve; });
+    adminMfaChallengeLocks.set(uid, current);
+    await previous;
+    try {
+      const result = await evaluate(saasStore.getUserMfaRecord(uid));
+      if (result.nextRecord) await saveUserMfaRecord(uid, email, result.nextRecord);
+      return result;
     } finally {
       release();
       if (adminMfaChallengeLocks.get(uid) === current) adminMfaChallengeLocks.delete(uid);

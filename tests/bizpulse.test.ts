@@ -937,7 +937,8 @@ test('15. Administrator API middleware rejects requests without a valid MFA asse
     const uid = 'admin-mfa-middleware-test';
     const email = 'admin@example.test';
     const authTime = Math.floor(Date.now() / 1000) - 30;
-    const nowMs = Date.now();
+    let clockMs = Date.now();
+    const nowMs = clockMs;
     const keyMaterial = 'unit-test-admin-mfa-signing-key-material';
     const record = { enabled: true, method: 'totp' as const, secretEncrypted: 'test-encrypted-secret', sessionGeneration: 3, updatedAt: new Date(nowMs).toISOString() };
     const handlers = createAdminSecurityHandlers({
@@ -949,7 +950,7 @@ test('15. Administrator API middleware rejects requests without a valid MFA asse
       recordAdminAudit: async () => undefined,
       dataDir: tempDir,
       keyMaterial,
-      nowMs: () => nowMs,
+      nowMs: () => clockMs,
     });
     const makeResponse = () => {
       const result: any = { statusCode: 200, body: undefined };
@@ -983,6 +984,19 @@ test('15. Administrator API middleware rejects requests without a valid MFA asse
     assert.equal(wrongUser.statusCode, 403);
     assert.equal(wrongUser.body.code, 'ADMIN_MFA_UID_MISMATCH');
     assert.equal(wrongUserNext, false);
+
+    const disableResponse = makeResponse();
+    await handlers.handleMfaDisable(makeRequest(), disableResponse);
+    assert.equal(disableResponse.statusCode, 403);
+    assert.equal(disableResponse.body.code, 'MFA_MANDATORY_FOR_ADMIN');
+
+    clockMs = nowMs + 16 * 60 * 1000;
+    const expiredResponse = makeResponse();
+    let expiredNext = false;
+    await handlers.requireAdmin(makeRequest(issued.token), expiredResponse, () => { expiredNext = true; });
+    assert.equal(expiredResponse.statusCode, 403);
+    assert.equal(expiredResponse.body.code, 'ADMIN_MFA_ASSERTION_EXPIRED');
+    assert.equal(expiredNext, false);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }

@@ -738,10 +738,10 @@ async function startServer() {
     const currency = profile?.currency || 'NZD';
     const turnoverRange = profile?.turnoverRange || 'Not specified';
     const staff = `${profile?.employeeCount ?? 'Unspecified'} employees and ${profile?.subcontractorCount ?? '0'} subcontractors`;
-    const primaryObjective = profile?.primaryObjective || 'Improve profitability, cash flow, and operational resilience';
-    const primaryConcern = profile?.primaryConcern || 'Unspecified commercial pressure';
-    const productsServices = profile?.mainProductsServices || 'General products/services';
-    const customerTypes = profile?.mainCustomerTypes || 'General clients';
+    const primaryObjective = compactText(profile?.primaryObjective || 'Improve profitability, cash flow, and operational resilience', 240);
+    const primaryConcern = compactText(profile?.primaryConcern || 'Unspecified commercial pressure', 240);
+    const productsServices = compactText(profile?.mainProductsServices || 'General products/services', 240);
+    const customerTypes = compactText(profile?.mainCustomerTypes || 'General clients', 180);
 
     let healthSummary = 'TWELVE BUSINESS HEALTH CAPABILITIES (Owner-Reported):\n';
     if (healthInputs && typeof healthInputs === 'object') {
@@ -771,7 +771,7 @@ async function startServer() {
     if (Array.isArray(overallHealth?.topThreePriorities) && overallHealth.topThreePriorities.length > 0) {
       healthSummary += 'TOP 3 DETERMINISTIC IMPROVEMENT PRIORITIES:\n';
       for (const p of overallHealth.topThreePriorities) {
-        healthSummary += `  #${p.rank} ${p.title} (${p.status}): ${p.rationale} -> Focus: ${p.recommendedFocus}\n`;
+        healthSummary += `  #${p.rank} ${compactText(p.title, 100)} (${p.status}): ${compactText(p.rationale, 220)} -> Focus: ${compactText(p.recommendedFocus, 180)}\n`;
       }
     }
 
@@ -835,7 +835,7 @@ async function startServer() {
         const monthlyNet = monthlyMargin - (Number(s.monthlyOperatingCost) || 0);
         const horizon = Math.max(1, Number(s.monthsHorizon) || 12);
         const netBenefit = monthlyNet * horizon - (Number(s.upfrontInvestment) || 0);
-        roiSummary += `  • Scenario "${s.name}" (${s.category}${s.linkedCrmLabel ? `, Linked CRM: ${s.linkedCrmLabel}` : ''}): Upfront=${currency} ${Number(s.upfrontInvestment || 0).toLocaleString()}, MonthlyRev=${currency} ${Number(s.expectedMonthlyRevenue || 0).toLocaleString()}, GM=${s.grossMarginPct}%, MonthlyCost=${currency} ${Number(s.monthlyOperatingCost || 0).toLocaleString()}, ${horizon}m Net Benefit=${currency} ${Math.round(netBenefit).toLocaleString()}, Confidence=${s.confidencePct}%\n`;
+        roiSummary += `  • Scenario "${compactText(s.name, 90)}" (${compactText(s.category, 60)}${s.linkedCrmLabel ? `, Linked CRM: ${compactText(s.linkedCrmLabel, 70)}` : ''}): Upfront=${currency} ${Number(s.upfrontInvestment || 0).toLocaleString()}, MonthlyRev=${currency} ${Number(s.expectedMonthlyRevenue || 0).toLocaleString()}, GM=${s.grossMarginPct}%, MonthlyCost=${currency} ${Number(s.monthlyOperatingCost || 0).toLocaleString()}, ${horizon}m Net Benefit=${currency} ${Math.round(netBenefit).toLocaleString()}, Confidence=${s.confidencePct}%\n`;
       }
     } else {
       roiSummary += 'No custom ROI scenarios modeled yet.\n';

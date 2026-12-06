@@ -380,7 +380,7 @@ export const ClientMatrixCalculator: React.FC<ClientMatrixCalculatorProps> = ({
       (scenario) => scenario.linkedCrmId === id
     ).length;
     const linkedWarning = linkedScenarioCount > 0
-      ? `\\n\\n${linkedScenarioCount} ROI scenario(s) reference this CRM record. Those scenario records will remain, but their CRM link will no longer resolve.`
+      ? `\n\n${linkedScenarioCount} ROI scenario(s) reference this CRM record. Those scenario records will remain, but their CRM link will no longer resolve.`
       : '';
     const confirmed = window.confirm(
       `Delete the CRM record for "${contact.companyOrName}"? This cannot be undone.${linkedWarning}`

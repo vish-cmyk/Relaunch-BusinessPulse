@@ -1,3 +1,4 @@
+# Test-only workflow; intentionally contains no deployment or release steps.
 name: BizPulse admin MFA checks
 
 on:

@@ -42,6 +42,7 @@ import {
   beginTotpEnrollment,
   buildMfaStatusSummary,
   issueAdminMfaAssertion,
+  verifyAdminMfaChallenge,
   buildTotpInstance,
   decryptMfaSecret,
   verifyAndActivateTotp,
@@ -997,6 +998,39 @@ test('15. Administrator API middleware rejects requests without a valid MFA asse
     assert.equal(expiredResponse.statusCode, 403);
     assert.equal(expiredResponse.body.code, 'ADMIN_MFA_ASSERTION_EXPIRED');
     assert.equal(expiredNext, false);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('16. Administrator MFA challenge prevents TOTP replay and recovery-code reuse', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bizpulse-admin-challenge-test-'));
+  try {
+    const uid = 'admin-challenge-test';
+    const email = 'admin@example.test';
+    const nowMs = Date.now();
+    const enrollment = await beginTotpEnrollment({ uid, email, dataDir: tempDir, nowMs });
+    const totp = buildTotpInstance(email, enrollment.setupPayload.manualEntryKey);
+    const setupCode = totp.generate({ timestamp: nowMs });
+    const activated = verifyAndActivateTotp({ record: enrollment.nextRecord, code: setupCode, accountLabel: email, dataDir: tempDir, nowMs });
+    assert.equal(activated.ok, true);
+    assert.ok(activated.nextRecord);
+
+    const recoveryCode = activated.recoveryCodes?.[0];
+    assert.ok(recoveryCode);
+    const recoveryResult = verifyAdminMfaChallenge({ record: activated.nextRecord, code: recoveryCode!, accountLabel: email, dataDir: tempDir, nowMs: nowMs + 1000 });
+    assert.equal(recoveryResult.ok, true);
+    assert.equal(recoveryResult.method, 'recovery');
+    const recoveryReplay = verifyAdminMfaChallenge({ record: recoveryResult.nextRecord, code: recoveryCode!, accountLabel: email, dataDir: tempDir, nowMs: nowMs + 2000 });
+    assert.equal(recoveryReplay.ok, false);
+
+    const nextWindowMs = nowMs + 30000;
+    const nextCode = totp.generate({ timestamp: nextWindowMs });
+    const totpResult = verifyAdminMfaChallenge({ record: activated.nextRecord, code: nextCode, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(totpResult.ok, true);
+    const totpReplay = verifyAdminMfaChallenge({ record: totpResult.nextRecord, code: nextCode, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(totpReplay.ok, false);
+    assert.equal(totpReplay.errorCode, 'MFA_CODE_REPLAYED');
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }

@@ -31,6 +31,9 @@ import {
   beginTotpEnrollment,
   buildMfaStatusSummary,
   verifyAndActivateTotp,
+  verifyActiveTotp,
+  createAdminMfaAssertion,
+  verifyAdminMfaAssertion,
   verifyDisableTotp,
   type UserMfaRecord,
 } from './server/mfaService';
@@ -300,7 +303,7 @@ function isRequestAdmin(req: AuthenticatedRequest): boolean {
   });
 }
 
-function requireAdmin(req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) {
+function requireAdminIdentity(req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) {
   if (!req.user || !isRequestAdmin(req)) {
     return res.status(403).json({
       error: 'Forbidden: Continuum Limited / RELAUNCH administrator access is required.',
@@ -998,6 +1001,69 @@ COACHING & EVIDENCE RULES:
     return saved;
   }
 
+  const adminMfaLocks = new Map<string, Promise<void>>();
+  async function withAdminMfaLock<T>(uid: string, work: () => Promise<T>): Promise<T> {
+    const previous = adminMfaLocks.get(uid) || Promise.resolve();
+    let release!: () => void;
+    const current = new Promise<void>((resolve) => { release = resolve; });
+    adminMfaLocks.set(uid, current);
+    await previous;
+    try { return await work(); } finally { release(); if (adminMfaLocks.get(uid) === current) adminMfaLocks.delete(uid); }
+  }
+
+  const requireAdminMfa: express.RequestHandler = async (req, res, next) => {
+    const authenticated = req as AuthenticatedRequest;
+    if (!authenticated.user || !isRequestAdmin(authenticated)) return res.status(403).json({ error: 'Continuum Limited / RELAUNCH administrator access is required.', code: 'ADMIN_REQUIRED' });
+    try {
+      const record = await loadUserMfaRecord(authenticated.user.uid);
+      if (!record?.enabled || !record.secretEncrypted) return res.status(403).json({ error: 'Administrator authenticator enrolment is required before accessing governance functions.', code: 'ADMIN_MFA_ENROLMENT_REQUIRED' });
+      const valid = verifyAdminMfaAssertion({ assertion: req.header('X-Admin-MFA') || '', uid: authenticated.user.uid, authTime: Number(authenticated.user.auth_time), dataDir: saasStore.getDataDir() });
+      if (!valid) return res.status(403).json({ error: 'Enter a current authenticator code to verify this administrator session.', code: 'ADMIN_MFA_REQUIRED' });
+      return next();
+    } catch (err: any) {
+      console.error('Administrator MFA enforcement failed closed:', err?.message || err);
+      return res.status(503).json({ error: 'Administrator security verification is unavailable. No access was granted.', code: 'ADMIN_MFA_UNAVAILABLE' });
+    }
+  };
+
+  app.get('/api/admin/mfa/status', requireAuth, requireAdminIdentity, async (req: AuthenticatedRequest, res) => {
+    try { const record = await loadUserMfaRecord(req.user!.uid); return res.json({ mfa: buildMfaStatusSummary(record) }); }
+    catch { return res.status(503).json({ error: 'Unable to check administrator MFA status.', code: 'ADMIN_MFA_UNAVAILABLE' }); }
+  });
+
+  app.post('/api/admin/mfa/verify', requireAuth, requireAdminIdentity, async (req: AuthenticatedRequest, res) => {
+    const uid = req.user!.uid;
+    const accountLabel = (req.user?.email && req.user.email.trim()) || uid;
+    try {
+      let result: ReturnType<typeof verifyActiveTotp> | null = null;
+      if (hasAdminCredentials) {
+        const ref = adminDb.collection('userMfaSecrets').doc(uid);
+        await adminDb.runTransaction(async (transaction) => {
+          const snap = await transaction.get(ref);
+          const record = snap.exists ? snap.data() as UserMfaRecord : await loadUserMfaRecord(uid);
+          result = verifyActiveTotp({ record, code: String(req.body?.code || ''), accountLabel, dataDir: saasStore.getDataDir() });
+          if (result.nextRecord) transaction.set(ref, result.nextRecord);
+        });
+        if (result?.nextRecord) saasStore.setUserMfaRecord(uid, req.user?.email, result.nextRecord);
+      } else {
+        result = await withAdminMfaLock(uid, async () => {
+          const record = await loadUserMfaRecord(uid);
+          const verified = verifyActiveTotp({ record, code: String(req.body?.code || ''), accountLabel, dataDir: saasStore.getDataDir() });
+          if (verified.nextRecord) await saveUserMfaRecord(uid, req.user?.email, verified.nextRecord);
+          return verified;
+        });
+      }
+      if (!result?.ok || !result.nextRecord) return res.status(result?.errorCode === 'MFA_RATE_LIMITED' ? 429 : 403).json({ error: result?.errorMessage || 'Administrator MFA verification failed.', code: result?.errorCode || 'ADMIN_MFA_REQUIRED' });
+      const authTime = Number(req.user?.auth_time);
+      if (!Number.isFinite(authTime) || authTime <= 0) return res.status(401).json({ error: 'Please sign in again before verifying administrator access.', code: 'ADMIN_AUTH_TIME_INVALID' });
+      const assertion = createAdminMfaAssertion({ uid, authTime, dataDir: saasStore.getDataDir() });
+      return res.json({ verified: true, assertion, expiresInSeconds: 600 });
+    } catch (err: any) {
+      console.error('Administrator MFA verification failed:', err?.message || err);
+      return res.status(503).json({ error: 'Administrator security verification is unavailable. No access was granted.', code: 'ADMIN_MFA_UNAVAILABLE' });
+    }
+  });
+
   app.get('/api/account/mfa/status', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const uid = req.user!.uid;
@@ -1124,6 +1190,8 @@ COACHING & EVIDENCE RULES:
         });
       }
 
+      if (isRequestAdmin(req)) return res.status(403).json({ error: 'Administrator MFA is mandatory and cannot be disabled through ordinary account settings. Use the audited administrator recovery process if access is lost.', code: 'ADMIN_MFA_MANDATORY' });
+
       const existingRecord = await loadUserMfaRecord(uid);
       const accountLabel = (req.user?.email && req.user.email.trim()) || uid;
       const result = verifyDisableTotp({
@@ -1192,7 +1260,7 @@ COACHING & EVIDENCE RULES:
     }
   });
 
-  app.get('/api/admin/metrics', requireAuth, requireAdmin, async (_req: AuthenticatedRequest, res) => {
+  app.get('/api/admin/metrics', requireAuth, requireAdminMfa, async (_req: AuthenticatedRequest, res) => {
     return res.json({
       adminMetrics: saasStore.buildAdminMetricsSummary(),
     });
@@ -1297,7 +1365,7 @@ COACHING & EVIDENCE RULES:
     return entry;
   }
 
-  app.get('/api/admin/overview', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/admin/overview', requireAuth, requireAdminMfa, async (req: AuthenticatedRequest, res) => {
     try {
       const overview = await buildMergedAdminOverviewPayload();
       const logView = req.query.log !== '0';
@@ -1324,7 +1392,7 @@ COACHING & EVIDENCE RULES:
     }
   });
 
-  app.patch('/api/admin/users/:uid/status', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+  app.patch('/api/admin/users/:uid/status', requireAuth, requireAdminMfa, async (req: AuthenticatedRequest, res) => {
     try {
       const targetUid = String(req.params.uid || '').trim();
       const status = String(req.body?.status || '').trim() as AccountLifecycleStatus;
@@ -1383,7 +1451,7 @@ COACHING & EVIDENCE RULES:
     }
   });
 
-  app.patch('/api/admin/feedback/:feedbackId/status', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+  app.patch('/api/admin/feedback/:feedbackId/status', requireAuth, requireAdminMfa, async (req: AuthenticatedRequest, res) => {
     try {
       const feedbackId = String(req.params.feedbackId || '').trim();
       const status = String(req.body?.status || '').trim() as AdminFeedbackStatus;
@@ -1412,7 +1480,7 @@ COACHING & EVIDENCE RULES:
     }
   });
 
-  app.get('/api/admin/export.csv', requireAuth, requireAdmin, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/admin/export.csv', requireAuth, requireAdminMfa, async (req: AuthenticatedRequest, res) => {
     try {
       const overview = await buildMergedAdminOverviewPayload();
       const search = String(req.query.search || '').trim().toLowerCase();

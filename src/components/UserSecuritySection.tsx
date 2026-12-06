@@ -345,7 +345,7 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
             type="button"
             role="switch"
             aria-checked={isToggleActive}
-            aria-label="Enable Multi-Factor Authentication"
+            aria-label={isAdmin ? "Mandatory administrator MFA" : "Enable Multi-Factor Authentication"}
             disabled={isSuspended || isLoadingStatus || isGeneratingQr || isSubmittingCode || (isAdmin && mfaStatus.mfaEnabled)}
             onClick={handleToggleMfa}
             className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F52BA] focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${
@@ -628,7 +628,8 @@ export const UserSecuritySection: React.FC<UserSecuritySectionProps> = ({
                 <p>Use an unused recovery code. BizPulse also requires a fresh sign-in completed within the last 10 minutes. If prompted, sign out and sign back in before retrying.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <input type="text" value={adminRecoveryCode} onChange={(e) => setAdminRecoveryCode(e.target.value)} autoComplete="off" placeholder="XXXX-XXXX" className="bg-white border border-[#B7CEF7] rounded px-3.5 py-2 text-sm font-mono text-[#0F172A] w-52" />
+                <label htmlFor="admin-recovery-code" className="sr-only">Unused administrator recovery code</label>
+                <input id="admin-recovery-code" type="text" value={adminRecoveryCode} onChange={(e) => setAdminRecoveryCode(e.target.value)} autoComplete="off" autoCapitalize="characters" placeholder="XXXX-XXXX" className="bg-white border border-[#B7CEF7] rounded px-3.5 py-2 text-sm font-mono text-[#0F172A] w-52" />
                 <button type="submit" disabled={isSubmittingCode || !adminRecoveryCode.trim()} className="px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] disabled:opacity-50 text-white text-xs font-semibold transition">
                   {isSubmittingCode ? 'Checking...' : 'Verify and replace authenticator'}
                 </button>

@@ -23,6 +23,7 @@ import {
   AdminUserSummary,
 } from '../types/bizpulse';
 import { apiFetchWithAuth, getAuthHeaders } from '../services/firebase';
+import { UserSecuritySection } from './UserSecuritySection';
 
 interface AdminDashboardViewProps {
   currentUserUid?: string;
@@ -87,26 +88,65 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
   const [updatingUid, setUpdatingUid] = useState<string | null>(null);
   const [updatingFeedbackId, setUpdatingFeedbackId] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [adminMfaEnabled, setAdminMfaEnabled] = useState<boolean | null>(null);
+  const [adminMfaToken, setAdminMfaToken] = useState<string | null>(null);
+  const [adminMfaCode, setAdminMfaCode] = useState('');
+  const [adminMfaLoading, setAdminMfaLoading] = useState(false);
+  const [adminMfaError, setAdminMfaError] = useState<string | null>(null);
+
+  const checkAdminMfaStatus = useCallback(async () => {
+    setAdminMfaError(null);
+    try {
+      const { data } = await apiFetchWithAuth<{ mfa?: { mfaEnabled?: boolean } }>('/api/admin/mfa/status', { method: 'GET' });
+      setAdminMfaEnabled(Boolean(data?.mfa?.mfaEnabled));
+    } catch (err: any) {
+      setAdminMfaEnabled(null);
+      setAdminMfaError(err?.message || 'Unable to check administrator security status.');
+    }
+  }, []);
+
+  const handleVerifyAdminMfa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (adminMfaLoading) return;
+    const code = adminMfaCode.trim();
+    if (!code) { setAdminMfaError('Enter the current authenticator or unused recovery code.'); return; }
+    setAdminMfaLoading(true);
+    setAdminMfaError(null);
+    try {
+      const { data } = await apiFetchWithAuth<{ assertion?: string }>('/api/admin/mfa/verify', { method: 'POST', body: { code } });
+      if (!data?.assertion) throw new Error('The server did not issue an administrator verification session.');
+      setAdminMfaToken(data.assertion);
+      setAdminMfaCode('');
+    } catch (err: any) {
+      setAdminMfaError(err?.message || 'Administrator verification failed.');
+    } finally { setAdminMfaLoading(false); }
+  };
 
   const loadOverview = useCallback(async (logView = true) => {
+    if (!adminMfaToken) return;
     setLoading(true);
     setError(null);
     try {
       const { data } = await apiFetchWithAuth<{ overview: AdminOverviewResponse }>(
         `/api/admin/overview?log=${logView ? '1' : '0'}`,
-        { method: 'GET' }
+        { method: 'GET', adminMfaToken }
       );
       setOverview(data.overview);
     } catch (err: any) {
+      if (err?.code === 'ADMIN_MFA_REQUIRED') setAdminMfaToken(null);
       setError(err?.message || 'Unable to load administrator overview.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [adminMfaToken]);
 
   useEffect(() => {
-    loadOverview(true);
-  }, [loadOverview]);
+    void checkAdminMfaStatus();
+  }, [checkAdminMfaStatus]);
+
+  useEffect(() => {
+    if (adminMfaToken) void loadOverview(true);
+  }, [adminMfaToken, loadOverview]);
 
   const showTempNotice = (msg: string) => {
     setActionNotice(msg);
@@ -121,6 +161,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       await apiFetchWithAuth(`/api/admin/users/${encodeURIComponent(user.uid)}/status`, {
         method: 'PATCH',
         body: { status: nextStatus },
+        adminMfaToken: adminMfaToken || undefined,
       });
       await loadOverview(false);
       showTempNotice(`Updated ${user.email} account status to "${nextStatus}".`);
@@ -139,6 +180,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       await apiFetchWithAuth(`/api/admin/feedback/${encodeURIComponent(feedbackId)}/status`, {
         method: 'PATCH',
         body: { status },
+        adminMfaToken: adminMfaToken || undefined,
       });
       await loadOverview(false);
       showTempNotice(`Feedback item marked as "${status}".`);
@@ -159,6 +201,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       if (statusFilter !== 'all') params.set('status', statusFilter);
 
       const headers = await getAuthHeaders(false);
+      if (adminMfaToken) headers['X-Admin-MFA'] = adminMfaToken;
       const res = await fetch(`/api/admin/export.csv?${params.toString()}`, {
         method: 'GET',
         headers,
@@ -221,6 +264,39 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       return true;
     });
   }, [overview, feedbackFilter, searchQuery]);
+
+  if (adminMfaEnabled === null) return (
+    <div className="max-w-3xl mx-auto p-6 bg-white border border-[#0F172A]/12 rounded space-y-3">
+      <h2 className="text-xl font-bold text-[#0F172A]">Checking administrator security</h2>
+      <p className="text-sm text-[#475569]">BizPulse checks your mandatory authenticator status before loading governance information.</p>
+      {adminMfaError && <p role="alert" className="text-sm text-[#B91C1C]">{adminMfaError}</p>}
+      <button type="button" onClick={() => void checkAdminMfaStatus()} className="px-4 py-2 rounded bg-[#0F52BA] text-white text-sm font-semibold">Retry security check</button>
+    </div>
+  );
+
+  if (!adminMfaEnabled) return (
+    <div className="max-w-4xl mx-auto p-6 bg-white border border-[#0F172A]/12 rounded space-y-4">
+      <h2 className="text-xl font-bold text-[#0F172A]">Administrator authenticator setup required</h2>
+      <p className="text-sm text-[#475569]">Administrator functions remain locked until authenticator enrolment is completed and verified. Set it up below, then check the status again.</p>
+      {adminMfaError && <p role="alert" className="text-sm text-[#B91C1C]">{adminMfaError}</p>}
+      <UserSecuritySection accountStatus="active" isAdmin />
+      <button type="button" onClick={() => void checkAdminMfaStatus()} className="px-4 py-2 rounded bg-[#0F52BA] text-white text-sm font-semibold">I have completed setup — check again</button>
+    </div>
+  );
+
+  if (!adminMfaToken) return (
+    <div className="max-w-xl mx-auto p-6 bg-white border border-[#0F172A]/12 rounded space-y-4">
+      <div className="flex items-center gap-2 text-[#0F52BA]"><ShieldCheck className="w-5 h-5" /><h2 className="text-xl font-bold text-[#0F172A]">Verify administrator access</h2></div>
+      <p className="text-sm text-[#475569]">Enter the current six-digit authenticator code or an unused recovery code. Verification lasts 10 minutes and is held only in this page's memory.</p>
+      <form onSubmit={handleVerifyAdminMfa} className="space-y-3">
+        <label className="block text-sm font-semibold text-[#0F172A]" htmlFor="admin-mfa-code">Authenticator or recovery code</label>
+        <input id="admin-mfa-code" value={adminMfaCode} onChange={(e) => setAdminMfaCode(e.target.value)} autoComplete="one-time-code" inputMode="numeric" className="w-full px-3 py-2.5 border border-[#0F172A]/20 rounded" placeholder="Enter your code" />
+        {adminMfaError && <p role="alert" className="text-sm text-[#B91C1C]">{adminMfaError}</p>}
+        <button type="submit" disabled={adminMfaLoading || !adminMfaCode.trim()} className="px-4 py-2.5 rounded bg-[#0F52BA] text-white text-sm font-semibold disabled:opacity-50">{adminMfaLoading ? 'Verifying...' : 'Verify and open dashboard'}</button>
+      </form>
+      <button type="button" onClick={() => void checkAdminMfaStatus()} className="text-sm text-[#0F52BA] hover:underline">Refresh security status</button>
+    </div>
+  );
 
   return (
     <div className="space-y-6">

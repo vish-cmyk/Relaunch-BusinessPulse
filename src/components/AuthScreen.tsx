@@ -177,9 +177,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               >
                 BizPulse
               </span>
-              <span className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1">
-                RELAUNCH
-              </span>
+ 
             </span>
           </a>
 
@@ -369,9 +367,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             {/* Left Column: Owner-Centric Outcomes */}
             <div className="lg:col-span-7 space-y-8">
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-2 text-sm text-[#475569] font-mono uppercase tracking-wider">
-                  <Compass className="w-4 h-4 text-[#0F52BA]" />
-                  <span className="font-bold">For SMEs (1–20 Staff), Service and Trades Businesses, and Family Businesses</span>
+                <div className="flex flex-wrap items-center gap-2 text-sm text-[#0F52BA] font-semibold tracking-wide">
+                  <Compass className="w-4 h-4 text-[#F5761A]" />
+                  <span>For SMEs (1–20 staff), service and trades businesses, and family businesses</span>
                 </div>
 
                 <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#060606] leading-[1.14] max-w-2xl">
@@ -391,10 +389,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
                 <div className="space-y-3 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl pt-1">
                   <p>
-                    <strong className="text-[#0F172A]">BizPulse</strong> (by RELAUNCH) is a practical business health, profit intelligence, and ongoing membership co-pilot built for busy owners — helping you spot cash-flow pressure, unbilled margin leakage, slow debtors, and owner bottlenecks before they turn into crises.
+                    <strong className="text-[#0F172A]">BizPulse</strong> helps business owners examine business health, understand cash-flow pressures, investigate root causes and identify practical improvement priorities.
                   </p>
                   <p>
-                    Unlike generic AI chat that forgets your business every session, BizPulse remembers your saved financials, 12-capability health baseline, CRM pipeline, ROI models, and monthly progress reviews.
+                    Bring the important parts of your business into one place and turn clearer insight into focused next steps. No unnecessary complexity. No guesswork presented as certainty.
                   </p>
                 </div>
               </div>
@@ -406,7 +404,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   onClick={() => focusAuthPanel('register', 'Free Forever')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
-                  <span>Get Started Free</span>
+                  <span>Explore the free plan</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <button
@@ -414,7 +412,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   onClick={() => scrollToSection('membership-plans')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded bg-white hover:bg-[#EDF3FD] text-[#0f52ba] border border-[#0f52ba] text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
-                  <span className="font-bold">Compare Plans (From NZ$0)</span>
+                  <span className="font-bold">See what BizPulse covers</span>
                 </button>
                 <button
                   type="button"

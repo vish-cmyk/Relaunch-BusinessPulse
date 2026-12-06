@@ -40,6 +40,7 @@ import {
 } from '../server/billingStore';
 import {
   beginTotpEnrollment,
+  beginAdminMfaRecovery,
   buildMfaStatusSummary,
   issueAdminMfaAssertion,
   verifyAdminMfaChallenge,
@@ -1023,6 +1024,16 @@ test('16. Administrator MFA challenge prevents TOTP replay and recovery-code reu
     assert.equal(recoveryResult.method, 'recovery');
     const recoveryReplay = verifyAdminMfaChallenge({ record: recoveryResult.nextRecord, code: recoveryCode!, accountLabel: email, dataDir: tempDir, nowMs: nowMs + 2000 });
     assert.equal(recoveryReplay.ok, false);
+
+    const resetRecoveryCode = activated.recoveryCodes?.[1];
+    assert.ok(resetRecoveryCode);
+    const reset = await beginAdminMfaRecovery({ uid, email, existingRecord: activated.nextRecord, recoveryCode: resetRecoveryCode!, dataDir: tempDir, nowMs: nowMs + 3000 });
+    assert.equal(reset.ok, true);
+    assert.equal(reset.nextRecord?.pendingRecoveryAuthorized, true);
+    assert.ok(reset.setupPayload?.qrCodeDataUrl.startsWith('data:image/png;base64,'));
+    const resetReplay = await beginAdminMfaRecovery({ uid, email, existingRecord: reset.nextRecord, recoveryCode: resetRecoveryCode!, dataDir: tempDir, nowMs: nowMs + 4000 });
+    assert.equal(resetReplay.ok, false);
+    assert.equal(resetReplay.errorCode, 'INVALID_RECOVERY_CODE');
 
     const nextWindowMs = nowMs + 30000;
     const nextCode = totp.generate({ timestamp: nextWindowMs });

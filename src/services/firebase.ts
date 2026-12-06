@@ -87,8 +87,9 @@ export async function apiFetchWithAuth<T = any>(
       });
     } catch (err: any) {
       if (err?.name === 'AbortError') {
+        const timeoutSeconds = Math.round(timeoutMs / 1000);
         throw new Error(
-          'The AI coaching request timed out after 95 seconds. Please click Retry to try again.'
+          `The request exceeded the ${timeoutSeconds}-second wait limit. The server may still be processing; wait briefly before retrying.`
         );
       }
       throw new Error(

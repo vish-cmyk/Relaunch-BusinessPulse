@@ -133,7 +133,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
   const handleAdminMfaAssertion = (assertion: string) => {
     setAdminMfaAssertion(assertion);
-    setAdminMfaStatus((current) => ({
+    setAdminMfaStatus({
       mfaEnabled: true,
       pendingSetup: false,
       method: 'totp',
@@ -141,7 +141,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
       isAdmin: true,
       mfaRequiredForAdmin: true,
       mfaVerifiedForSession: true,
-    }));
+    });
     setAdminMfaError(null);
   };
 

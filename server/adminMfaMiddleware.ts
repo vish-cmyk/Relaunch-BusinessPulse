@@ -489,9 +489,6 @@ export function createAdminSecurityHandlers(deps: AdminSecurityDeps) {
     }
 
     if (!result.ok || !result.nextRecord || !result.method) {
-      if (result.nextRecord) {
-        await deps.saveUserMfaRecord(uid, req.user?.email, result.nextRecord);
-      }
       await safeAudit(
         req,
         'ADMIN_MFA_CHALLENGE_FAILED',
@@ -502,10 +499,12 @@ export function createAdminSecurityHandlers(deps: AdminSecurityDeps) {
           ? 429
           : result.errorCode === 'MFA_CODE_REQUIRED'
           ? 400
+          : result.errorCode === 'MFA_NOT_ENROLLED'
+          ? 403
           : 401;
       return res.status(status).json({
         error: result.errorMessage || 'Multi-factor verification failed.',
-        code: result.errorCode || 'INVALID_MFA_CODE',
+        code: result.errorCode === 'MFA_NOT_ENROLLED' ? 'ADMIN_MFA_ENROLLMENT_REQUIRED' : result.errorCode || 'INVALID_MFA_CODE',
       });
     }
 

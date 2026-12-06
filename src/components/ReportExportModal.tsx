@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import pptxgen from 'pptxgenjs';
 import { CaseRecord } from '../types/bizpulse';
+import { calculateOverallHealth } from '../services/healthScoring';
+import { computeRoiScenarioMetrics } from '../services/roiEngine';
 import {
   generateDocxReportUint8Array,
   generatePdfReportBytes,
@@ -151,6 +153,9 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
         }
       );
 
+      // Use the deterministic scoring engine when a saved snapshot is absent or stale.
+      const exportHealth = overallHealth || calculateOverallHealth(healthInputs, financials);
+
       // Slide 2: Overall Health Summary
       const slide2 = pres.addSlide();
       slide2.background = { color: '0A2E6E' };
@@ -162,11 +167,11 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
         bold: true,
       });
       const scoreDisplay =
-        overallHealth?.overallScore !== null && overallHealth?.overallScore !== undefined
-          ? `${overallHealth.overallScore}/100`
+        exportHealth?.overallScore !== null && exportHealth?.overallScore !== undefined
+          ? `${exportHealth.overallScore}/100`
           : 'Unrated';
       slide2.addText(
-        `Overall Health: ${overallHealth?.overallRating || 'Pending'} (${scoreDisplay})`,
+        `Overall Health: ${exportHealth?.overallRating || 'Pending'} (${scoreDisplay})`,
         {
           x: 0.8,
           y: 1.4,
@@ -176,7 +181,7 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
         }
       );
       slide2.addText(
-        `Summary: ${overallHealth?.overallExplanation || 'Complete all 12 capabilities for diagnostic synthesis.'}\n\nPrimary Objective: ${profile.primaryObjective}\nStated Concern: ${profile.primaryConcern || 'Unspecified'}\nWorkforce: ${profile.employeeCount} staff, ${profile.subcontractorCount} subcontractors${profile.turnoverRange ? `\nTurnover Range: ${profile.turnoverRange}` : ''}`,
+        `Summary: ${exportHealth?.overallExplanation || 'Complete all 12 capabilities for diagnostic synthesis.'}\n\nPrimary Objective: ${profile.primaryObjective}\nStated Concern: ${profile.primaryConcern || 'Unspecified'}\nWorkforce: ${profile.employeeCount} staff, ${profile.subcontractorCount} subcontractors${profile.turnoverRange ? `\nTurnover Range: ${profile.turnoverRange}` : ''}`,
         {
           x: 0.8,
           y: 2.0,
@@ -205,7 +210,7 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
           { text: 'Owner Notes', options: { bold: true, color: 'FFFFFF', fill: '0F52BA' } },
         ],
         ...Object.values(healthInputs).map((item) => {
-          const detail = overallHealth?.dimensionScores?.find((d) => d.key === item.key);
+          const detail = exportHealth?.dimensionScores?.find((d) => d.key === item.key);
           const color =
             item.status === 'healthy'
               ? '34D399'
@@ -279,11 +284,12 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
         const roiLines = (caseRecord.roiScenarios || [])
           .slice(0, 4)
           .map((s) => {
-            const netGain =
-              ((s.expectedMonthlyRevenue * s.grossMarginPct) / 100 - s.monthlyOperatingCost) *
-                s.monthsHorizon -
-              s.upfrontInvestment;
-            return `• ${s.name}: Upfront ${profile.currency} ${s.upfrontInvestment.toLocaleString()} -> ${s.monthsHorizon}m Net ${profile.currency} ${Math.round(netGain).toLocaleString()}`;
+            const metrics = computeRoiScenarioMetrics(s);
+            const netGain = metrics.horizonNetBenefit;
+            const roiLabel = metrics.roiPct === null ? 'ROI unavailable' : `ROI ${metrics.roiPct.toFixed(1)}%`;
+            const paybackLabel = metrics.paybackMonths === null ? 'payback unavailable' : `${metrics.paybackMonths.toFixed(1)}m payback`;
+            const confidenceLabel = `${s.confidencePct}% confidence`;
+            return `• ${s.name}: ${roiLabel} · ${paybackLabel} · ${confidenceLabel} · Net ${profile.currency} ${Math.round(netGain).toLocaleString()}`;
           })
           .join('\n');
         slide5.addText(
@@ -298,6 +304,25 @@ export const ReportExportModal: React.FC<ReportExportModalProps> = ({
           }
         );
       }
+
+      // Slide 6: Owner accountability and decision caveats.
+      const actionItems = Array.isArray(caseRecord.actionPlan) ? caseRecord.actionPlan : [];
+      const slide6 = pres.addSlide();
+      slide6.background = { color: '0A2E6E' };
+      slide6.addText('90-Day Priorities & Owner Accountability', {
+        x: 0.8, y: 0.6, fontSize: 22, color: '6495ED', bold: true,
+      });
+      const actionLines = actionItems.slice(0, 8).map((item, index) =>
+        `${index + 1}. [${item.status === 'completed' || item.completed ? 'Complete' : item.status || 'Open'}] ${item.action} — Owner: ${item.accountableRole || 'Unassigned'} · Due: ${item.timeframe || 'Not set'}`
+      );
+      slide6.addText(actionLines.length ? actionLines.join('\\n\\n') : 'No saved 30 / 60 / 90-day actions are available for this business yet.', {
+        x: 0.8, y: 1.25, w: 11.5, h: 4.2, fontSize: 12, color: 'E2E8F0',
+        breakLine: false, valign: 'top', margin: 0.08,
+      });
+      slide6.addText(
+        'Decision-support material only. Validate source figures, cash commitments, tax treatment and commercial assumptions with qualified advisers before committing funds. Estimates are not guarantees.',
+        { x: 0.8, y: 6.0, w: 11.5, h: 0.65, fontSize: 9, color: 'CBD5E1', italic: true, valign: 'mid' }
+      );
 
       await pres.writeFile({ fileName: `${safeFilename}_Presentation.pptx` });
       notifySuccess('PowerPoint deck (.pptx) downloaded successfully.');

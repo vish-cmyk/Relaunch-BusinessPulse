@@ -343,6 +343,60 @@ export function verifyAndActivateTotp(params: {
   };
 }
 
+export function verifyActiveTotp(params: {
+  record: UserMfaRecord | null | undefined; code: string; accountLabel: string;
+  keyMaterial?: string; dataDir?: string; nowMs?: number;
+}): { ok: boolean; errorCode?: string; errorMessage?: string; nextRecord?: UserMfaRecord } {
+  const nowMs = params.nowMs ?? Date.now();
+  const record = params.record;
+  if (!record?.enabled || !record.secretEncrypted) return { ok: false, errorCode: 'ADMIN_MFA_ENROLMENT_REQUIRED', errorMessage: 'Administrator authenticator enrolment is required.' };
+  const rateCheck = pruneAndCheckRateLimit(record, nowMs);
+  if (!rateCheck.allowed) return { ok: false, errorCode: 'MFA_RATE_LIMITED', errorMessage: 'Too many invalid verification attempts. Please wait 10 minutes before trying again.' };
+  const cleanCode = normalizeVerificationCode(params.code);
+  const nowIso = new Date(nowMs).toISOString();
+  if (/^\\d{6}$/.test(cleanCode)) {
+    const secret = decryptMfaSecret(record.secretEncrypted, params.keyMaterial, params.dataDir);
+    const delta = buildTotpInstance(params.accountLabel, secret).validate({ token: cleanCode, window: 1, timestamp: nowMs });
+    if (delta !== null) {
+      const step = Math.floor(nowMs / 30000) + delta;
+      if (typeof record.lastVerifiedStep === 'number' && step <= record.lastVerifiedStep) return { ok: false, errorCode: 'MFA_CODE_REPLAYED', errorMessage: 'This authenticator code has already been used. Wait for the next code.' };
+      return { ok: true, nextRecord: { ...record, lastVerifiedStep: step, failedAttempts: [], updatedAt: nowIso } };
+    }
+  } else if (cleanCode) {
+    const hash = hashRecoveryCode(cleanCode, params.keyMaterial, params.dataDir);
+    const idx = (record.recoveryCodeHashes || []).findIndex((item) => !item.usedAt && item.hash === hash);
+    if (idx >= 0) {
+      const codes = [...(record.recoveryCodeHashes || [])];
+      codes[idx] = { ...codes[idx], usedAt: nowIso };
+      return { ok: true, nextRecord: { ...record, recoveryCodeHashes: codes, failedAttempts: [], updatedAt: nowIso } };
+    }
+  }
+  return { ok: false, errorCode: 'INVALID_MFA_CODE', errorMessage: 'The authenticator or recovery code is invalid, expired, or already used.', nextRecord: { ...record, failedAttempts: [...rateCheck.pruned, nowMs], updatedAt: nowIso } };
+}
+
+export function createAdminMfaAssertion(params: { uid: string; authTime: number; keyMaterial?: string; dataDir?: string; nowMs?: number }): string {
+  const nowMs = params.nowMs ?? Date.now();
+  const payload = { uid: params.uid, authTime: params.authTime, issuedAt: nowMs, expiresAt: nowMs + 600000, nonce: crypto.randomBytes(16).toString('base64url') };
+  const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const key = resolveMfaEncryptionKey(params.keyMaterial, params.dataDir);
+  const signature = crypto.createHmac('sha256', key).update(encoded).digest('base64url');
+  return encoded + '.' + signature;
+}
+
+export function verifyAdminMfaAssertion(params: { assertion: string; uid: string; authTime: number; keyMaterial?: string; dataDir?: string; nowMs?: number }): boolean {
+  try {
+    const parts = String(params.assertion || '').split('.');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return false;
+    const key = resolveMfaEncryptionKey(params.keyMaterial, params.dataDir);
+    const expected = crypto.createHmac('sha256', key).update(parts[0]).digest();
+    const supplied = Buffer.from(parts[1], 'base64url');
+    if (expected.length !== supplied.length || !crypto.timingSafeEqual(expected, supplied)) return false;
+    const payload = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    const nowMs = params.nowMs ?? Date.now();
+    return payload.uid === params.uid && Number(payload.authTime) === params.authTime && Number.isFinite(payload.issuedAt) && Number.isFinite(payload.expiresAt) && payload.issuedAt <= nowMs + 30000 && payload.expiresAt > nowMs && payload.expiresAt - payload.issuedAt === 600000 && typeof payload.nonce === 'string' && payload.nonce.length >= 20;
+  } catch { return false; }
+}
+
 export function verifyDisableTotp(params: {
   record: UserMfaRecord | null | undefined;
   code?: string;

@@ -1020,7 +1020,7 @@ COACHING & EVIDENCE RULES:
     try { return await work(); } finally { release(); if (adminMfaLocks.get(uid) === current) adminMfaLocks.delete(uid); }
   }
 
-  const requireAdminMfa: express.RequestHandler = async (req, res, next) => {
+  const requireAdminMfa = async (req: AuthenticatedRequest, res: express.Response, next: express.NextFunction) => {
     const authenticated = req as AuthenticatedRequest;
     if (!authenticated.user || !isRequestAdmin(authenticated)) return res.status(403).json({ error: 'Continuum Limited / RELAUNCH administrator access is required.', code: 'ADMIN_REQUIRED' });
     try {

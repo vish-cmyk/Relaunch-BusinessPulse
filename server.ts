@@ -985,6 +985,15 @@ COACHING & EVIDENCE RULES:
     return localRecord;
   }
 
+  async function loadAdminMfaRecordStrict(uid: string): Promise<UserMfaRecord | null> {
+    if (!hasAdminCredentials) return saasStore.getUserMfaRecord(uid);
+    const snap = await adminDb.collection('userMfaSecrets').doc(uid).get();
+    if (!snap.exists) return saasStore.getUserMfaRecord(uid);
+    const record = snap.data() as UserMfaRecord;
+    saasStore.setUserMfaRecord(uid, undefined, record);
+    return record;
+  }
+
   async function saveUserMfaRecord(
     uid: string,
     email: string | undefined,
@@ -1015,7 +1024,7 @@ COACHING & EVIDENCE RULES:
     const authenticated = req as AuthenticatedRequest;
     if (!authenticated.user || !isRequestAdmin(authenticated)) return res.status(403).json({ error: 'Continuum Limited / RELAUNCH administrator access is required.', code: 'ADMIN_REQUIRED' });
     try {
-      const record = await loadUserMfaRecord(authenticated.user.uid);
+      const record = await loadAdminMfaRecordStrict(authenticated.user.uid);
       if (!record?.enabled || !record.secretEncrypted) return res.status(403).json({ error: 'Administrator authenticator enrolment is required before accessing governance functions.', code: 'ADMIN_MFA_ENROLMENT_REQUIRED' });
       const valid = verifyAdminMfaAssertion({ assertion: req.header('X-Admin-MFA') || '', uid: authenticated.user.uid, authTime: Number(authenticated.user.auth_time), dataDir: saasStore.getDataDir() });
       if (!valid) return res.status(403).json({ error: 'Enter a current authenticator code to verify this administrator session.', code: 'ADMIN_MFA_REQUIRED' });
@@ -1027,7 +1036,7 @@ COACHING & EVIDENCE RULES:
   };
 
   app.get('/api/admin/mfa/status', requireAuth, requireAdminIdentity, async (req: AuthenticatedRequest, res) => {
-    try { const record = await loadUserMfaRecord(req.user!.uid); return res.json({ mfa: buildMfaStatusSummary(record) }); }
+    try { const record = await loadAdminMfaRecordStrict(req.user!.uid); return res.json({ mfa: buildMfaStatusSummary(record) }); }
     catch { return res.status(503).json({ error: 'Unable to check administrator MFA status.', code: 'ADMIN_MFA_UNAVAILABLE' }); }
   });
 

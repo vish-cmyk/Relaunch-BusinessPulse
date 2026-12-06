@@ -44,6 +44,9 @@ import {
   buildTotpInstance,
   decryptMfaSecret,
   verifyAndActivateTotp,
+  verifyActiveTotp,
+  createAdminMfaAssertion,
+  verifyAdminMfaAssertion,
   verifyDisableTotp,
 } from '../server/mfaService';
 import {
@@ -935,5 +938,45 @@ test('14. WorkspacePageNav lists titles for every workspace page in order with o
   }
 });
 
+test('15. Mandatory administrator MFA verifies active TOTP, consumes recovery codes once, and binds short-lived assertions', async () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bizpulse-admin-mfa-test-'));
+  try {
+    const nowMs = Date.now();
+    const uid = 'continuum-admin-test';
+    const email = 'admin@example.test';
+    const keyMaterial = 'unit-test-admin-mfa-key-material-32bytes';
+    const enrollment = await beginTotpEnrollment({ uid, email, dataDir: tempDir, nowMs });
+    const setupCode = buildTotpInstance(email, enrollment.setupPayload.manualEntryKey).generate({ timestamp: nowMs });
+    const activated = verifyAndActivateTotp({ record: enrollment.nextRecord, code: setupCode, accountLabel: email, dataDir: tempDir, nowMs });
+    assert.equal(activated.ok, true);
+    assert.ok(activated.nextRecord);
 
+    const nextWindowMs = nowMs + 30000;
+    const nextCode = buildTotpInstance(email, enrollment.setupPayload.manualEntryKey).generate({ timestamp: nextWindowMs });
+    const verified = verifyActiveTotp({ record: activated.nextRecord, code: nextCode, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(verified.ok, true);
+    assert.equal(verified.nextRecord?.lastVerifiedStep, Math.floor(nextWindowMs / 30000));
+    const replay = verifyActiveTotp({ record: verified.nextRecord, code: nextCode, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(replay.ok, false);
+    assert.equal(replay.errorCode, 'MFA_CODE_REPLAYED');
+
+    const recovery = activated.recoveryCodes?.[0];
+    assert.ok(recovery);
+    const recoveryUse = verifyActiveTotp({ record: activated.nextRecord, code: recovery!, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(recoveryUse.ok, true);
+    assert.ok(recoveryUse.nextRecord?.recoveryCodeHashes?.some((item) => item.usedAt));
+    const recoveryReplay = verifyActiveTotp({ record: recoveryUse.nextRecord, code: recovery!, accountLabel: email, dataDir: tempDir, nowMs: nextWindowMs });
+    assert.equal(recoveryReplay.ok, false);
+
+    const authTime = Math.floor(nowMs / 1000) - 60;
+    const assertion = createAdminMfaAssertion({ uid, authTime, dataDir: tempDir, nowMs });
+    assert.equal(verifyAdminMfaAssertion({ assertion, uid, authTime, dataDir: tempDir, nowMs: nowMs + 599999 }), true);
+    assert.equal(verifyAdminMfaAssertion({ assertion, uid: 'another-admin', authTime, dataDir: tempDir, nowMs }), false);
+    assert.equal(verifyAdminMfaAssertion({ assertion, uid, authTime: authTime + 1, dataDir: tempDir, nowMs }), false);
+    assert.equal(verifyAdminMfaAssertion({ assertion, uid, authTime, dataDir: tempDir, nowMs: nowMs + 600000 }), false);
+    assert.equal(verifyAdminMfaAssertion({ assertion: assertion + 'tampered', uid, authTime, dataDir: tempDir, nowMs }), false);
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
 

@@ -145,17 +145,8 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
     setAdminMfaError(null);
   };
 
-  const closeAdminDashboard = async () => {
-    if (adminMfaAssertion) {
-      try {
-        await apiFetchWithAuth('/api/account/mfa/revoke-session', {
-          method: 'POST',
-          adminMfaAssertion,
-        });
-      } catch {
-        // The server-side assertion still expires automatically if revocation cannot be reached.
-      }
-    }
+  const closeAdminDashboard = () => {
+    // Clearing the in-memory assertion triggers the cleanup effect that revokes it server-side.
     setAdminMfaAssertion(null);
     onClose?.();
   };

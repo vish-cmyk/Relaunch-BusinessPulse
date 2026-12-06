@@ -235,11 +235,11 @@ const adminSecurity = createAdminSecurityHandlers({
   verifyAndSaveAdminMfaChallenge: async ({ uid, email, code, accountLabel, nowMs }) => {
     if (hasAdminCredentials) {
       const ref = adminDb.collection('userMfaSecrets').doc(uid);
-      const result = await adminDb.runTransaction(async (transaction) => {
+      const result = await adminDb.runTransaction<ReturnType<typeof verifyAdminMfaChallenge>>(async (transaction) => {
         const snap = await transaction.get(ref);
         const record = snap.exists ? snap.data() as UserMfaRecord : saasStore.getUserMfaRecord(uid);
         if (!record || !record.enabled || !record.secretEncrypted) {
-          return { ok: false, errorCode: 'MFA_NOT_ENROLLED', errorMessage: 'Mandatory administrator MFA must be enrolled before verification.' };
+          return { ok: false, errorCode: 'MFA_NOT_ENROLLED', errorMessage: 'Mandatory administrator MFA must be enrolled before verification.' } as ReturnType<typeof verifyAdminMfaChallenge>;
         }
         const verification = verifyAdminMfaChallenge({ record, code, accountLabel, nowMs, dataDir: saasStore.getDataDir() });
         if (verification.nextRecord) transaction.set(ref, verification.nextRecord);

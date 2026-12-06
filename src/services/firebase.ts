@@ -65,6 +65,7 @@ export async function apiFetchWithAuth<T = any>(
     method?: 'GET' | 'POST' | 'PATCH';
     body?: any;
     timeoutMs?: number;
+    adminMfaAssertion?: string;
   } = {}
 ): Promise<ApiFetchResult<T>> {
   const user = auth.currentUser;
@@ -74,6 +75,7 @@ export async function apiFetchWithAuth<T = any>(
 
   const execute = async (forceRefresh: boolean): Promise<Response> => {
     const headers = await getAuthHeaders(forceRefresh);
+    if (options.adminMfaAssertion) headers['X-Admin-MFA-Assertion'] = options.adminMfaAssertion;
     const controller = new AbortController();
     const timeoutMs = options.timeoutMs ?? 95_000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);

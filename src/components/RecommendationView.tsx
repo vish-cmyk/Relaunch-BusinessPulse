@@ -171,6 +171,7 @@ export const RecommendationView: React.FC<RecommendationViewProps> = ({
     try {
       const { data } = await apiFetchWithAuth('/api/coach/generate-recommendation', {
         method: 'POST',
+        timeoutMs: 150_000,
         body: {
           caseId: profile.caseId,
           businessProfile: profile,

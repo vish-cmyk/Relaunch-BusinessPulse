@@ -1,6 +1,6 @@
 # BizPulse Coach capability register
 
-Baseline reviewed: `b78ee54c91ffd87582c3d2491d7f75561b808621` (6 December 2026).
+Development baseline: `b78ee54c91ffd87582c3d2491d7f75561b808621` (6 December 2026); implementation commits are recorded on `feature/coach-diagnostic-tool-orchestration`.
 
 This register distinguishes code presence from verified runtime behaviour. "Implemented in code" does not mean the feature has passed end-to-end testing in the deployed application.
 
@@ -14,9 +14,9 @@ Make the AI Coach the single problem-solving entry point. The Coach should under
 |---|---|---|---|
 | Context-aware Coach conversation | `server.ts` builds a business context and `/api/coach/query` sends it with recent conversation history to Gemini; `AICoachConsole.tsx` calls the endpoint. | Implemented in code; runtime not verified. | Preserve context and response contract; add a controlled diagnostic/tool-selection layer. |
 | Evidence and assumption discipline | Coach system instruction distinguishes verified evidence, owner-reported facts, assumptions and unknowns; prohibits inventing financial figures. | Implemented in prompt; runtime not verified. | Retain and enforce in all specialist outputs. |
-| Specialist tool selection/execution from chat | Reviewed `/api/coach/query` path accepts the question and context and requests structured conversational output. No dynamic specialist-tool dispatch was found in that path. | Gap in reviewed path. | Add explicit intent classification and a safe registry of callable analysis functions. |
+| Specialist tool selection/execution from chat | `/api/coach/query` now injects deterministic findings from a server-side allow-listed ROI specialist helper using the existing ROI engine. | Partially integrated; source present, runtime not verified. | Add further validated tools and intent selection only after each tool is independently tested. |
 | Cash-flow workbench | `CashFlowWorkbench.tsx` contains a substantial dedicated cash-flow workbench (1,220 lines). | UI/calculation code present; end-to-end accuracy and persistence not verified. | Catalogue its calculation functions and make reusable calculations callable by Coach. |
-| ROI and scenario evaluation | `OptionsEvaluationMatrix.tsx` uses `computeRoiMetrics` and `computeRoiScenarioMetrics` from `services/roiEngine`; supports scenario creation, duplication and deletion. | Implemented in code; runtime not verified. | Expose deterministic ROI calculations to Coach without duplicating formulas. |
+| ROI and scenario evaluation | `OptionsEvaluationMatrix.tsx` uses the shared ROI engine. Coach now calculates complete, valid supplied scenarios through `server/coachSpecialistTools.ts`; incomplete/out-of-range scenarios are excluded. | Implemented in code — runtime not verified; regression test added but not run. | Verify calculations and API behaviour in CI/runtime; then connect the next specialist tool. |
 | Business recommendation diagnostic | `RecommendationView.tsx` calls `/api/coach/generate-recommendation`; backend prompt covers sustainability and 16 profit-leakage areas and returns structured recommendations/actions. | Implemented in code; runtime not verified. | Reuse as a specialist diagnostic; validate output and error handling. |
 | Recommendation challenge | `RecommendationView.tsx` calls `/api/coach/challenge-recommendation`. | Implemented in code; runtime not verified. | Connect relevant challenge capability to Coach when recommendation context exists. |
 | Challenge Me | `ChallengeMeView.tsx` calls `/api/coach/challenge-me` for multi-round challenge sessions. | Implemented in code; runtime not verified. | Test start, round response and conclusion; expose as a Coach-selected mode when appropriate. |

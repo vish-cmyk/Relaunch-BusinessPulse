@@ -9,6 +9,7 @@ import Stripe from 'stripe';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getAuth, type DecodedIdToken } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { buildCoachSpecialistContext } from './server/coachSpecialistTools';
 
 import {
   SAAS_PLANS,
@@ -1902,6 +1903,7 @@ COACHING & EVIDENCE RULES:
           crossDocumentSynthesis,
           continuity
         ) +
+        buildCoachSpecialistContext(roiScenarios) +
         `\nCHAT WITH COACH CONVERSATION PROTOCOL:
 Speaking with: ${userRole || 'Owner/Director'}. Active Focus Topic: ${topic || 'General Strategy'}.
 - Engage in genuine two-way commercial coaching. If the owner disagrees with an earlier recommendation, questions an assumption, or proposes a new idea, address their reasoning directly, weigh risks/margins/cash flow/ROI, and be willing to refine or respectfully push back.

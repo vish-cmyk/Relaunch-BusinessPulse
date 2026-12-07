@@ -28,6 +28,7 @@ import {
 } from '../src/services/reportGenerator';
 import { mergeDiagnosticsIntoActionPlan } from '../src/services/actionPlanEngine';
 import { computeRoiMetrics } from '../src/services/roiEngine';
+import { buildCoachSpecialistContext, calculateCoachRoiFindings } from '../server/coachSpecialistTools';
 import {
   DurableSaasStore,
   assertNoUndefinedFirestoreValues,
@@ -1047,3 +1048,42 @@ test('16. Administrator MFA challenge prevents TOTP replay and recovery-code reu
   }
 });
 
+
+
+test('Coach specialist ROI tool calculates complete scenarios and rejects incomplete or invalid inputs', () => {
+  const valid = {
+    id: 'roi-1',
+    name: 'Second service vehicle',
+    dataOrigin: 'user_entered',
+    upfrontInvestment: 30000,
+    monthlyOperatingCost: 1200,
+    expectedMonthlyRevenue: 8000,
+    grossMarginPct: 45,
+    monthsHorizon: 24,
+    confidencePct: 70,
+  };
+  const findings = calculateCoachRoiFindings([valid]);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].tool, 'roi_scenario_calculation');
+  assert.equal(findings[0].dataOrigin, 'user_entered');
+  assert.equal(findings[0].metrics.monthlyGrossProfit, 3600);
+  assert.equal(findings[0].metrics.monthlyNetContribution, 2400);
+  assert.equal(findings[0].metrics.paybackMonths, 12.5);
+  assert.ok(findings[0].metrics.roiPct !== null);
+
+  assert.deepEqual(calculateCoachRoiFindings([{
+    ...valid,
+    expectedMonthlyRevenue: null,
+  }]), []);
+  assert.deepEqual(calculateCoachRoiFindings([{
+    ...valid,
+    grossMarginPct: 140,
+  }]), []);
+  assert.deepEqual(calculateCoachRoiFindings(null), []);
+
+  const context = buildCoachSpecialistContext([valid]);
+  assert.ok(context.includes('DETERMINISTIC ROI ENGINE'));
+  assert.ok(context.includes('Second service vehicle'));
+  assert.ok(context.includes('projections rather than guarantees'));
+  assert.ok(buildCoachSpecialistContext([]).includes('No complete, valid ROI scenarios'));
+});

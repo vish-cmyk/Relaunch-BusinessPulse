@@ -93,6 +93,21 @@ function BizPulseWorkspace() {
     setWorkspaceNotice(msg);
     setTimeout(() => setWorkspaceNotice(null), 5000);
   };
+  useEffect(() => {
+    if (!currentUser?.emailVerified || !currentUser.displayName) return;
+    const welcomeKey = `bizpulse-welcomed-${currentUser.uid}`;
+    try {
+      if (window.localStorage.getItem(welcomeKey)) return;
+      window.localStorage.setItem(welcomeKey, '1');
+    } catch {
+      // Continue with the welcome even if browser storage is unavailable.
+    }
+    setActiveTab('essentials');
+    setGuideStageIndex(0);
+    setGuideRunState('ready');
+    setIsHowToUseOpen(true);
+    setWorkspaceNotice(`Welcome to BizPulse, ${currentUser.displayName}. Start with the How to use guide to set up your business workspace.`);
+  }, [currentUser]);
 
   const syncSafeProfileMeta = useCallback(
     async (c: CaseRecord, force = false) => {
@@ -928,6 +943,7 @@ function BizPulseWorkspace() {
         accountUsage={accountUsage}
         isUnlocked={activeCase.isUnlocked}
         userEmail={currentUser.email}
+        userDisplayName={currentUser.displayName}
         howToUseOpen={isHowToUseOpen}
         onToggleHowToUse={handleToggleHowToUse}
         onOpenCoachModal={() => {

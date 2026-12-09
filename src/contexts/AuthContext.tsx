@@ -95,7 +95,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         await updateProfile(credential.user, { displayName: fullName.trim() });
         auth.languageCode = 'en-GB';
-        await sendEmailVerification(credential.user);
+        await sendEmailVerification(credential.user, {
+          url: 'https://bizpulse-coach-development-preview.onrender.com',
+          handleCodeInApp: false,
+        });
       } finally {
         // Do not leave a newly registered, unverified account signed in.
         await signOut(auth);

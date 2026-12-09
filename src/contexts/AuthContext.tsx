@@ -121,7 +121,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCurrentUser(credential.user);
       if (!credential.user.emailVerified) {
         auth.languageCode = 'en-GB';
-        await sendEmailVerification(credential.user);
+        await sendEmailVerification(credential.user, {
+          url: 'https://bizpulse-coach-development-preview.onrender.com',
+          handleCodeInApp: false,
+        });
         await signOut(auth);
         throw new Error('Your email address is not verified. We have sent a new verification link. Please verify your email, then sign in again.');
       }

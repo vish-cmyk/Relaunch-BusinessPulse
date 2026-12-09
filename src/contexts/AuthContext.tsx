@@ -90,8 +90,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setAuthError(null);
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
-      await sendEmailVerification(credential.user);
-      await signOut(auth);
+      try {
+        await sendEmailVerification(credential.user);
+      } finally {
+        // Do not leave a newly registered, unverified account signed in.
+        await signOut(auth);
+      }
       return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);

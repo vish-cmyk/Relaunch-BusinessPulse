@@ -18,6 +18,7 @@ import {
   X,
   BookOpen,
   ArrowLeft,
+  UserRound,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BIZPULSE_VISION, GROWTH_ROADMAP_PILLARS } from '../data/growthRoadmap';
@@ -36,6 +37,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
   const { login, register, resetPassword, authError, clearAuthError } = useAuth();
 
   const [mode, setMode] = useState<'signin' | 'register' | 'forgot'>('signin');
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -83,6 +85,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
     setSuccessNotice(null);
 
     const cleanEmail = email.trim();
+    const cleanFullName = fullName.trim();
     if (!cleanEmail) {
       setValidationError('Please enter your email address.');
       return;
@@ -107,6 +110,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
     }
 
     if (mode === 'register') {
+      if (!cleanFullName) {
+        setValidationError('Please enter your full name.');
+        return;
+      }
       if (password.length < 6) {
         setValidationError('Password must be at least 6 characters long.');
         return;
@@ -118,7 +125,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
       try {
         setIsSubmitting(true);
-        await register(cleanEmail, password);
+        await register(cleanEmail, password, cleanFullName);
         setPassword('');
         setConfirmPassword('');
         setMode('signin');
@@ -445,8 +452,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             </div>
 
             {/* Right Column: Private Workspace Auth Card */}
-            <div ref={authPanelRef} className="lg:col-span-5 w-full">
-              <div className="bg-white border border-[#0F172A]/12 py-7 px-6 sm:px-8 rounded text-base shadow-xs">
+            <div ref={authPanelRef} className="lg:col-span-5 w-full lg:sticky lg:top-24">
+              <div className="bg-white border border-[#0F172A]/12 py-5 px-5 sm:px-7 rounded text-base shadow-xs">
                 <div className="mb-5">
                   <span className="font-mono uppercase tracking-[0.14em] block mb-1 text-[#0F52BA] font-bold text-left text-xs">Private Business Vault</span>
                   <h2 className="text-xl font-bold text-[#0F172A]">
@@ -496,7 +503,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </div>
 
                 {/* Context Notice */}
-                <div className="mb-5 text-xs text-[#475569] bg-[#F8FAFC] p-3.5 rounded border border-[#0F172A]/10 leading-relaxed space-y-1.5">
+                <div className="mb-3 text-xs text-[#475569] bg-[#F8FAFC] p-3 rounded border border-[#0F172A]/10 leading-relaxed space-y-1">
                   <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
                     <span className="text-[#0c0d0d]">Invitation-Only SME Pilot · Free Access</span>
                   </div>
@@ -535,7 +542,29 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 )}
 
                 {/* Form */}
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  {mode === 'register' && (
+                    <div>
+                      <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
+                        Your Full Name
+                      </label>
+                      <div className="relative rounded">
+                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#475569]">
+                          <UserRound className="w-4 h-4" />
+                        </div>
+                        <input
+                          type="text"
+                          autoComplete="name"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          required
+                          placeholder="Your name"
+                          className="block w-full pl-10 pr-3.5 py-2.5 bg-[#F8FAFC] border border-[#0F172A]/15 rounded text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0F52BA] focus:border-[#0F52BA] text-xs sm:text-sm transition"
+                        />
+                      </div>
+                    </div>
+                  )}
+
                   <div>
                     <label className="block text-xs font-semibold text-[#0F172A] mb-1.5">
                       Work Email Address

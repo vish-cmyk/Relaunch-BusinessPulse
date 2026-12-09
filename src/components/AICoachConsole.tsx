@@ -66,7 +66,7 @@ export const AICoachConsole: React.FC<AICoachConsoleProps> = ({
 
 Ask questions, disagree with any recommendation, compare options, or turn our discussion directly into Action Plan and CRM follow-up tasks.`;
     }
-    return `Welcome to Chat with Coach for ${p.name || 'your business'}.
+    return `Welcome to Coach AI for ${p.name || 'your business'}.
 Context active: ${p.industry} (${p.country}, Currency: ${p.currency}) | Health: ${
       caseRecord.overallHealth?.overallScore ?? 'Pending'
     }/100 | CRM: ${caseRecord.crmContacts?.length || 0} record(s) | ROI Scenarios: ${
@@ -240,7 +240,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
       setMessages(priorMessages);
       if (!customPrompt) setInputPrompt(textToSend);
       setLastFailedPrompt(textToSend);
-      setChatError(err?.message || 'Unable to reach Chat with Coach right now.');
+      setChatError(err?.message || 'Unable to reach Coach AI right now.');
     } finally {
       setIsLoading(false);
     }
@@ -278,14 +278,14 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
         opportunityValue: 0,
         monthlyValue: 0,
         nextFollowUpDate: followUpDate,
-        leadSource: `Chat with Coach (${selectedTopic})`,
-        notes: `Agreed in Chat with Coach (${act.timeframe}): ${act.title}`,
+        leadSource: `Coach AI (${selectedTopic})`,
+        notes: `Agreed in Coach AI (${act.timeframe}): ${act.title}`,
         interactions: [
           {
             id: `int-${Date.now()}`,
             date: nowIso.slice(0, 10),
             type: 'Note',
-            summary: `Created follow-up task from Chat with Coach: ${act.title}`,
+            summary: `Created follow-up task from Coach AI: ${act.title}`,
           },
         ],
         createdAt: nowIso,
@@ -311,11 +311,11 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
         ? 'Horizon 2 (Days 8–30)'
         : 'Horizon 3 (Days 31–90)',
       priority: act.priority,
-      businessIssue: `Agreed in Chat with Coach (${selectedTopic})`,
+      businessIssue: `Agreed in Coach AI (${selectedTopic})`,
       action: act.title,
       accountableRole: act.ownerRole || 'Owner',
       timeframe: act.timeframe || 'Within 7 days',
-      requiredInformationOrResources: ['Agreed in Chat with Coach session'],
+      requiredInformationOrResources: ['Agreed in Coach AI session'],
       measurableSuccessIndicator: `Completed within ${act.timeframe || 'target window'}`,
       dependencyOrRisk: 'Verify working assumptions before committing cash.',
       status: 'pending',
@@ -348,7 +348,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
       action: summaryLine.slice(0, 180),
       accountableRole: userRole,
       timeframe: 'Within 7 days',
-      requiredInformationOrResources: ['Notes from Chat with Coach thread'],
+      requiredInformationOrResources: ['Notes from Coach AI thread'],
       measurableSuccessIndicator: 'Action reviewed and confirmed with coach metrics',
       dependencyOrRisk: 'Confirm any flagged AI assumptions first.',
       status: 'pending',
@@ -422,14 +422,14 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-[#0F52BA] text-white flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
-                Chat with Coach
+                Coach AI
               </span>
               <span className="text-[#CBD5E1] text-xs font-medium">
                 Ongoing Context-Aware Business Advisory
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Chat with Coach ({profile.name})
+              Coach AI ({profile.name})
             </h2>
             <p className="text-sm text-[#CBD5E1] max-w-3xl leading-relaxed">
               Multi-turn advisory grounded in {profile.name} ({profile.industry}, {profile.country}) — using your 12-Capability Health scores, {caseRecord.recommendations ? 'saved diagnostic recommendations, ' : ''}{caseRecord.crmContacts?.length || 0} CRM record{(caseRecord.crmContacts?.length || 0) === 1 ? '' : 's'}, {caseRecord.roiScenarios?.length || 0} ROI scenario{(caseRecord.roiScenarios?.length || 0) === 1 ? '' : 's'}, and {caseRecord.uploadedDocuments?.length || 0} document{(caseRecord.uploadedDocuments?.length || 0) === 1 ? '' : 's'}.

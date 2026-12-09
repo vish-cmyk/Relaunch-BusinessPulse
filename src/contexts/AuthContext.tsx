@@ -94,6 +94,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       try {
         await updateProfile(credential.user, { displayName: fullName.trim() });
+        auth.languageCode = 'en-GB';
         await sendEmailVerification(credential.user);
       } finally {
         // Do not leave a newly registered, unverified account signed in.
@@ -116,6 +117,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await reload(credential.user);
       setCurrentUser(credential.user);
       if (!credential.user.emailVerified) {
+        auth.languageCode = 'en-GB';
         await sendEmailVerification(credential.user);
         await signOut(auth);
         throw new Error('Your email address is not verified. We have sent a new verification link. Please verify your email, then sign in again.');

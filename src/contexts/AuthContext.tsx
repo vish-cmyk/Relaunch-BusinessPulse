@@ -6,6 +6,7 @@ import {
   signOut, 
   sendPasswordResetEmail,
   sendEmailVerification,
+  updateProfile,
   onAuthStateChanged,
   UserCredential
 } from 'firebase/auth';
@@ -16,7 +17,7 @@ interface AuthContextType {
   loading: boolean;
   authError: string | null;
   clearAuthError: () => void;
-  register: (email: string, password: string) => Promise<UserCredential>;
+  register: (email: string, password: string, fullName: string) => Promise<UserCredential>;
   login: (email: string, password: string) => Promise<UserCredential>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
@@ -86,11 +87,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setAuthError(null);
   };
 
-  const register = async (email: string, pass: string): Promise<UserCredential> => {
+  const register = async (email: string, pass: string, fullName: string): Promise<UserCredential> => {
     try {
       setAuthError(null);
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
       try {
+        await updateProfile(credential.user, { displayName: fullName.trim() });
         await sendEmailVerification(credential.user);
       } finally {
         // Do not leave a newly registered, unverified account signed in.

@@ -78,11 +78,29 @@ function BizPulseWorkspace() {
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState<boolean>(false);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
+  const [isSecurityWelcomeOpen, setIsSecurityWelcomeOpen] = useState<boolean>(false);
   const [coachInitialPrompt, setCoachInitialPrompt] = useState<string | undefined>(undefined);
   const [pendingRoiDraft, setPendingRoiDraft] = useState<PendingRoiDraft | null>(null);
   const [isHowToUseOpen, setIsHowToUseOpen] = useState<boolean>(false);
   const [guideRunState, setGuideRunState] = useState<GuideRunState>('ready');
   const [guideStageIndex, setGuideStageIndex] = useState<number>(0);
+
+  useEffect(() => {
+    if (!currentUser?.uid || casesLoading || !activeCase) return;
+    const seenKey = `bizpulse-security-intro-${currentUser.uid}`;
+    try {
+      if (window.sessionStorage.getItem(seenKey)) return;
+      window.sessionStorage.setItem(seenKey, '1');
+    } catch {
+      // Show the introduction even if session storage is unavailable.
+    }
+    setIsSecurityWelcomeOpen(true);
+  }, [currentUser?.uid, casesLoading, activeCase?.id]);
+
+  // Every workspace section starts at its heading, regardless of which control opened it.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [activeTab]);
 
   const activeCaseRef = useRef<CaseRecord | null>(null);
   activeCaseRef.current = activeCase;
@@ -1049,13 +1067,6 @@ function BizPulseWorkspace() {
               onProceedToHealth={() => setActiveTab('health')}
               onProceedToDocuments={() => setActiveTab('documents')}
             />
-            {currentUser && (
-              <UserSecuritySection
-                key={`security-${currentUser.uid}`}
-                accountStatus={accountUsage?.subscription?.accountStatus}
-                isAdmin={isAdminUser}
-              />
-            )}
           </>
         )}
 
@@ -1259,6 +1270,31 @@ function BizPulseWorkspace() {
           onNavigatePage={handleNavigatePage}
         />
       </main>
+
+      {isSecurityWelcomeOpen && currentUser && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-[#071936]/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="security-welcome-title">
+          <div className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-xl bg-white shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#0F172A]/10 bg-white px-5 py-4 sm:px-7">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0F52BA]">Before you begin</p>
+                <h2 id="security-welcome-title" className="mt-1 text-xl sm:text-2xl font-bold text-[#0F172A]">Protect your BizPulse account</h2>
+                <p className="mt-1 text-sm text-[#475569]">Review your account protection and set up an authenticator when ready.</p>
+              </div>
+              <button type="button" onClick={() => setIsSecurityWelcomeOpen(false)} className="shrink-0 rounded px-3 py-2 text-sm font-semibold text-[#0F52BA] hover:bg-[#EDF3FD]">Continue to BizPulse</button>
+            </div>
+            <div className="p-4 sm:p-7">
+              <UserSecuritySection
+                key={`security-${currentUser.uid}`}
+                accountStatus={accountUsage?.subscription?.accountStatus}
+                isAdmin={isAdminUser}
+              />
+            </div>
+            <div className="sticky bottom-0 border-t border-[#0F172A]/10 bg-white px-5 py-3 text-right">
+              <button type="button" onClick={() => setIsSecurityWelcomeOpen(false)} className="rounded bg-[#0F52BA] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0A3D8F]">Continue to BizPulse</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <ReportExportModal
         caseRecord={activeCase}

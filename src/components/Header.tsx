@@ -23,6 +23,7 @@ import {
   MessageSquarePlus,
   ShieldCheck,
   BookOpen,
+  UserRound,
 } from 'lucide-react';
 import {
   AccountUsageSummary,
@@ -40,6 +41,7 @@ interface HeaderProps {
   accountUsage?: AccountUsageSummary | null;
   isUnlocked?: boolean;
   userEmail?: string | null;
+  userDisplayName?: string | null;
   howToUseOpen?: boolean;
   onToggleHowToUse?: () => void;
   onOpenCoachModal: () => void;
@@ -113,6 +115,7 @@ export const Header: React.FC<HeaderProps> = ({
   accountUsage,
   isUnlocked,
   userEmail,
+  userDisplayName,
   howToUseOpen = false,
   onToggleHowToUse,
   onOpenCoachModal,
@@ -123,6 +126,8 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [toolsOpen, setToolsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement | null>(null);
   const toolsRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -130,10 +135,14 @@ export const Header: React.FC<HeaderProps> = ({
       if (toolsRef.current && !toolsRef.current.contains(event.target as Node)) {
         setToolsOpen(false);
       }
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
+        setAccountOpen(false);
+      }
     };
     const handleEsc = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setToolsOpen(false);
+        setAccountOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -304,6 +313,44 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="hidden sm:inline">Coach AI</span>
               <span className="sm:hidden">Coach AI</span>
             </button>
+
+            <div ref={accountRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((open) => !open)}
+                aria-label="Open account information"
+                aria-expanded={accountOpen}
+                className="inline-flex items-center gap-2 px-3 py-2.5 rounded border border-[#0F172A]/15 bg-white hover:bg-[#EDF3FD] text-[#0F172A] text-sm font-semibold transition"
+                title="View account information"
+              >
+                <UserRound className="w-4 h-4 text-[#0F52BA]" />
+                <span className="hidden sm:inline">Account</span>
+              </button>
+              {accountOpen && (
+                <div className="absolute right-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-2rem)] rounded border border-[#0F172A]/15 bg-white p-4 shadow-lg space-y-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Account holder</p>
+                    <p className="mt-1 text-sm font-bold text-[#0F172A]">{userDisplayName || 'Name not provided'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Business</p>
+                    <p className="mt-1 text-sm font-semibold text-[#0F172A]">{activeProfile.name || 'Business name not set'}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Email</p>
+                    <p className="mt-1 break-all text-sm text-[#334155]">{userEmail || 'Not available'}</p>
+                  </div>
+                  <div className="border-t border-[#0F172A]/10 pt-3 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#0F52BA]">{tierLabel}</span>
+                    {onSignOut && (
+                      <button type="button" onClick={onSignOut} className="text-sm font-semibold text-[#B91C1C] hover:underline">
+                        Sign out
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {userEmail && onSignOut && (
               <button

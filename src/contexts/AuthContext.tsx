@@ -7,6 +7,7 @@ import {
   sendPasswordResetEmail,
   sendEmailVerification,
   updateProfile,
+  reload,
   onAuthStateChanged,
   UserCredential
 } from 'firebase/auth';
@@ -110,6 +111,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setAuthError(null);
       const credential = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      // Refresh the Firebase user record so emailVerified and displayName reflect
+      // the latest verification/profile state before the app routes the user.
+      await reload(credential.user);
+      setCurrentUser(credential.user);
       if (!credential.user.emailVerified) {
         await sendEmailVerification(credential.user);
         await signOut(auth);

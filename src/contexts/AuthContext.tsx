@@ -5,6 +5,7 @@ import {
   signInWithEmailAndPassword, 
   signOut, 
   sendPasswordResetEmail,
+  sendEmailVerification,
   onAuthStateChanged,
   UserCredential
 } from 'firebase/auth';
@@ -88,7 +89,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (email: string, pass: string): Promise<UserCredential> => {
     try {
       setAuthError(null);
-      return await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      await sendEmailVerification(credential.user);
+      await signOut(auth);
+      return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);
@@ -99,7 +103,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, pass: string): Promise<UserCredential> => {
     try {
       setAuthError(null);
-      return await signInWithEmailAndPassword(auth, email.trim(), pass);
+      const credential = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      if (!credential.user.emailVerified) {
+        await sendEmailVerification(credential.user);
+        await signOut(auth);
+        throw new Error('Your email address is not verified. We have sent a new verification link. Please verify your email, then sign in again.');
+      }
+      return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);

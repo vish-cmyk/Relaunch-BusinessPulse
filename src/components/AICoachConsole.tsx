@@ -128,12 +128,14 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
     setScriptError(null);
   }, [caseRecord.id]);
 
-  // Keep local messages synchronized if Firestore updates conversations on the active case
+  // Sync persisted conversations only while idle. During a Coach request, the
+  // parent may receive a Firestore snapshot; applying it mid-flight can erase
+  // the user's optimistic message before the reply has been appended.
   useEffect(() => {
-    if (caseRecord.conversations && caseRecord.conversations.length > 0) {
+    if (!isLoading && caseRecord.conversations && caseRecord.conversations.length > 0) {
       setMessages(caseRecord.conversations);
     }
-  }, [caseRecord.conversations]);
+  }, [caseRecord.conversations, isLoading]);
 
   useEffect(() => {
     if (initialPrompt) {

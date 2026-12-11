@@ -103,7 +103,7 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
   },
   {
     id: 'aicoach',
-    shortTitle: 'Chat with Coach',
+    shortTitle: 'AI Coach',
     title: '14. Chat with AI Business Coach',
     category: 'Advisory',
     subtitle: 'Discuss pricing, cash collection, staffing, or next moves grounded in your workspace.',

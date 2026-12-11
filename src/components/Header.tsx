@@ -99,7 +99,7 @@ const TOOL_TABS = [
 
 const ADVISORY_TABS = [
   { id: 'challengeme', label: 'Challenge Me', icon: ShieldAlert },
-  { id: 'aicoach', label: 'Chat with Coach', icon: Bot },
+  { id: 'aicoach', label: 'AI Coach', icon: Bot }
 ];
 
 const ALL_TABS = [...CORE_TABS, ...TOOL_TABS, ...ADVISORY_TABS];
@@ -301,8 +301,8 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center space-x-2 px-4 py-2.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-4 h-4 text-[#EDF3FD] shrink-0" />
-              <span className="hidden sm:inline">Consult Coach</span>
-              <span className="sm:hidden">Coach</span>
+              <span className="hidden sm:inline">AI Coach</span>
+              <span className="sm:hidden">AI Coach</span>
             </button>
 
             {userEmail && onSignOut && (

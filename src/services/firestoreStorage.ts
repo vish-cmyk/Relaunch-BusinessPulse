@@ -54,6 +54,7 @@ export function createPristineHealthInputs(): Record<HealthDimensionKey, HealthD
       title: INITIAL_EMPTY_HEALTH_INPUTS[key].title,
       description: INITIAL_EMPTY_HEALTH_INPUTS[key].description,
       status: 'unanswered',
+      score: null,
       notes: '',
       evidenceType: 'unknown',
     };

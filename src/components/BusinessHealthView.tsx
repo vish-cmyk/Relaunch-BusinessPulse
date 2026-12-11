@@ -464,7 +464,7 @@ export const BusinessHealthView: React.FC<BusinessHealthViewProps> = ({
               Business Health &amp; Intelligence Assessment
             </h2>
             <p className="text-sm text-[#CBD5E1] max-w-2xl leading-relaxed">
-              Rate all 12 commercial capabilities using current evidence. Healthy (100), Needs Attention (55), and At Risk (15) score confirmed health, while &ldquo;Not Sure&rdquo; isolates data visibility gaps without distorting confirmed scores.
+              Rate all 12 commercial capabilities using current evidence on a 1–10 scale. Scores of 1–3 indicate At Risk, 4–6 indicate Needs Attention, and 7–10 indicate Healthy. Use &ldquo;Not Sure&rdquo; when evidence is unavailable.
             </p>
           </div>
 

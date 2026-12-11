@@ -240,7 +240,7 @@ export function calculateOverallHealth(
           `${item.title}: At Risk (${score ?? 15}/100) — Urgent operational, margin, or cash bottleneck flagged.`
         );
         mainDrivers.push(
-          `${item.title}: At Risk (15/100) — Immediate executive intervention required.`
+          `${item.title}: At Risk (${score ?? 15}/100) — Immediate executive intervention required.`
         );
         break;
       case 'not_sure':

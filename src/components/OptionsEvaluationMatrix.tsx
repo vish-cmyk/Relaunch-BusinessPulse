@@ -255,7 +255,19 @@ export const OptionsEvaluationMatrix: React.FC<OptionsEvaluationMatrixProps> = (
     fallback: number
   ) => {
     const raw = numDrafts[field].trim();
-    const parsed = raw === '' ? NaN : Number(raw);
+
+    // An empty edit must not silently overwrite a saved business assumption with a default.
+    // Restore the last saved value; users can enter 0 explicitly when zero is intended.
+    if (raw === '') {
+      const savedValue = activeScenario?.[field];
+      setNumDrafts((prev) => ({
+        ...prev,
+        [field]: String(typeof savedValue === 'number' ? savedValue : fallback),
+      }));
+      return;
+    }
+
+    const parsed = Number(raw);
     const normalized = Number.isFinite(parsed)
       ? Math.max(min, Math.min(max, parsed))
       : fallback;

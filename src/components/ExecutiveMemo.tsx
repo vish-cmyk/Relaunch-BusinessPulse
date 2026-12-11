@@ -2018,7 +2018,7 @@ export const ExecutiveMemo: React.FC<ExecutiveMemoProps> = ({
               onClick={() => onSwitchTab('aicoach')}
               className="px-4 py-2 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-xs font-semibold uppercase tracking-wider transition shadow-xs"
             >
-              Consult AI Coach
+              Open AI Coach
             </button>
           </div>
         </div>

@@ -134,6 +134,13 @@ export function createAdminSecurityHandlers(deps: AdminSecurityDeps) {
     try {
       const checkRevoked = Boolean(deps.hasAdminCredentials);
       const decodedToken = await deps.verifyIdToken(idToken, checkRevoked);
+      // Enforce verified email at the API boundary; client-side checks alone are not an access control.
+      if (decodedToken.email_verified !== true) {
+        return res.status(403).json({
+          error: 'Forbidden: Verify your email address before accessing BizPulse workspace resources.',
+          code: 'EMAIL_NOT_VERIFIED',
+        });
+      }
       req.user = decodedToken;
       deps.getOrInitUserState(decodedToken.uid, decodedToken.email, {
         displayName: typeof decodedToken.name === 'string' ? decodedToken.name : undefined,

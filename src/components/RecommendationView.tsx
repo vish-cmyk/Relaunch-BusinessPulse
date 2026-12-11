@@ -973,7 +973,7 @@ export const RecommendationView: React.FC<RecommendationViewProps> = ({
                   className="flex items-center space-x-1.5 px-4 py-2 rounded bg-white hover:bg-[#EDF3FD] text-[#0F172A] text-xs font-semibold border border-[#0F172A]/15 transition whitespace-nowrap"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[#0F52BA]" />
-                  <span>Open Chat with Coach</span>
+                  <span>Open AI Coach</span>
                 </button>
               </div>
             </div>

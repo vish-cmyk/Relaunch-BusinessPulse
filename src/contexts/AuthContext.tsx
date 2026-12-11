@@ -70,7 +70,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
       auth,
-      (user) => {
+      async (user) => {
+        if (user) {
+          try {
+            await user.reload();
+            if (!user.emailVerified) {
+              await signOut(auth);
+              setCurrentUser(null);
+              setAuthError('Your email address is not verified. Sign in again after opening the verification link in your inbox.');
+              setLoading(false);
+              return;
+            }
+          } catch (error) {
+            console.error('Unable to refresh email verification status:', error);
+            await signOut(auth).catch(() => undefined);
+            setCurrentUser(null);
+            setAuthError('We could not confirm your email verification status. Please sign in again.');
+            setLoading(false);
+            return;
+          }
+        }
         setCurrentUser(user);
         setLoading(false);
       },
@@ -92,8 +111,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       setAuthError(null);
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
-      await sendEmailVerification(credential.user);
-      await signOut(auth);
+      try {
+        await sendEmailVerification(credential.user);
+      } finally {
+        await signOut(auth);
+      }
       return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
@@ -108,8 +130,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const credential = await signInWithEmailAndPassword(auth, email.trim(), pass);
       await credential.user.reload();
       if (!credential.user.emailVerified) {
-        await sendEmailVerification(credential.user);
-        await signOut(auth);
+        try {
+          await sendEmailVerification(credential.user);
+        } finally {
+          await signOut(auth);
+        }
         const verificationError = Object.assign(new Error('Email verification required.'), { code: 'auth/email-not-verified' });
         throw verificationError;
       }

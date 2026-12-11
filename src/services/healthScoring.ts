@@ -103,6 +103,12 @@ function formatEvidenceLabel(evidenceType: HealthDimensionInput['evidenceType'])
 }
 
 function buildDimensionSixPartDetail(key: HealthDimensionKey, item: HealthDimensionInput) {
+  const scoreOutOf100 = item.status === 'not_sure' || item.status === 'unanswered'
+    ? null
+    : typeof item.score === 'number' && Number.isFinite(item.score)
+    ? Math.round(Math.max(1, Math.min(10, item.score)) * 10)
+    : CONFIRMED_SCORE_MAP[item.status];
+  const scoreLabel = scoreOutOf100 === null ? 'Not scored' : `${scoreOutOf100}/100`;
   const hasNotes = Boolean(item.notes && item.notes.trim().length > 0);
   const trimmedNote = item.notes?.trim() || '';
   const noteExcerpt = hasNotes
@@ -118,18 +124,18 @@ function buildDimensionSixPartDetail(key: HealthDimensionKey, item: HealthDimens
 
   switch (item.status) {
     case 'healthy':
-      explanation = `Operating reliably (100/100): ${item.title} is reported as sound with healthy commercial foundations.${noteExcerpt}`;
+      explanation = `Rated ${scoreLabel}: ${item.title} is reported within the healthy range; maintain the underlying performance and verify it with evidence.${noteExcerpt}`;
       gapDiagnosis = hasNotes
         ? 'No confirmed operational or financial gap flagged; maintain monthly KPI check-ins.'
         : 'Rated Healthy, though attaching a concrete figure or metric note strengthens audit confidence.';
       recommendedStep = `Maintain quarterly checks on ${item.title.toLowerCase()} and protect standards as volume grows.`;
       break;
     case 'needs_attention':
-      explanation = `Moderately strained (55/100): ${item.title} shows structural friction or inconsistency that needs targeted attention within 30–60 days.${noteExcerpt}`;
+      explanation = `Rated ${scoreLabel}: ${item.title} shows structural friction or inconsistency that needs targeted attention within 30–60 days.${noteExcerpt}`;
       gapDiagnosis = 'Confirmed performance friction: workable today, but causing avoidable margin, time, or reliability drag.';
       break;
     case 'at_risk':
-      explanation = `Critical vulnerability (15/100): ${item.title} poses active financial, delivery, or retention risk and requires immediate priority intervention.${noteExcerpt}`;
+      explanation = `Rated ${scoreLabel}: ${item.title} is in the at-risk range and requires immediate priority intervention.${noteExcerpt}`;
       gapDiagnosis = 'Confirmed high-severity risk: left unaddressed, this capability actively threatens cash flow or client retention.';
       break;
     case 'not_sure':
@@ -213,7 +219,7 @@ export function calculateOverallHealth(
         answeredCount++;
         healthyCount++;
         strongestAreas.push(
-          `${item.title}: Healthy (100/100)${item.notes?.trim() ? ` — ${item.notes.trim().slice(0, 90)}` : ''}.`
+          `${item.title}: Healthy (${score ?? 100}/100)${item.notes?.trim() ? ` — ${item.notes.trim().slice(0, 90)}` : ''}.`
         );
         break;
       case 'needs_attention':
@@ -222,7 +228,7 @@ export function calculateOverallHealth(
         answeredCount++;
         needsAttentionCount++;
         mainDrivers.push(
-          `${item.title}: Needs Attention (55/100) — Requires structured improvement and monitoring.`
+          `${item.title}: Needs Attention (${score ?? 55}/100) — Requires structured improvement and monitoring.`
         );
         break;
       case 'at_risk':
@@ -231,7 +237,7 @@ export function calculateOverallHealth(
         answeredCount++;
         atRiskCount++;
         criticalRisks.push(
-          `${item.title}: At Risk (15/100) — Urgent operational, margin, or cash bottleneck flagged.`
+          `${item.title}: At Risk (${score ?? 15}/100) — Urgent operational, margin, or cash bottleneck flagged.`
         );
         mainDrivers.push(
           `${item.title}: At Risk (15/100) — Immediate executive intervention required.`

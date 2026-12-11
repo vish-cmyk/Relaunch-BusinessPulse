@@ -844,7 +844,7 @@ export const ChallengeMeView: React.FC<ChallengeMeViewProps> = ({
                   className="flex items-center space-x-1.5 px-4 py-2 rounded bg-[#0A2E6E] hover:bg-[#0F52BA] text-white text-xs font-semibold transition whitespace-nowrap"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-[#6495ED]" />
-                  <span>Continue in Chat with Coach</span>
+                  <span>Continue with AI Coach</span>
                 </button>
               </div>
 

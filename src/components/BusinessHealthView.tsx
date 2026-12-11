@@ -355,11 +355,15 @@ export const BusinessHealthView: React.FC<BusinessHealthViewProps> = ({
     const points = DIMENSION_ORDER.map((key, i) => {
       const angle = i * angleStep - Math.PI / 2;
       const status = healthInputs[key]?.status || 'unanswered';
+      const savedScore = healthInputs[key]?.score;
       let factor = 0.06;
-      if (status === 'healthy') factor = 1.0;
-      else if (status === 'needs_attention') factor = 0.55;
-      else if (status === 'not_sure') factor = 0.28;
-      else if (status === 'at_risk') factor = 0.15;
+      if (status === 'not_sure') factor = 0.28;
+      else if (status === 'unanswered') factor = 0.06;
+      else if (typeof savedScore === 'number' && Number.isFinite(savedScore)) {
+        factor = Math.max(1, Math.min(10, savedScore)) / 10;
+      } else if (status === 'healthy') factor = 0.8;
+      else if (status === 'needs_attention') factor = 0.5;
+      else if (status === 'at_risk') factor = 0.2;
 
       const r = radius * factor;
       const x = center + r * Math.cos(angle);

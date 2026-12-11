@@ -24,7 +24,7 @@ const FEEDBACK_AREAS = [
   { id: 'dashboard', label: 'Scoreboard, Continuity & KPI Tracker' },
   { id: 'sprint', label: '7-Day Sprint & Templates' },
   { id: 'challengeme', label: 'Challenge Me' },
-  { id: 'aicoach', label: 'AI Coach' }
+  { id: 'aicoach', label: 'AI Coach' },
   { id: 'general', label: 'Overall Navigation & Clarity' },
 ];
 

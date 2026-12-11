@@ -154,7 +154,7 @@ export const BIZPULSE_GUIDE_STAGES: GuideStage[] = [
     stepNumber: 9,
     tabId: 'aicoach',
     shortLabel: 'AI Coach',
-    title: 'Stage 9 · Chat with AI Coach',
+    title: 'Stage 9 · AI Coach',
     estimatedTime: 'Anytime',
     headline: 'Ask tailored questions grounded in your saved business workspace.',
     brief:

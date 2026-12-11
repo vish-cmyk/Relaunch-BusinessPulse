@@ -188,7 +188,12 @@ export function calculateOverallHealth(
 
   for (const key of keys) {
     const item = inputs[key];
-    const score = CONFIRMED_SCORE_MAP[item.status] ?? null;
+    const legacyScore = CONFIRMED_SCORE_MAP[item.status] ?? null;
+    const score = item.status === 'not_sure' || item.status === 'unanswered'
+      ? null
+      : typeof item.score === 'number' && Number.isFinite(item.score)
+      ? Math.max(1, Math.min(10, item.score)) * 10
+      : legacyScore;
     const color = STATUS_COLOR_MAP[item.status] ?? 'blue';
     const sixPart = buildDimensionSixPartDetail(key, item);
 
@@ -203,7 +208,7 @@ export function calculateOverallHealth(
 
     switch (item.status) {
       case 'healthy':
-        confirmedScoreSum += 100;
+        confirmedScoreSum += score ?? 100;
         confirmedCount++;
         answeredCount++;
         healthyCount++;
@@ -212,7 +217,7 @@ export function calculateOverallHealth(
         );
         break;
       case 'needs_attention':
-        confirmedScoreSum += 55;
+        confirmedScoreSum += score ?? 55;
         confirmedCount++;
         answeredCount++;
         needsAttentionCount++;
@@ -221,7 +226,7 @@ export function calculateOverallHealth(
         );
         break;
       case 'at_risk':
-        confirmedScoreSum += 15;
+        confirmedScoreSum += score ?? 15;
         confirmedCount++;
         answeredCount++;
         atRiskCount++;
@@ -477,7 +482,13 @@ export function buildSessionDimensionTrajectory(
     for (const key of HEALTH_DIMENSION_ORDER) {
       const status = session.healthInputs?.[key]?.status || 'unanswered';
       statuses[key] = status;
-      dimScores[key] = CONFIRMED_SCORE_MAP[status] ?? null;
+      const legacyScore = CONFIRMED_SCORE_MAP[status] ?? null;
+      const savedScore = session.healthInputs?.[key]?.score;
+      dimScores[key] = status === 'not_sure' || status === 'unanswered'
+        ? null
+        : typeof savedScore === 'number' && Number.isFinite(savedScore)
+        ? Math.max(1, Math.min(10, savedScore)) * 10
+        : legacyScore;
     }
 
     const overallScore =

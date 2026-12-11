@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { 
   User, 
   createUserWithEmailAndPassword, 
@@ -66,11 +66,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  // Prevent the auth-state listener from signing out a new account before its verification email is sent.
+  const authFlowInProgress = useRef(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
       auth,
       async (user) => {
+        if (authFlowInProgress.current) {
+          setCurrentUser(null);
+          setLoading(false);
+          return;
+        }
         if (user) {
           try {
             await user.reload();
@@ -108,6 +115,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const register = async (email: string, pass: string): Promise<UserCredential> => {
+    authFlowInProgress.current = true;
     try {
       setAuthError(null);
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
@@ -116,15 +124,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } finally {
         await signOut(auth);
       }
+      setCurrentUser(null);
       return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);
       throw new Error(msg);
+    } finally {
+      authFlowInProgress.current = false;
     }
   };
 
   const login = async (email: string, pass: string): Promise<UserCredential> => {
+    authFlowInProgress.current = true;
     try {
       setAuthError(null);
       const credential = await signInWithEmailAndPassword(auth, email.trim(), pass);
@@ -138,11 +150,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const verificationError = Object.assign(new Error('Email verification required.'), { code: 'auth/email-not-verified' });
         throw verificationError;
       }
+      setCurrentUser(credential.user);
       return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);
       throw new Error(msg);
+    } finally {
+      authFlowInProgress.current = false;
     }
   };
 

@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   verify:
-    name: TypeScript, tests and production build
+    name: TypeScript, tests and production build (Node 24)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -119,6 +119,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
       try {
         setIsSubmitting(true);
         await register(cleanEmail, password);
+        clearAuthError();
         setSuccessNotice('Account created. We have sent a verification link to your email address. Please verify it before signing in. Check your spam folder if it does not arrive.');
         setMode('signin');
         setPassword('');

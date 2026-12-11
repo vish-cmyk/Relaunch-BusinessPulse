@@ -159,7 +159,7 @@ function buildDimensionSixPartDetail(key: HealthDimensionKey, item: HealthDimens
  * Deterministic 12-Capability Business Health Scoring Engine
  *
  * Guarantees:
- * 1. Confirmed ratings ('healthy'=100, 'needs_attention'=55, 'at_risk'=15) drive the numeric score.
+ * 1. Confirmed ratings ('healthy'=7–10, 'needs_attention'=4–6, 'at_risk'=1–3) drive the numeric score.
  * 2. 'not_sure' is tracked separately via dataVisibilityScore & missingEvidenceAreas rather than muddying confirmed averages.
  * 3. Non-averaging commercial risk overrides apply when Money, Pricing & Margins, or Operations are At Risk.
  * 4. Computes deterministic Top 3 Improvement Priorities ranked by severity + commercial impact.
@@ -431,7 +431,7 @@ export function calculateOverallHealth(
         : ['Balanced commercial profile with no major risk drivers flagged.'],
     assessmentDate: new Date().toISOString().split('T')[0],
     scoringWeightRules:
-      'Scoring model (12 Capabilities): Confirmed ratings score Healthy = 100, Needs Attention = 55, At Risk = 15. "Not Sure / No Data" is excluded from confirmed scoring and tracked via Data Visibility % so missing evidence does not distort performance. Non-averaging safeguard: Critical Money/Operations risk (or 3+ At Risk) caps overall rating at At Risk (max 44/100).',
+      'Scoring model (12 Capabilities): Each capability is rated from 1–10 and converted to a percentage score. Ratings of 1–3 are At Risk, 4–6 Need Attention, and 7–10 are Healthy. "Not Sure / No Data" is excluded from confirmed scoring and tracked via Data Visibility % so missing evidence does not distort performance. Non-averaging safeguard: Critical Money/Operations risk (or 3+ At Risk) caps overall rating at At Risk (max 44/100).',
     isProvisional: unansweredCount > 0 || unsureCount > 0,
   };
 }

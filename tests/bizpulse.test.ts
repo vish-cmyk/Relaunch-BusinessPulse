@@ -1047,3 +1047,22 @@ test('16. Administrator MFA challenge prevents TOTP replay and recovery-code reu
   }
 });
 
+
+
+test('Business Health uses the 1–10 rating while preserving legacy saved assessments', () => {
+  const businessCase = createPristineBlankCase({ name: 'Slider scoring test' });
+  for (const key of Object.keys(businessCase.healthInputs) as Array<keyof typeof businessCase.healthInputs>) {
+    businessCase.healthInputs[key].status = 'healthy';
+    businessCase.healthInputs[key].score = 8;
+  }
+  businessCase.healthInputs.money.status = 'needs_attention';
+  businessCase.healthInputs.money.score = 4;
+
+  const assessment = calculateOverallHealth(businessCase.healthInputs);
+  assert.equal(assessment.dimensionScores?.find((item) => item.key === 'money')?.score, 40);
+  assert.equal(assessment.overallScore, 77);
+
+  businessCase.healthInputs.money.score = undefined;
+  const legacyAssessment = calculateOverallHealth(businessCase.healthInputs);
+  assert.equal(legacyAssessment.dimensionScores?.find((item) => item.key === 'money')?.score, 55);
+});

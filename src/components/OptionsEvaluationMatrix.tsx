@@ -945,7 +945,7 @@ export const OptionsEvaluationMatrix: React.FC<OptionsEvaluationMatrixProps> = (
                       className="py-2.5 px-4 rounded bg-[#0A2E6E] hover:bg-[#0F52BA] text-white text-xs font-bold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition"
                     >
                       <Bot className="w-4 h-4 text-[#6495ED]" />
-                      <span>Open in Chat with Coach</span>
+                      <span>Open in AI Coach</span>
                     </button>
                   )}
                 </div>

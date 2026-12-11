@@ -56,6 +56,8 @@ export interface HealthDimensionInput {
   title: string;
   description: string;
   status: HealthStatus;
+  /** Owner's 1–10 rating; null when unanswered or marked not sure. */
+  score?: number | null;
   notes: string;
   evidenceType: 'owner_reported' | 'verified' | 'assumption' | 'hypothesis' | 'unknown';
 }

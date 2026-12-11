@@ -5,6 +5,7 @@ import {
   signInWithEmailAndPassword, 
   signOut, 
   sendPasswordResetEmail,
+  sendEmailVerification,
   onAuthStateChanged,
   UserCredential
 } from 'firebase/auth';
@@ -48,6 +49,8 @@ function formatFirebaseError(err: any): string {
       return 'An account already exists with this email address. Please sign in instead.';
     case 'auth/weak-password':
       return 'The password is too weak. Please use at least 6 characters.';
+    case 'auth/email-not-verified':
+      return 'Your email address is not verified. We have sent another verification email. Open it, verify your address, then sign in again.';
     case 'auth/operation-not-allowed':
       return 'Email/password sign-in is not enabled in the Firebase Console.';
     case 'auth/network-request-failed':
@@ -88,7 +91,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const register = async (email: string, pass: string): Promise<UserCredential> => {
     try {
       setAuthError(null);
-      return await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      const credential = await createUserWithEmailAndPassword(auth, email.trim(), pass);
+      await sendEmailVerification(credential.user);
+      await signOut(auth);
+      return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);
@@ -99,7 +105,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, pass: string): Promise<UserCredential> => {
     try {
       setAuthError(null);
-      return await signInWithEmailAndPassword(auth, email.trim(), pass);
+      const credential = await signInWithEmailAndPassword(auth, email.trim(), pass);
+      await credential.user.reload();
+      if (!credential.user.emailVerified) {
+        await sendEmailVerification(credential.user);
+        await signOut(auth);
+        const verificationError = Object.assign(new Error('Email verification required.'), { code: 'auth/email-not-verified' });
+        throw verificationError;
+      }
+      return credential;
     } catch (err: any) {
       const msg = formatFirebaseError(err);
       setAuthError(msg);

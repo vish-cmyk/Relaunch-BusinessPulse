@@ -98,7 +98,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
         <div className="relative grid gap-6 p-7 sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="max-w-2xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#EDF3FD] px-3 py-1.5 text-sm font-semibold text-[#0F52BA]">
-              <BriefcaseBusiness className="h-7 w-7" / strokeWidth={2.8}> Your business workspace
+              <BriefcaseBusiness className="h-7 w-7" strokeWidth={2.8} /> Your business workspace
             </div>
             <h1 className="text-3xl font-bold leading-tight text-[#071936] sm:text-4xl">
               Welcome back. Let's move your business forward.
@@ -108,7 +108,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button onClick={onOpenCoach} className="inline-flex items-center gap-2 rounded-xl bg-[#F5761A] px-5 py-3 font-bold text-white shadow-sm transition hover:bg-[#E0650D]">
-                <Bot className="h-7 w-7" / strokeWidth={2.8}> Meet AI Coach <ArrowRight className="h-5 w-5" / strokeWidth={2.8}>
+                <Bot className="h-7 w-7" strokeWidth={2.8} /> Meet AI Coach <ArrowRight className="h-5 w-5" strokeWidth={2.8} />
               </button>
               <button onClick={() => onNavigate('health')} className="inline-flex items-center gap-2 rounded-xl border border-[#B7CEF7] bg-white px-5 py-3 font-semibold text-[#0F52BA] transition hover:bg-[#EDF3FD]">
                 Review business health
@@ -119,7 +119,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
             <div className="absolute inset-2 rounded-full border-[14px] border-[#EDF3FD]" />
             <div className="absolute inset-2 rounded-full border-[14px] border-transparent border-t-[#0F52BA] border-r-[#F5761A] rotate-45" />
             <div className="text-center">
-              <ChartNoAxesCombined className="mx-auto h-10 w-10 text-[#0F52BA]" / strokeWidth={2.8}>
+              <ChartNoAxesCombined className="mx-auto h-10 w-10 text-[#0F52BA]" strokeWidth={2.8} />
               <div className="mt-1 text-sm font-bold text-[#071936]">Your next move</div>
               <div className="text-xs text-[#64748B]">Starts with clarity</div>
             </div>
@@ -136,12 +136,12 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold text-[#475569]">{metric.label}</span>
                 <span className={`flex h-14 w-14 items-center justify-center rounded-xl ${orange ? 'bg-[#FFF1E7] text-[#F5761A]' : 'bg-[#EDF3FD] text-[#0F52BA]'}`}>
-                  <Icon className="h-7 w-7" / strokeWidth={2.8}>
+                  <Icon className="h-7 w-7" strokeWidth={2.8} />
                 </span>
               </div>
               <div className="mt-4 text-2xl font-bold tracking-tight text-[#071936]">{metric.value}</div>
               <div className="mt-1 flex items-center justify-between gap-2 text-sm text-[#64748B]">
-                <span>{metric.note}</span><ArrowRight className="h-4 w-4 shrink-0 text-[#0F52BA] transition group-hover:translate-x-1" / strokeWidth={2.8}>
+                <span>{metric.note}</span><ArrowRight className="h-4 w-4 shrink-0 text-[#0F52BA] transition group-hover:translate-x-1" strokeWidth={2.8} />
               </div>
             </button>
           );
@@ -152,7 +152,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
         <Panel className="p-6">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDF3FD] text-[#0F52BA]"><Bell className="h-7 w-7" / strokeWidth={2.8}></span>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDF3FD] text-[#0F52BA]"><Bell className="h-7 w-7" strokeWidth={2.8} /></span>
               <div>
                 <h2 className="text-xl font-bold text-[#071936]">What needs your attention</h2>
                 <p className="text-sm text-[#64748B]">Based on information saved in your workspace</p>
@@ -164,7 +164,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
             {notifications.length ? notifications.map((item, index) => (
               <div key={`${item.title}-${index}`} className="flex gap-3 py-4 first:pt-0 last:pb-0">
                 <span className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${item.tone === 'orange' ? 'bg-[#FFF1E7] text-[#F5761A]' : 'bg-[#EDF3FD] text-[#0F52BA]'}`}>
-                  {item.tone === 'orange' ? <CircleAlert className="h-7 w-7" / strokeWidth={2.8}> : <Lightbulb className="h-7 w-7" / strokeWidth={2.8}>}
+                  {item.tone === 'orange' ? <CircleAlert className="h-7 w-7" strokeWidth={2.8} /> : <Lightbulb className="h-7 w-7" strokeWidth={2.8} />}
                 </span>
                 <div className="min-w-0">
                   <div className="font-bold text-[#071936]">{item.title}</div>
@@ -173,7 +173,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
               </div>
             )) : (
               <div className="flex items-center gap-3 py-7 text-[#475569]">
-                <CheckCircle2 className="h-6 w-6 text-[#0F52BA]" / strokeWidth={2.8}>
+                <CheckCircle2 className="h-6 w-6 text-[#0F52BA]" strokeWidth={2.8} />
                 <span>No urgent items are currently identified from the information saved.</span>
               </div>
             )}
@@ -183,7 +183,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
         <Panel className="overflow-hidden">
           <div className="bg-[#0A2E6E] p-6 text-white">
             <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/10"><Bot className="h-7 w-7 text-[#F5761A]" / strokeWidth={2.8}></span>
+              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/10"><Bot className="h-7 w-7 text-[#F5761A]" strokeWidth={2.8} /></span>
               <div>
                 <h2 className="text-2xl font-bold">AI Coach</h2>
                 <p className="text-sm text-[#DCE8FC]">Your practical business thinking partner</p>
@@ -191,12 +191,12 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
             </div>
             <p className="mt-5 max-w-md text-lg font-semibold leading-relaxed">Have a challenge, a decision to make, or an opportunity to explore?</p>
             <button onClick={onOpenCoach} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#F5761A] px-5 py-3 font-bold text-white transition hover:bg-[#E0650D]">
-              Start a conversation <ArrowRight className="h-5 w-5" / strokeWidth={2.8}>
+              Start a conversation <ArrowRight className="h-5 w-5" strokeWidth={2.8} />
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3 p-5">
-            <button onClick={() => onNavigate('health')} className="flex items-center gap-2 rounded-xl bg-[#EDF3FD] p-3 text-left text-sm font-semibold text-[#0F52BA] hover:bg-[#DCE8FC]"><Activity className="h-7 w-7" / strokeWidth={2.8}> Run health check</button>
-            <button onClick={() => onNavigate('memo')} className="flex items-center gap-2 rounded-xl bg-[#FFF1E7] p-3 text-left text-sm font-semibold text-[#C25107] hover:bg-[#FFE2CF]"><FileText className="h-7 w-7" / strokeWidth={2.8}> View reports</button>
+            <button onClick={() => onNavigate('health')} className="flex items-center gap-2 rounded-xl bg-[#EDF3FD] p-3 text-left text-sm font-semibold text-[#0F52BA] hover:bg-[#DCE8FC]"><Activity className="h-7 w-7" strokeWidth={2.8} /> Run health check</button>
+            <button onClick={() => onNavigate('memo')} className="flex items-center gap-2 rounded-xl bg-[#FFF1E7] p-3 text-left text-sm font-semibold text-[#C25107] hover:bg-[#FFE2CF]"><FileText className="h-7 w-7" strokeWidth={2.8} /> View reports</button>
           </div>
         </Panel>
       </div>
@@ -204,7 +204,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel className="p-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1E7] text-[#F5761A]"><ClipboardList className="h-7 w-7" / strokeWidth={2.8}></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFF1E7] text-[#F5761A]"><ClipboardList className="h-7 w-7" strokeWidth={2.8} /></span>
             <div><h2 className="text-xl font-bold text-[#071936]">Your next actions</h2><p className="text-sm text-[#64748B]">Keep momentum with practical steps</p></div>
           </div>
           <div className="mt-5 space-y-3">
@@ -212,18 +212,18 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
               <button key={action.id} onClick={() => onNavigate('roadmap')} className="flex w-full items-start gap-3 rounded-xl border border-[#E7EEF9] p-3 text-left hover:border-[#6495ED] hover:bg-[#F8FBFF]">
                 <span className="mt-0.5 h-2.5 w-2.5 rounded-full bg-[#F5761A]" />
                 <span className="min-w-0 flex-1"><span className="block font-semibold text-[#071936]">{action.action}</span><span className="mt-1 block text-sm text-[#64748B]">{action.timeframe} · {action.accountableRole}</span></span>
-                <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[#0F52BA]" / strokeWidth={2.8}>
+                <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[#0F52BA]" strokeWidth={2.8} />
               </button>
             )) : (
               <p className="rounded-xl bg-[#F8FAFC] p-4 text-sm text-[#64748B]">Your action plan will appear here once recommendations or actions have been saved.</p>
             )}
           </div>
-          <button onClick={() => onNavigate('roadmap')} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#0F52BA] hover:underline">Open action plan <ArrowRight className="h-5 w-5" / strokeWidth={2.8}></button>
+          <button onClick={() => onNavigate('roadmap')} className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#0F52BA] hover:underline">Open action plan <ArrowRight className="h-5 w-5" strokeWidth={2.8} /></button>
         </Panel>
 
         <Panel className="p-6">
           <div className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDF3FD] text-[#0F52BA]"><CalendarDays className="h-7 w-7" / strokeWidth={2.8}></span>
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EDF3FD] text-[#0F52BA]"><CalendarDays className="h-7 w-7" strokeWidth={2.8} /></span>
             <div><h2 className="text-xl font-bold text-[#071936]">Your business toolkit</h2><p className="text-sm text-[#64748B]">Go straight to the area you need</p></div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
@@ -234,7 +234,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
               { label: 'ROI & break-even', tab: 'options', icon: ChartNoAxesCombined }
             ].map((item) => {
               const Icon = item.icon;
-              return <button key={item.tab} onClick={() => onNavigate(item.tab)} className="flex min-h-24 flex-col items-start justify-between rounded-xl border border-[#D8E4F8] border-t-4 border-t-[#0F52BA] bg-white p-4 text-left transition hover:border-[#6495ED] hover:bg-[#F8FBFF]"><Icon className="h-6 w-6 text-[#0F52BA]" / strokeWidth={2.8}><span className="mt-3 font-bold text-[#071936]">{item.label}</span></button>;
+              return <button key={item.tab} onClick={() => onNavigate(item.tab)} className="flex min-h-24 flex-col items-start justify-between rounded-xl border border-[#D8E4F8] border-t-4 border-t-[#0F52BA] bg-white p-4 text-left transition hover:border-[#6495ED] hover:bg-[#F8FBFF]"><Icon className="h-6 w-6 text-[#0F52BA]" strokeWidth={2.8} /><span className="mt-3 font-bold text-[#071936]">{item.label}</span></button>;
             })}
           </div>
         </Panel>

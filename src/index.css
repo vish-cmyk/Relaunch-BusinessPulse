@@ -164,3 +164,82 @@
     display: none !important;
   }
 }
+
+
+/* BizPulse workspace experience refresh */
+.bizpulse-workspace {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(100,149,237,.16), transparent 34rem),
+    radial-gradient(ellipse at 96% 18%, rgba(245,118,26,.08), transparent 30rem),
+    #f4f7fc;
+}
+.bizpulse-workspace main {
+  max-width: 1440px;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+.bizpulse-workspace main > * {
+  animation: bp-enter .38s ease-out both;
+}
+.bizpulse-app-header {
+  background: linear-gradient(115deg, #071936 0%, #0a2e6e 58%, #0f52ba 100%) !important;
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(7,25,54,.14);
+}
+.bizpulse-app-header > div:first-child {
+  background: transparent !important;
+  border-color: rgba(255,255,255,.16) !important;
+  color: #fff !important;
+}
+.bizpulse-app-header > div:first-child > div:first-child span:first-child {
+  color: #fff !important;
+}
+.bizpulse-app-header > div:first-child > div:nth-child(2) span:first-child {
+  color: #fff !important;
+}
+.bizpulse-app-header > div:nth-child(2) {
+  background: rgba(255,255,255,.96) !important;
+  border-color: rgba(15,82,186,.12) !important;
+  box-shadow: 0 8px 22px rgba(7,25,54,.06);
+}
+.bizpulse-workspace main h1 {
+  color: #0a2e6e;
+}
+.bizpulse-workspace main h2 {
+  color: #102f61;
+}
+.bizpulse-workspace main button,
+.bizpulse-workspace main input,
+.bizpulse-workspace main select,
+.bizpulse-workspace main textarea {
+  font-size: max(1rem, 1em);
+}
+.bizpulse-workspace main [class*="rounded"][class*="border"] {
+  border-radius: 16px;
+}
+.bizpulse-workspace main [class*="shadow"] {
+  box-shadow: 0 10px 28px rgba(15, 42, 82, .07);
+}
+.bizpulse-workspace main label,
+.bizpulse-workspace main p,
+.bizpulse-workspace main li {
+  line-height: 1.6;
+}
+.bizpulse-workspace main .text-xs {
+  font-size: .82rem;
+}
+.bizpulse-workspace main .text-sm {
+  font-size: .94rem;
+}
+@keyframes bp-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bizpulse-workspace main > * { animation: none; }
+}
+@media (max-width: 767px) {
+  .bizpulse-workspace main { padding-top: 1.25rem; padding-bottom: 2rem; }
+  .bizpulse-app-header > div:first-child { padding-top: .8rem; padding-bottom: .8rem; }
+}

@@ -222,7 +222,7 @@ export const Header: React.FC<HeaderProps> = ({
                     ? 'bg-[#0A2E6E] text-white border-[#0A2E6E]'
                     : 'bg-[#F5761A] hover:bg-[#E0650D] text-[#071936] border-[#C25107]/40'
                 }`}
-                title="Open BizPulse Administrator Dashboard (RELAUNCH / Continuum Limited)"
+                title="Open the BizPulse administrator dashboard"
               >
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Admin</span>
@@ -304,7 +304,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenCoachModal}
-              className="flex items-center space-x-2 px-4 py-2.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
+              className="flex items-center space-x-2 px-4 py-2.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold transition whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-4 h-4 text-[#EDF3FD] shrink-0" />
               <span className="hidden sm:inline">Coach AI</span>
@@ -478,7 +478,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="md:hidden bg-white border-b border-[#0F172A]/15 shadow-lg px-4 py-4 space-y-4 max-h-[75vh] overflow-y-auto">
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#0F52BA] block">
-              Core Diagnostic Workflow
+              Business essentials
             </span>
             <div className="grid grid-cols-2 gap-2">
               {CORE_TABS.map((tab) => {
@@ -505,7 +505,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#475569] block">
-              Financial, Tracking &amp; Execution Tools
+              Business tools and tracking
             </span>
             <div className="grid grid-cols-1 gap-2">
               {TOOL_TABS.map((tool) => {
@@ -532,7 +532,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#475569] block">
-              AI Coach &amp; Account
+              Coaching and account
             </span>
             <div className="grid grid-cols-2 gap-2">
               {ADVISORY_TABS.map((tab) => {

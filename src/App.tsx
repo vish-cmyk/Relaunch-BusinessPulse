@@ -931,7 +931,7 @@ function BizPulseWorkspace() {
 
   // 4. Authenticated Workspace
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col font-sans selection:bg-[#0F52BA]/20 selection:text-[#0F172A]">
+    <div className="bizpulse-workspace min-h-screen text-[#0F172A] flex flex-col font-sans selection:bg-[#0F52BA]/20 selection:text-[#0F172A]">
       <Header
         activeTab={activeTab}
         setActiveTab={handleSelectWorkspaceTab}

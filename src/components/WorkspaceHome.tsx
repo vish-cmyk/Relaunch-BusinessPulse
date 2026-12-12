@@ -40,7 +40,8 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
     ? 'Not entered'
     : money(financials.cashInBank, profile.currency);
   const customerCount = financials?.customerCount ?? (contacts.length ? contacts.length : null);
-  const opportunityCount = caseRecord.recommendations?.profitOpportunities?.length || 0;
+  const profitOpportunities = caseRecord.recommendations?.profitOpportunities;
+  const opportunityCount = Array.isArray(profitOpportunities) ? profitOpportunities.length : null;
 
   const notifications = [
     ...(priorities.length ? [{
@@ -82,8 +83,8 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
     },
     {
       label: 'Growth opportunities',
-      value: String(opportunityCount),
-      note: opportunityCount ? 'Identified in your recommendations' : 'Explore opportunities with Coach AI',
+      value: opportunityCount === null ? 'Not generated' : String(opportunityCount),
+      note: opportunityCount === null ? 'Run recommendations to identify opportunities' : opportunityCount > 0 ? 'Identified in your recommendations' : 'No opportunities identified yet',
       icon: ChartNoAxesCombined, tone: 'orange', tab: 'recommendations'
     }
   ];

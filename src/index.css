@@ -227,10 +227,26 @@
   line-height: 1.6;
 }
 .bizpulse-workspace main .text-xs {
-  font-size: .82rem;
+  font-size: .875rem;
 }
 .bizpulse-workspace main .text-sm {
-  font-size: .94rem;
+  font-size: 1rem;
+}
+.bizpulse-app-header nav button {
+  font-size: .95rem;
+}
+.bizpulse-app-header button {
+  letter-spacing: normal;
+}
+.bizpulse-app-header > div:first-child button {
+  border-radius: 10px;
+}
+.bizpulse-app-header > div:nth-child(2) nav button {
+  padding-top: .95rem;
+  padding-bottom: .95rem;
+}
+.bizpulse-app-header > div:nth-child(2) nav button[aria-expanded="true"] {
+  color: #0f52ba;
 }
 @keyframes bp-enter {
   from { opacity: 0; transform: translateY(7px); }

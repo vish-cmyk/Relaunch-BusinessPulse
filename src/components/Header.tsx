@@ -51,12 +51,12 @@ interface HeaderProps {
 }
 
 const CORE_TABS = [
-  { id: 'essentials', label: '1. Profile', icon: Building2 },
-  { id: 'health', label: '2. Health', icon: Activity },
-  { id: 'documents', label: '3. Docs', icon: FileSpreadsheet },
-  { id: 'recommendations', label: '4. Coaching', icon: Sparkles },
-  { id: 'roadmap', label: '5. Action Plan', icon: Calendar },
-  { id: 'memo', label: 'Executive Report', icon: FileText },
+  { id: 'essentials', label: 'Business profile', icon: Building2 },
+  { id: 'health', label: 'Business health', icon: Activity },
+  { id: 'documents', label: 'Documents', icon: FileSpreadsheet },
+  { id: 'recommendations', label: 'Recommendations', icon: Sparkles },
+  { id: 'roadmap', label: 'Action plan', icon: Calendar },
+  { id: 'memo', label: 'Executive report', icon: FileText },
 ];
 
 const TOOL_TABS = [
@@ -100,7 +100,7 @@ const TOOL_TABS = [
 
 const ADVISORY_TABS = [
   { id: 'challengeme', label: 'Challenge Me', icon: ShieldAlert },
-  { id: 'aicoach', label: 'Chat with Coach', icon: Bot },
+  { id: 'aicoach', label: 'Coach AI', icon: Bot },
 ];
 
 const ALL_TABS = [...CORE_TABS, ...TOOL_TABS, ...ADVISORY_TABS];
@@ -185,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white print:hidden">
+    <header className="bizpulse-app-header sticky top-0 z-40 print:hidden">
       {/* Top Architectural Header Bar (shared brand lockup with public landing page) */}
       <div className="bg-white text-[#0F172A] border-b border-[#0F172A]/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[72px] py-3 flex flex-wrap items-center justify-between gap-3">
@@ -201,9 +201,7 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 BizPulse
               </span>
-              <span className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1 whitespace-nowrap">
-                RELAUNCH
-              </span>
+              
             </div>
           </div>
 
@@ -287,7 +285,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>{tierLabel}</span>
                 {typeof remainingCoach === 'number' && (
                   <span className="hidden md:inline font-mono text-xs text-[#475569] border-l border-[#0F172A]/15 pl-2 tabular-nums">
-                    {remainingCoach} AI left
+                    {remainingCoach} coaching turns remaining
                   </span>
                 )}
               </button>
@@ -309,7 +307,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center space-x-2 px-4 py-2.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-4 h-4 text-[#EDF3FD] shrink-0" />
-              <span className="hidden sm:inline">Consult Coach</span>
+              <span className="hidden sm:inline">Coach AI</span>
               <span className="sm:hidden">Coach</span>
             </button>
 

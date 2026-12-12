@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { deleteUser } from 'firebase/auth';
 import { Header } from './components/Header';
+import { WorkspaceHome } from './components/WorkspaceHome';
 import { CaseManagerBar } from './components/CaseManagerBar';
 import { BusinessEssentialsView } from './components/BusinessEssentialsView';
 import { BusinessHealthView } from './components/BusinessHealthView';
@@ -73,7 +74,7 @@ function BizPulseWorkspace() {
   const [workspaceNotice, setWorkspaceNotice] = useState<string | null>(null);
   const [accountUsage, setAccountUsage] = useState<AccountUsageSummary | null>(null);
 
-  const [activeTab, setActiveTab] = useState<string>('essentials');
+  const [activeTab, setActiveTab] = useState<string>('overview');
   const [dashboardInitialSubTab, setDashboardInitialSubTab] = useState<ContinuitySubTab>('scoreboard');
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
   const [isCheckoutModalOpen, setIsCheckoutModalOpen] = useState<boolean>(false);
@@ -233,7 +234,7 @@ function BizPulseWorkspace() {
             localStorage.setItem(activeStorageKey, freshCase.id);
             setCases([freshCase]);
             setActiveCase(freshCase);
-            setActiveTab('essentials');
+            setActiveTab('overview');
           } catch (err: any) {
             console.error('Failed to initialize first user case:', err);
             setFirestoreError(
@@ -267,7 +268,7 @@ function BizPulseWorkspace() {
           setActiveCase(target);
           localStorage.setItem(activeStorageKey, target.id);
           if (!currentActive) {
-            setActiveTab(target.profile.isDemonstrationCase ? 'memo' : 'essentials');
+            setActiveTab(target.profile.isDemonstrationCase ? 'memo' : 'overview');
           }
         }
         setCasesLoading(false);
@@ -1017,12 +1018,25 @@ function BizPulseWorkspace() {
 
       {/* Main Content Area (key={activeCase.id} enforces strict view isolation on switch/new case) */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <WorkspacePageNav
-          activeTab={activeTab}
-          isAdmin={isAdminUser}
-          variant="top"
-          onNavigatePage={handleNavigatePage}
-        />
+        {activeTab !== 'overview' && (
+          <WorkspacePageNav
+            activeTab={activeTab}
+            isAdmin={isAdminUser}
+            variant="top"
+            onNavigatePage={handleNavigatePage}
+          />
+        )}
+
+        {activeTab === 'overview' && (
+          <WorkspaceHome
+            caseRecord={activeCase}
+            onNavigate={handleSelectWorkspaceTab}
+            onOpenCoach={() => {
+              setCoachInitialPrompt(undefined);
+              handleSelectWorkspaceTab('aicoach');
+            }}
+          />
+        )}
 
         {activeTab === 'essentials' && (
           <>
@@ -1236,12 +1250,14 @@ function BizPulseWorkspace() {
           />
         )}
 
+        {activeTab !== 'overview' && (
         <WorkspacePageNav
           activeTab={activeTab}
           isAdmin={isAdminUser}
           variant="bottom"
           onNavigatePage={handleNavigatePage}
         />
+      )}
       </main>
 
       <ReportExportModal

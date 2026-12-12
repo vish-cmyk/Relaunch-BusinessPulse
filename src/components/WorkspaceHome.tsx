@@ -35,7 +35,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
   const healthScore = health?.overallScore;
   const healthLabel = healthScore === null || healthScore === undefined
     ? 'Assessment pending'
-    : health.overallRating;
+    : (health?.overallRating || 'Assessment recorded');
   const cashLabel = financials?.cashInBank === null || financials?.cashInBank === undefined
     ? 'Not entered'
     : money(financials.cashInBank, profile.currency);

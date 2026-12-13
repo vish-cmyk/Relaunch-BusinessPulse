@@ -39,24 +39,45 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const saasStore = new DurableSaasStore();
 
-// Initialize Firebase Admin SDK for relaunch-bizpulse
+// Initialize Firebase Admin SDK. Staging must fail closed rather than ever
+// falling back to the production BizPulse Firebase project.
+const isStagingEnvironment = process.env.BIZPULSE_ENV === 'staging';
+const configuredFirebaseProjectId = process.env.FIREBASE_PROJECT_ID?.trim();
 let hasAdminCredentials = false;
 const adminApp = getApps().length === 0
   ? (() => {
+      let serviceAccount: Record<string, any> | null = null;
       if (process.env.FIREBASE_SERVICE_ACCOUNT) {
         try {
-          const cred = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-          hasAdminCredentials = true;
-          return initializeApp({
-            credential: cert(cred),
-            projectId: 'relaunch-bizpulse',
-          });
+          serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
         } catch (e: any) {
-          console.warn('Failed to parse FIREBASE_SERVICE_ACCOUNT, falling back to projectId:', e.message);
-          return initializeApp({ projectId: 'relaunch-bizpulse' });
+          if (isStagingEnvironment) {
+            throw new Error('BizPulse staging requires a valid FIREBASE_SERVICE_ACCOUNT JSON value.');
+          }
+          console.warn('Failed to parse FIREBASE_SERVICE_ACCOUNT:', e.message);
         }
       }
-      return initializeApp({ projectId: 'relaunch-bizpulse' });
+
+      if (isStagingEnvironment) {
+        if (!configuredFirebaseProjectId || !serviceAccount) {
+          throw new Error('BizPulse staging requires FIREBASE_PROJECT_ID and FIREBASE_SERVICE_ACCOUNT. Refusing to initialise Firebase without isolated staging credentials.');
+        }
+        if (!serviceAccount.project_id || serviceAccount.project_id !== configuredFirebaseProjectId) {
+          throw new Error('BizPulse staging Firebase project ID does not match the supplied service-account credentials.');
+        }
+        if (configuredFirebaseProjectId === 'relaunch-bizpulse') {
+          throw new Error('BizPulse staging is not permitted to use the production Firebase project.');
+        }
+      }
+
+      if (serviceAccount) {
+        hasAdminCredentials = true;
+        return initializeApp({
+          credential: cert(serviceAccount),
+          projectId: configuredFirebaseProjectId || serviceAccount.project_id || 'relaunch-bizpulse',
+        });
+      }
+      return initializeApp({ projectId: configuredFirebaseProjectId || 'relaunch-bizpulse' });
     })()
   : getApps()[0];
 

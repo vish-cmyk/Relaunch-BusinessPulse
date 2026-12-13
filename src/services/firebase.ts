@@ -2,14 +2,40 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-export const firebaseConfig = {
-  apiKey: "AIzaSyB_MoBqVMOPUV0uEfsqPEXAqED04CwNUrY",
-  authDomain: "relaunch-bizpulse.firebaseapp.com",
-  projectId: "relaunch-bizpulse",
-  storageBucket: "relaunch-bizpulse.firebasestorage.app",
-  messagingSenderId: "749688976773",
-  appId: "1:749688976773:web:02c86fa2c3df0c0d9e00ec"
-};
+const isStagingEnvironment = import.meta.env?.VITE_BIZPULSE_ENV === 'staging';
+
+export const firebaseConfig = (() => {
+  if (isStagingEnvironment) {
+    const config = {
+      apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+      storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+      appId: import.meta.env.VITE_FIREBASE_APP_ID,
+    };
+    const missing = Object.entries(config)
+      .filter(([, value]) => !value || !String(value).trim())
+      .map(([key]) => key);
+    if (missing.length) {
+      throw new Error(`BizPulse staging Firebase configuration is incomplete: ${missing.join(', ')}.`);
+    }
+    if (config.projectId === 'relaunch-bizpulse') {
+      throw new Error('BizPulse staging must never connect to the production Firebase project.');
+    }
+    return config;
+  }
+
+  // Production configuration is retained for the existing live application.
+  return {
+    apiKey: "AIzaSyB_MoBqVMOPUV0uEfsqPEXAqED04CwNUrY",
+    authDomain: "relaunch-bizpulse.firebaseapp.com",
+    projectId: "relaunch-bizpulse",
+    storageBucket: "relaunch-bizpulse.firebasestorage.app",
+    messagingSenderId: "749688976773",
+    appId: "1:749688976773:web:02c86fa2c3df0c0d9e00ec"
+  };
+})();
 
 // Initialize Firebase once
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();

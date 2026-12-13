@@ -50,6 +50,7 @@ interface HeaderProps {
 }
 
 const CORE_TABS = [
+  { id: 'overview', label: 'Dashboard', icon: Activity },
   { id: 'essentials', label: '1. Profile', icon: Building2 },
   { id: 'health', label: '2. Health', icon: Activity },
   { id: 'documents', label: '3. Docs', icon: FileSpreadsheet },

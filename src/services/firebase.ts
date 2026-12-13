@@ -2,7 +2,7 @@ import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
-const isStagingEnvironment = import.meta.env.VITE_BIZPULSE_ENV === 'staging';
+const isStagingEnvironment = import.meta.env?.VITE_BIZPULSE_ENV === 'staging';
 
 export const firebaseConfig = (() => {
   if (isStagingEnvironment) {

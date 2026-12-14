@@ -34,6 +34,29 @@ const CONFIRMED_SCORE_MAP: Record<HealthStatus, number | null> = {
   unanswered: null,
 };
 
+/** Convert the 1–10 owner rating into the legacy severity bands used by reports and safeguards. */
+export function getHealthStatusFromRating(rating: number): HealthStatus {
+  if (rating >= 8) return 'healthy';
+  if (rating >= 5) return 'needs_attention';
+  return 'at_risk';
+}
+
+/** Keep older saved records readable while new assessments use a numeric 1–10 rating. */
+export function getDimensionRating(item: HealthDimensionInput): number | null {
+  if (typeof item.rating === 'number' && Number.isFinite(item.rating)) {
+    return Math.min(10, Math.max(1, Math.round(item.rating)));
+  }
+  if (item.status === 'healthy') return 10;
+  if (item.status === 'needs_attention') return 6;
+  if (item.status === 'at_risk') return 2;
+  return null;
+}
+
+export function getEffectiveHealthStatus(item: HealthDimensionInput): HealthStatus {
+  const rating = getDimensionRating(item);
+  return rating === null ? item.status : getHealthStatusFromRating(rating);
+}
+
 const STATUS_COLOR_MAP: Record<HealthStatus, 'green' | 'amber' | 'red' | 'blue'> = {
   healthy: 'green',
   needs_attention: 'amber',
@@ -103,6 +126,7 @@ function formatEvidenceLabel(evidenceType: HealthDimensionInput['evidenceType'])
 }
 
 function buildDimensionSixPartDetail(key: HealthDimensionKey, item: HealthDimensionInput) {
+  const numericScore = getDimensionRating(item) === null ? null : (getDimensionRating(item)! * 10);
   const hasNotes = Boolean(item.notes && item.notes.trim().length > 0);
   const trimmedNote = item.notes?.trim() || '';
   const noteExcerpt = hasNotes
@@ -118,18 +142,18 @@ function buildDimensionSixPartDetail(key: HealthDimensionKey, item: HealthDimens
 
   switch (item.status) {
     case 'healthy':
-      explanation = `Operating reliably (100/100): ${item.title} is reported as sound with healthy commercial foundations.${noteExcerpt}`;
+      explanation = `Operating reliably (${numericScore}/100): ${item.title} is reported as sound with healthy commercial foundations.${noteExcerpt}`;
       gapDiagnosis = hasNotes
         ? 'No confirmed operational or financial gap flagged; maintain monthly KPI check-ins.'
         : 'Rated Healthy, though attaching a concrete figure or metric note strengthens audit confidence.';
       recommendedStep = `Maintain quarterly checks on ${item.title.toLowerCase()} and protect standards as volume grows.`;
       break;
     case 'needs_attention':
-      explanation = `Moderately strained (55/100): ${item.title} shows structural friction or inconsistency that needs targeted attention within 30–60 days.${noteExcerpt}`;
+      explanation = `Moderately strained (${numericScore}/100): ${item.title} shows structural friction or inconsistency that needs targeted attention within 30–60 days.${noteExcerpt}`;
       gapDiagnosis = 'Confirmed performance friction: workable today, but causing avoidable margin, time, or reliability drag.';
       break;
     case 'at_risk':
-      explanation = `Critical vulnerability (15/100): ${item.title} poses active financial, delivery, or retention risk and requires immediate priority intervention.${noteExcerpt}`;
+      explanation = `Critical vulnerability (${numericScore}/100): ${item.title} poses active financial, delivery, or retention risk and requires immediate priority intervention.${noteExcerpt}`;
       gapDiagnosis = 'Confirmed high-severity risk: left unaddressed, this capability actively threatens cash flow or client retention.';
       break;
     case 'not_sure':
@@ -159,7 +183,7 @@ function buildDimensionSixPartDetail(key: HealthDimensionKey, item: HealthDimens
  * Deterministic 12-Capability Business Health Scoring Engine
  *
  * Guarantees:
- * 1. Confirmed ratings ('healthy'=100, 'needs_attention'=55, 'at_risk'=15) drive the numeric score.
+ * 1. Owner ratings (1–10) drive the numeric score; legacy status-only records are mapped for continuity.
  * 2. 'not_sure' is tracked separately via dataVisibilityScore & missingEvidenceAreas rather than muddying confirmed averages.
  * 3. Non-averaging commercial risk overrides apply when Money, Pricing & Margins, or Operations are At Risk.
  * 4. Computes deterministic Top 3 Improvement Priorities ranked by severity + commercial impact.
@@ -187,8 +211,10 @@ export function calculateOverallHealth(
   const dimensionScores: DimensionScoreDetail[] = [];
 
   for (const key of keys) {
-    const item = inputs[key];
-    const score = CONFIRMED_SCORE_MAP[item.status] ?? null;
+    const sourceItem = inputs[key];
+    const item: HealthDimensionInput = { ...sourceItem, status: getEffectiveHealthStatus(sourceItem) };
+    const numericRating = getDimensionRating(sourceItem);
+    const score = numericRating === null ? null : numericRating * 10;
     const color = STATUS_COLOR_MAP[item.status] ?? 'blue';
     const sixPart = buildDimensionSixPartDetail(key, item);
 
@@ -290,7 +316,7 @@ export function calculateOverallHealth(
   };
 
   const priorityCandidates = keys
-    .map((key) => ({ key, item: inputs[key], weight: candidateRankValue(inputs[key].status, key) }))
+    .map((key) => ({ key, item: inputs[key], weight: candidateRankValue(getEffectiveHealthStatus(inputs[key]), key) }))
     .filter((entry) => entry.weight > 0)
     .sort((a, b) => b.weight - a.weight)
     .slice(0, 3);
@@ -317,10 +343,10 @@ export function calculateOverallHealth(
   });
 
   // Determine overall rating & plain-English explanation
-  const moneyStatus = inputs.money?.status;
-  const pricingStatus = inputs.pricingMargins?.status;
-  const opsStatus = inputs.operations?.status;
-  const ownerDepStatus = inputs.ownerDependency?.status;
+  const moneyStatus = inputs.money ? getEffectiveHealthStatus(inputs.money) : undefined;
+  const pricingStatus = inputs.pricingMargins ? getEffectiveHealthStatus(inputs.pricingMargins) : undefined;
+  const opsStatus = inputs.operations ? getEffectiveHealthStatus(inputs.operations) : undefined;
+  const ownerDepStatus = inputs.ownerDependency ? getEffectiveHealthStatus(inputs.ownerDependency) : undefined;
   const hasCriticalMoneyRisk = moneyStatus === 'at_risk';
   const hasCriticalOpsRisk = opsStatus === 'at_risk';
   const hasCriticalPricingRisk = pricingStatus === 'at_risk';
@@ -426,7 +452,7 @@ export function calculateOverallHealth(
         : ['Balanced commercial profile with no major risk drivers flagged.'],
     assessmentDate: new Date().toISOString().split('T')[0],
     scoringWeightRules:
-      'Scoring model (12 Capabilities): Confirmed ratings score Healthy = 100, Needs Attention = 55, At Risk = 15. "Not Sure / No Data" is excluded from confirmed scoring and tracked via Data Visibility % so missing evidence does not distort performance. Non-averaging safeguard: Critical Money/Operations risk (or 3+ At Risk) caps overall rating at At Risk (max 44/100).',
+      'Scoring model (12 Capabilities): Owner ratings use a 1–10 scale (converted to 10–100 for reporting); 8–10 = Healthy, 5–7 = Needs Attention, 1–4 = At Risk. "Not Sure / No Data" is excluded from confirmed scoring and tracked via Data Visibility % so missing evidence does not distort performance. Non-averaging safeguard: Critical Money/Operations risk (or 3+ At Risk) caps overall rating at At Risk (max 44/100).',
     isProvisional: unansweredCount > 0 || unsureCount > 0,
   };
 }
@@ -475,9 +501,12 @@ export function buildSessionDimensionTrajectory(
     const dimScores = {} as Record<HealthDimensionKey, number | null>;
 
     for (const key of HEALTH_DIMENSION_ORDER) {
-      const status = session.healthInputs?.[key]?.status || 'unanswered';
+      const item = session.healthInputs?.[key];
+      const status = item ? getEffectiveHealthStatus(item) : 'unanswered';
       statuses[key] = status;
-      dimScores[key] = CONFIRMED_SCORE_MAP[status] ?? null;
+      const item = session.healthInputs?.[key];
+      const rating = item ? getDimensionRating(item) : null;
+      dimScores[key] = rating === null ? null : rating * 10;
     }
 
     const overallScore =

@@ -54,6 +54,7 @@ export function createPristineHealthInputs(): Record<HealthDimensionKey, HealthD
       title: INITIAL_EMPTY_HEALTH_INPUTS[key].title,
       description: INITIAL_EMPTY_HEALTH_INPUTS[key].description,
       status: 'unanswered',
+      rating: null,
       notes: '',
       evidenceType: 'unknown',
     };
@@ -145,6 +146,7 @@ function normalizeLoadedCase(data: CaseRecord): CaseRecord {
     hydratedHealth[key] = existing
       ? {
           ...existing,
+          rating: typeof existing.rating === 'number' ? existing.rating : existing.status === 'healthy' ? 10 : existing.status === 'needs_attention' ? 6 : existing.status === 'at_risk' ? 2 : null,
           key,
           title:
             key === 'technology'
@@ -157,6 +159,7 @@ function normalizeLoadedCase(data: CaseRecord): CaseRecord {
           title: INITIAL_EMPTY_HEALTH_INPUTS[key].title,
           description: INITIAL_EMPTY_HEALTH_INPUTS[key].description,
           status: 'unanswered',
+          rating: null,
           notes: '',
           evidenceType: 'unknown',
         };

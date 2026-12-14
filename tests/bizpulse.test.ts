@@ -214,6 +214,30 @@ test('2. Deterministic 12-Capability scoring enforces non-averaging risk caps & 
   assert.equal(healthyCase.overallHealth?.dataVisibilityScore, 100);
 });
 
+test('2a. Business Health 1–10 ratings drive numeric scores while insufficient evidence stays separate', () => {
+  const base = createPristineBlankCase({ name: 'Rating Calibration Ltd' });
+  base.healthInputs.direction.rating = 9;
+  base.healthInputs.direction.status = 'healthy';
+  base.healthInputs.customers.rating = 7;
+  base.healthInputs.customers.status = 'needs_attention';
+  base.healthInputs.sales.rating = 3;
+  base.healthInputs.sales.status = 'at_risk';
+  base.healthInputs.technology.rating = null;
+  base.healthInputs.technology.status = 'not_sure';
+
+  const result = calculateOverallHealth(base.healthInputs);
+  const scoreFor = (key: keyof typeof base.healthInputs) =>
+    result.dimensionScores?.find((dimension) => dimension.key === key)?.score;
+
+  assert.equal(scoreFor('direction'), 90);
+  assert.equal(scoreFor('customers'), 70);
+  assert.equal(scoreFor('sales'), 30);
+  assert.equal(scoreFor('technology'), null);
+  assert.equal(result.unsureCount, 1);
+  assert.equal(result.answeredCount, 4);
+  assert.equal(result.dataVisibilityScore, Math.round((11 / 12) * 100));
+});
+
 test('3. Membership continuity engine tracks Joining Baseline, Weekly Pulse, Monthly Review, Quarterly Sustainability without inventing missing data', () => {
   const tradesCase = buildElectricalTradesCase();
 

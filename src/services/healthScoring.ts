@@ -229,33 +229,33 @@ export function calculateOverallHealth(
 
     switch (item.status) {
       case 'healthy':
-        confirmedScoreSum += 100;
+        confirmedScoreSum += score ?? 100;
         confirmedCount++;
         answeredCount++;
         healthyCount++;
         strongestAreas.push(
-          `${item.title}: Healthy (100/100)${item.notes?.trim() ? ` — ${item.notes.trim().slice(0, 90)}` : ''}.`
+          `${item.title}: Healthy (${score}/100)${item.notes?.trim() ? ` — ${item.notes.trim().slice(0, 90)}` : ''}.`
         );
         break;
       case 'needs_attention':
-        confirmedScoreSum += 55;
+        confirmedScoreSum += score ?? 60;
         confirmedCount++;
         answeredCount++;
         needsAttentionCount++;
         mainDrivers.push(
-          `${item.title}: Needs Attention (55/100) — Requires structured improvement and monitoring.`
+          `${item.title}: Needs Attention (${score}/100) — Requires structured improvement and monitoring.`
         );
         break;
       case 'at_risk':
-        confirmedScoreSum += 15;
+        confirmedScoreSum += score ?? 20;
         confirmedCount++;
         answeredCount++;
         atRiskCount++;
         criticalRisks.push(
-          `${item.title}: At Risk (15/100) — Urgent operational, margin, or cash bottleneck flagged.`
+          `${item.title}: At Risk (${score}/100) — Urgent operational, margin, or cash bottleneck flagged.`
         );
         mainDrivers.push(
-          `${item.title}: At Risk (15/100) — Immediate executive intervention required.`
+          `${item.title}: At Risk (${score}/100) — Immediate executive intervention required.`
         );
         break;
       case 'not_sure':
@@ -325,16 +325,16 @@ export function calculateOverallHealth(
     const rank = (idx + 1) as 1 | 2 | 3;
     const hasNotes = entry.item.notes?.trim();
     const statusLabel =
-      entry.item.status === 'at_risk'
+      getEffectiveHealthStatus(entry.item) === 'at_risk'
         ? 'At Risk'
-        : entry.item.status === 'needs_attention'
+        : getEffectiveHealthStatus(entry.item) === 'needs_attention'
         ? 'Needs Attention'
         : 'Data Blind Spot (Not Sure)';
     return {
       rank,
       key: entry.key,
       title: entry.item.title,
-      status: entry.item.status,
+      status: getEffectiveHealthStatus(entry.item),
       rationale: hasNotes
         ? `${statusLabel}: ${entry.item.notes.trim().slice(0, 160)}`
         : `${statusLabel} flagged in ${entry.item.title} (${entry.item.description}).`,

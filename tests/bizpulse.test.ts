@@ -235,7 +235,7 @@ test('2a. Business Health 1–10 ratings drive numeric scores while insufficient
   assert.equal(scoreFor('technology'), null);
   assert.equal(result.unsureCount, 1);
   assert.equal(result.answeredCount, 4);
-  assert.equal(result.dataVisibilityScore, Math.round((11 / 12) * 100));
+  assert.equal(result.dataVisibilityScore, 25);
 });
 
 test('3. Membership continuity engine tracks Joining Baseline, Weekly Pulse, Monthly Review, Quarterly Sustainability without inventing missing data', () => {

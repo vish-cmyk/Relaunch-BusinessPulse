@@ -35,7 +35,7 @@ import {
   DimensionScoreDetail,
   CaseRecord,
 } from '../types/bizpulse';
-import { buildSessionDimensionTrajectory } from '../services/healthScoring';
+import { buildSessionDimensionTrajectory, getDimensionRating, getHealthStatusFromRating } from '../services/healthScoring';
 
 interface BusinessHealthViewProps {
   profile: BusinessProfile;
@@ -237,9 +237,14 @@ export const BusinessHealthView: React.FC<BusinessHealthViewProps> = ({
     [resolvedSessions, activeCaseId, profile.caseId]
   );
 
-  const handleStatusChange = (key: HealthDimensionKey, status: HealthStatus) => {
+  const handleRatingChange = (key: HealthDimensionKey, rating: number) => {
     const current = healthInputs[key];
-    onUpdateInput(key, { ...current, status });
+    onUpdateInput(key, { ...current, rating, status: getHealthStatusFromRating(rating) });
+  };
+
+  const handleInsufficientEvidence = (key: HealthDimensionKey) => {
+    const current = healthInputs[key];
+    onUpdateInput(key, { ...current, rating: null, status: 'not_sure' });
   };
 
   const handleNotesChange = (key: HealthDimensionKey, notes: string) => {
@@ -348,12 +353,10 @@ export const BusinessHealthView: React.FC<BusinessHealthViewProps> = ({
 
     const points = DIMENSION_ORDER.map((key, i) => {
       const angle = i * angleStep - Math.PI / 2;
-      const status = healthInputs[key]?.status || 'unanswered';
-      let factor = 0.06;
-      if (status === 'healthy') factor = 1.0;
-      else if (status === 'needs_attention') factor = 0.55;
-      else if (status === 'not_sure') factor = 0.28;
-      else if (status === 'at_risk') factor = 0.15;
+      const item = healthInputs[key];
+      const status = item?.status || 'unanswered';
+      const rating = item ? getDimensionRating(item) : null;
+      const factor = rating !== null ? rating / 10 : status === 'not_sure' ? 0.28 : 0.06;
 
       const r = radius * factor;
       const x = center + r * Math.cos(angle);
@@ -458,7 +461,7 @@ export const BusinessHealthView: React.FC<BusinessHealthViewProps> = ({
               Business Health &amp; Intelligence Assessment
             </h2>
             <p className="text-sm text-[#CBD5E1] max-w-2xl leading-relaxed">
-              Rate all 12 commercial capabilities using current evidence. Healthy (100), Needs Attention (55), and At Risk (15) score confirmed health, while &ldquo;Not Sure&rdquo; isolates data visibility gaps without distorting confirmed scores.
+              Rate each capability from 1 (critical) to 10 (strong), using current evidence. Choose &ldquo;Not enough information&rdquo; when you cannot make a reliable assessment.
             </p>
           </div>
 
@@ -1042,34 +1045,42 @@ export const BusinessHealthView: React.FC<BusinessHealthViewProps> = ({
                   )}
 
                   <div>
-                    <label className="text-xs font-semibold text-[#0F172A] block mb-2">
-                      Rate Current Business State for {item.title}:
+                    <label className="text-xs font-semibold text-[#0F172A] block mb-2" htmlFor={`health-rating-${key}`}>
+                      Rate {item.title} from 1 to 10:
                     </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {(['healthy', 'needs_attention', 'at_risk', 'not_sure'] as HealthStatus[]).map(
-                        (st) => {
-                          const cfg = getStatusStyle(st);
-                          const isSelected = item.status === st;
-                          const StIcon = cfg.icon;
-
-                          return (
-                            <button
-                              key={st}
-                              type="button"
-                              onClick={() => handleStatusChange(key, st)}
-                              className={`p-3 rounded border text-left flex items-center space-x-2 transition ${
-                                isSelected
-                                  ? `${cfg.bg} ${cfg.activeBorder} ring-1 ring-[#0F52BA]/30 ${cfg.text} font-bold shadow-2xs`
-                                  : 'bg-[#FCFCFC] border-[#0F172A]/12 text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC]'
-                              }`}
-                            >
-                              <StIcon
-                                className={`w-4 h-4 shrink-0 ${isSelected ? cfg.text : 'text-[#475569]'}`}
-                              />
-                              <span className="text-xs">{cfg.label}</span>
-                            </button>
-                          );
-                        }
+                    <div className="rounded border border-[#0F172A]/12 bg-[#FCFCFC] p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[11px] text-[#475569]">1 · Critical</span>
+                        <strong className="text-lg tabular-nums text-[#0F52BA]">
+                          {getDimensionRating(item) ?? '—'}<span className="text-xs text-[#64748B] font-medium"> / 10</span>
+                        </strong>
+                        <span className="text-[11px] text-[#475569]">10 · Strong</span>
+                      </div>
+                      <input
+                        id={`health-rating-${key}`}
+                        type="range"
+                        min={1}
+                        max={10}
+                        step={1}
+                        value={getDimensionRating(item) ?? 5}
+                        onChange={(e) => handleRatingChange(key, Number(e.target.value))}
+                        disabled={item.status === 'not_sure'}
+                        aria-label={`Business health rating for ${item.title}, 1 to 10`}
+                        className="w-full accent-[#0F52BA] cursor-pointer disabled:opacity-40"
+                      />
+                      <div className="flex justify-between text-[10px] text-[#64748B]">
+                        <span>Critical weakness</span><span>Needs improvement</span><span>Strong control</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleInsufficientEvidence(key)}
+                        aria-pressed={item.status === 'not_sure'}
+                        className={`text-xs font-semibold px-3 py-2 rounded border transition ${item.status === 'not_sure' ? 'bg-[#EDF3FD] border-[#0F52BA] text-[#0F52BA]' : 'bg-white border-[#0F172A]/15 text-[#475569] hover:border-[#0F52BA]'}`}
+                      >
+                        Not enough information
+                      </button>
+                      {item.status === 'not_sure' && (
+                        <p className="text-[11px] text-[#0F52BA]">This is recorded as a visibility gap, not as a confirmed business failure.</p>
                       )}
                     </div>
                   </div>

@@ -863,11 +863,40 @@ export interface KpiTrackerState {
   lastAiReviewedAt?: string | null;
 }
 
+/** Separate executive capability review. This framework is intentionally distinct from BizPulse's native healthInputs. */
+export interface ExecutiveAssessmentResponse {
+  capability: string;
+  question: string;
+  score: number | null;
+  notEnoughInformation: boolean;
+  evidence: string;
+  suggestedAction?: string;
+  owner?: string;
+  dueDate?: string;
+}
+
+export interface ExecutiveAssessmentRecord {
+  frameworkVersion: 'bizpulse-executive-12-v1';
+  completedAt: string;
+  responses: ExecutiveAssessmentResponse[];
+  averageScore: number | null;
+  scoredCapabilities: number;
+  coverage: number;
+  executiveSummary: string;
+  strengths: string[];
+  priorities: string[];
+  evidenceGaps: string[];
+  thirtyDayPlan: string[];
+  methodology: string;
+}
+
 export interface CaseRecord {
   id: string;
   profile: BusinessProfile;
   healthInputs: Record<HealthDimensionKey, HealthDimensionInput>;
   overallHealth: OverallHealthAssessment | null;
+  /** External executive review; never merged into native healthInputs. */
+  executiveAssessment?: ExecutiveAssessmentRecord | null;
   financials: FinancialData | null;
   recommendations: RecommendationOutput | null;
   uploadedDocuments?: UploadedDocument[];

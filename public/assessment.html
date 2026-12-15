@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BizPulse | Business health assessment</title>
+<style>
+:root{--orange:#F5761A;--blue:#6495ED;--navy:#112548;--ink:#1c2b43;--muted:#64748b;--line:#d9e2ef;--pale:#f3f7fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f5f8fc;color:var(--ink);font-family:Inter,Arial,sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,#112548,#173d70);color:#fff;padding:34px 20px 28px}
+.wrap{max-width:920px;margin:auto}header .eyebrow{color:#b9d1f6;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}h1{font-size:clamp(27px,4vw,40px);line-height:1.15;margin:8px 0 10px}header p{max-width:720px;color:#e1eaf7;margin:0}
+main{max-width:920px;margin:24px auto;padding:0 16px 50px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 6px 24px #1125480a}
+.intro{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.progress-wrap{min-width:220px;flex:1}.progress-label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:8px}.track{height:9px;background:#e8eef7;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:var(--orange);transition:width .2s}
+.small{font-size:13px;color:var(--muted)}.question{padding:20px 0;border-bottom:1px solid var(--line)}.question:last-child{border:0;padding-bottom:0}.qtop{display:flex;gap:12px;align-items:flex-start}.num{width:32px;height:32px;border-radius:9px;background:#eaf1fc;color:#174b8e;display:grid;place-items:center;font-weight:800;flex:none}.qtitle{font-size:17px;font-weight:800;margin:0}.qdesc{margin:4px 0 14px;color:#52627a}
+.slider-row{display:flex;align-items:center;gap:14px}.slider-row input{flex:1;accent-color:var(--orange);min-width:120px}.score{min-width:42px;text-align:center;border:1px solid var(--line);border-radius:9px;padding:5px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:1px}
+.na-row{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:13px;color:#42536c}.na-row input{accent-color:var(--orange);width:16px;height:16px}
+textarea{width:100%;margin-top:12px;min-height:66px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;resize:vertical}textarea:focus,input:focus{outline:2px solid #6495ed66;outline-offset:2px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+button{border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer}.primary{background:var(--orange);color:#fff}.secondary{background:#eaf1fc;color:#174b8e}.primary:disabled{opacity:.45;cursor:not-allowed}
+.error{color:#b42318;font-size:13px;font-weight:700;display:none;margin-top:12px}
+.results{display:none}.score-card{background:var(--navy);color:#fff;border-radius:14px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.bigscore{font-size:44px;font-weight:900;line-height:1}.score-card p{color:#d5e2f3;margin:6px 0 0}.stat{font-size:12px;color:#d5e2f3}.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.result-box{border:1px solid var(--line);border-radius:12px;padding:16px}.result-box h3{margin:0 0 10px;font-size:15px}.result-box ul{padding-left:18px;margin:0}.result-box li{margin:7px 0}.barrow{display:grid;grid-template-columns:minmax(140px,1fr) 2fr 35px;gap:10px;align-items:center;margin:10px 0;font-size:12px}.bar{height:9px;border-radius:99px;background:#e9eef6;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}.band{font-size:11px;font-weight:800;color:#52627a}
+.plan-item{border-left:4px solid var(--orange);padding:8px 12px;margin:10px 0;background:#fff8f2;border-radius:0 8px 8px 0}.plan-item strong{display:block}.footer{text-align:center;color:#78869a;font-size:12px;padding:14px}
+@media(max-width:640px){.panel{padding:16px}.result-grid{grid-template-columns:1fr}.barrow{grid-template-columns:1fr 1.3fr 30px}.slider-row{gap:8px}}
+@media print{body{background:#fff}.no-print,header .eyebrow{display:none!important}header{background:#fff;color:#112548;padding:12px 0}header p{color:#42536c}.panel{box-shadow:none;break-inside:avoid}.results{display:block!important}main{margin:0 auto}.footer{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="eyebrow">BizPulse · Continuum Limited</div><h1>Your business health assessment</h1><p>Understand what is working, where attention is needed, and what to do next. Rate each capability honestly and support your view with evidence.</p></div></header>
+<main>
+<section class="panel no-print">
+<div class="intro"><div><strong>12 capabilities. One clearer next move.</strong><div class="small">Your answers stay in this browser session. They are not submitted to a server.</div></div><div class="progress-wrap"><div class="progress-label"><span>Assessment progress</span><span id="progressText">0 of 12 completed</span></div><div class="track"><div class="fill" id="progressFill"></div></div></div></div>
+</section>
+<section class="panel no-print" id="assessment">
+<div id="questions"></div>
+<div class="actions"><button class="primary" id="submit" disabled>Complete assessment and view results</button><button class="secondary" id="reset" type="button">Reset answers</button></div>
+<div class="error" id="error">Please answer every capability with a score or select “Not enough information”.</div>
+<p class="small">Scoring: 1–3 Critical · 4–6 Needs work · 7–8 Strong · 9–10 Excellent. “Not enough information” is excluded from the average, never counted as zero.</p>
+</section>
+<section class="results" id="results">
+<div class="panel"><div class="score-card"><div><div class="stat">OVERALL BUSINESS HEALTH SCORE</div><div class="bigscore" id="overall">—</div><p id="overallLabel">Based on scored capabilities</p></div><div><div class="stat" id="coverage">—</div><div class="stat" id="unknown">—</div></div></div>
+<div class="result-grid">
+<div class="result-box"><h3>Top strengths</h3><ul id="strengths"></ul></div>
+<div class="result-box"><h3>Priority improvement areas</h3><ul id="improvements"></ul></div>
+<div class="result-box"><h3>Evidence gaps</h3><ul id="gaps"></ul></div>
+<div class="result-box"><h3>Capability profile</h3><div id="profile"></div></div>
+</div></div>
+<div class="panel"><h2 style="margin:0 0 6px">Your prioritised 30-day action plan</h2><p class="small">A practical starting point based on the lowest-rated capabilities. Validate each action against your business context before committing resources.</p><div id="plan"></div></div>
+<div class="panel"><h2 style="margin:0 0 6px">Questions for your AI Coach</h2><ul id="coachQuestions"></ul><div class="actions no-print"><button class="primary" onclick="window.print()">Print / save report as PDF</button><button class="secondary" onclick="document.getElementById('assessment').scrollIntoView({behavior:'smooth'})">Review my answers</button></div></div>
+</section>
+<div class="footer">© 2026 Continuum Limited. BizPulse is a trading name of Continuum Limited.</div>
+</main>
+<script>
+const items=[
+["Business direction and strategy","Do you have clear business goals and a practical plan to achieve them?","Confirm the three most important outcomes for the next 12 months. Turn them into quarterly targets, owners and review dates."],
+["Leadership and management","Are responsibilities, decisions and performance managed effectively?","Clarify who owns key decisions and outcomes. Introduce a short weekly review of commitments, blockers and results."],
+["Sales and business development","Do you consistently attract, convert and retain profitable customers?","Map the sales journey from first enquiry to repeat work. Identify one conversion bottleneck and track leads, quotes and wins."],
+["Marketing and market positioning","Do the right customers understand why they should choose your business?","Ask recent customers why they chose you. Sharpen one clear value proposition and test it across your website, proposals and conversations."],
+["Customer relationships and retention","Do you understand customer needs and actively build repeat business?","Create a simple follow-up routine for existing customers. Track repeat work, referrals, feedback and unresolved issues."],
+["Operations and productivity","Are your everyday processes efficient, reliable and consistent?","Map one recurring process from start to finish. Remove one avoidable delay, hand-off or rework point and measure the difference."],
+["People and capability","Do you have the right skills, capacity and people to deliver?","Compare current workload with available capacity and skills. Identify one training, recruitment or delegation gap."],
+["Financial management","Do you understand profitability, costs and financial performance?","Review current management accounts, margins and major cost movements. Confirm the numbers and assumptions before changing prices or spending."],
+["Cash flow and working capital","Can you anticipate and manage money coming into and going out of your business?","Build or refresh a 13-week cash-flow forecast using actual debtor, creditor and timing information. Do not infer cash position from this rating alone."],
+["Systems, technology and data","Do your systems provide reliable information and support efficient work?","List the systems used for customer, job and financial information. Identify one duplicate entry or unreliable report to fix."],
+["Risk and business continuity","Can your business manage disruption, key risks and unexpected events?","Identify the three most material operational risks and document a practical response, owner and backup arrangement for each."],
+["Innovation and growth","Are you identifying and acting on opportunities to improve and grow?","Choose one customer problem or growth opportunity. Test a small, low-cost experiment with a clear success measure."]
+];
+const answers=items.map(()=>({score:null,na:false,evidence:""}));
+const qroot=document.getElementById("questions");
+items.forEach((it,i)=>{
+ const card=document.createElement("div");card.className="question";card.innerHTML=
+ '<div class="qtop"><div class="num">'+(i+1)+'</div><div><p class="qtitle">'+it[0]+'</p><p class="qdesc">'+it[1]+'</p></div></div>'+
+ '<div class="slider-row"><span class="small">Critical</span><input aria-label="Score for '+it[0]+'" type="range" min="1" max="10" step="1" value="5" id="range'+i+'"><output class="score" id="value'+i+'">5</output><span class="small">Excellent</span></div>'+
+ '<div class="scale"><span>1</span><span>5</span><span>10</span></div>'+
+ '<label class="na-row"><input type="checkbox" id="na'+i+'"> Not enough information to rate this capability</label>'+
+ '<textarea id="evidence'+i+'" maxlength="600" placeholder="Evidence or observation (e.g. a recent result, example, measure, or what information is missing)"></textarea>';
+ qroot.appendChild(card);
+ const range=card.querySelector("#range"+i),na=card.querySelector("#na"+i),ev=card.querySelector("#evidence"+i);
+ range.addEventListener("input",()=>{answers[i].score=Number(range.value);answers[i].na=false;na.checked=false;document.getElementById("value"+i).textContent=range.value;updateProgress()});
+ na.addEventListener("change",()=>{answers[i].na=na.checked;answers[i].score=null;range.disabled=na.checked;document.getElementById("value"+i).textContent=na.checked?"N/A":range.value;updateProgress()});
+ ev.addEventListener("input",()=>answers[i].evidence=ev.value);
+});
+function updateProgress(){const done=answers.filter(a=>a.score!==null||a.na).length;document.getElementById("progressText").textContent=done+" of 12 completed";document.getElementById("progressFill").style.width=(done/12*100)+"%";document.getElementById("submit").disabled=done!==12}
+function band(s){return s<=3?"Critical":s<=6?"Needs work":s<=8?"Strong":"Excellent"}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function makeList(id,arr,empty){document.getElementById(id).innerHTML=arr.length?arr.map(x=>"<li>"+x+"</li>").join():"<li>"+empty+"</li>"}
+document.getElementById("submit").addEventListener("click",()=>{
+ if(answers.some(a=>a.score===null&&!a.na)){document.getElementById("error").style.display="block";return}
+ document.getElementById("error").style.display="none";
+ const scored=items.map((it,i)=>({...it,index:i,...answers[i]})).filter(x=>x.score!==null);
+ const avg=scored.length?scored.reduce((s,x)=>s+x.score,0)/scored.length:null;
+ document.getElementById("overall").textContent=avg===null?"N/A":avg.toFixed(1)+"/10";
+ document.getElementById("overallLabel").textContent=avg===null?"No scored capabilities":band(avg)+" · Average of scored capabilities";
+ document.getElementById("coverage").textContent=scored.length+" of 12 capabilities scored";
+ document.getElementById("unknown").textContent=(12-scored.length)+" marked “Not enough information”";
+ const ranked=[...scored].sort((a,b)=>b.score-a.score);
+ makeList("strengths",ranked.filter(x=>x.score>=7).slice(0,3).map(x=>"<strong>"+esc(x[0])+"</strong> — "+x.score+"/10 ("+band(x.score)+")"),"No capability scored 7 or above yet. This is an opportunity to establish a baseline.");
+ makeList("improvements",[...ranked].reverse().slice(0,3).map(x=>"<strong>"+esc(x[0])+"</strong> — "+x.score+"/10 ("+band(x.score)+")"),"No scored improvement areas available.");
+ const gaps=items.map((it,i)=>({it,a:answers[i]})).filter(x=>x.a.na||!x.a.evidence.trim()).map(x=>"<strong>"+esc(x.it[0])+"</strong> — "+(x.a.na?"rating not available":"no supporting evidence recorded"));
+ makeList("gaps",gaps,"All capabilities have a rating and an evidence note.");
+ document.getElementById("profile").innerHTML=items.map((it,i)=>{const a=answers[i];return '<div class="barrow"><span>'+esc(it[0])+'</span><div class="bar"><span style="width:'+(a.score? a.score*10:0)+'%;background:'+(a.score&&a.score<=3?'#d97757':'#6495ED')+'"></span></div><span class="band">'+(a.na?"N/A":a.score+"/10")+'</span></div>'}).join("");
+ const low=[...scored].sort((a,b)=>a.score-b.score).slice(0,3);
+ const plan=low.map((x,i)=>'<div class="plan-item"><strong>Days '+(i===0?'1–7':i===1?'8–14':'15–30')+' · '+esc(x[0])+'</strong>'+esc(x[2])+'<div class="small">Starting point: rating '+x.score+'/10. Agree an owner and one measurable outcome.</div></div>');
+ const missing=items.map((it,i)=>({it,a:answers[i]})).filter(x=>x.a.na);
+ if(missing.length)plan.push('<div class="plan-item"><strong>Evidence gathering · Throughout the 30 days</strong>Gather the information needed to assess: '+missing.map(x=>esc(x.it[0])).join("; ")+'. Do not treat missing information as poor performance.</div>');
+ document.getElementById("plan").innerHTML=plan.length?plan.join(""):'<p>All capabilities are marked “Not enough information”. Begin with a short evidence-gathering review before setting improvement priorities.</p>';
+ const coach=low.map(x=>"<li>What is the main cause of the current "+esc(x[0].toLowerCase())+" rating, and what evidence should we examine first?</li>");
+ coach.push("<li>Which single action could create the greatest practical improvement in the next 30 days, and how will we measure it?</li>");
+ coach.push("<li>What additional business information is required before making any financial or cash-flow recommendation?</li>");
+ document.getElementById("coachQuestions").innerHTML=coach.join("");
+ document.getElementById("assessment").style.display="none";document.getElementById("results").style.display="block";document.getElementById("results").scrollIntoView({behavior:"smooth"});
+});
+document.getElementById("reset").addEventListener("click",()=>{if(!confirm("Clear all 12 answers and start again?"))return;answers.forEach((a,i)=>{a.score=null;a.na=false;a.evidence="";document.getElementById("range"+i).value=5;document.getElementById("range"+i).disabled=false;document.getElementById("value"+i).textContent="5";document.getElementById("na"+i).checked=false;document.getElementById("evidence"+i).value=""});updateProgress()});
+</script>
+</body></html>

@@ -1877,6 +1877,7 @@ COACHING & EVIDENCE RULES:
         recommendations,
         actionPlan,
         continuity,
+        executiveAssessment,
         userRole,
         topic,
       } = req.body;
@@ -1887,6 +1888,23 @@ COACHING & EVIDENCE RULES:
       if (prompt.length > 8000) {
         return res.status(400).json({ error: 'Prompt exceeds maximum allowed length (8,000 characters).' });
       }
+
+      const executiveReview = (() => {
+        const review = executiveAssessment && typeof executiveAssessment === 'object' ? executiveAssessment : null;
+        if (!review) return '';
+        const responses = Array.isArray(review.responses) ? review.responses.slice(0, 12) : [];
+        const safeText = (value: any, max = 600) => typeof value === 'string' ? value.slice(0, max) : '';
+        const lines = responses.map((item: any) => {
+          const capability = safeText(item?.capability, 120);
+          const score = Number.isInteger(item?.score) && item.score >= 1 && item.score <= 10 ? item.score + '/10' : (item?.notEnoughInformation ? 'Not enough information' : 'Not scored');
+          const evidence = safeText(item?.evidence, 500);
+          return '- ' + capability + ': ' + score + (evidence ? '. Evidence: ' + evidence : '');
+        });
+        const summary = safeText(review.executiveSummary, 1800);
+        const priorities = Array.isArray(review.priorities) ? review.priorities.slice(0, 3).map((v: any) => safeText(v, 240)).filter(Boolean) : [];
+        const gaps = Array.isArray(review.evidenceGaps) ? review.evidenceGaps.slice(0, 12).map((v: any) => safeText(v, 180)).filter(Boolean) : [];
+        return `\nSEPARATE BIZPULSE EXECUTIVE 12-CAPABILITY SELF-ASSESSMENT (owner-reported; not the native BizPulse healthInputs):\n- Completed: ${safeText(review.completedAt, 80) || 'Date not supplied'}\n- Average: ${typeof review.averageScore === 'number' && Number.isFinite(review.averageScore) ? review.averageScore.toFixed(1) + '/10' : 'Not available'}; scored coverage: ${Number.isInteger(review.scoredCapabilities) ? review.scoredCapabilities + '/12' : 'Not supplied'}\n- Executive summary: ${summary || 'Not supplied'}\n- Capability responses:\n${lines.join('\n') || 'No capability responses supplied.'}\n- Priorities: ${priorities.join('; ') || 'None supplied'}\n- Evidence gaps: ${gaps.join('; ') || 'None supplied'}\nCOACHING RULES: Treat these as a separate self-assessment framework. Never copy or translate its scores into native BizPulse health dimensions. Distinguish owner opinion from verified evidence; do not infer financial performance from capability ratings. Ask for supporting records where a financial or cash-flow conclusion is needed.`;
+      })();
 
       const systemInstruction =
         buildDynamicSystemInstruction(
@@ -1902,6 +1920,7 @@ COACHING & EVIDENCE RULES:
           crossDocumentSynthesis,
           continuity
         ) +
+        executiveReview +
         `\nCHAT WITH COACH CONVERSATION PROTOCOL:
 Speaking with: ${userRole || 'Owner/Director'}. Active Focus Topic: ${topic || 'General Strategy'}.
 - Engage in genuine two-way commercial coaching. If the owner disagrees with an earlier recommendation, questions an assumption, or proposes a new idea, address their reasoning directly, weigh risks/margins/cash flow/ROI, and be willing to refine or respectfully push back.

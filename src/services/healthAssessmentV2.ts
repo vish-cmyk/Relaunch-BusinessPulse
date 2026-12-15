@@ -122,7 +122,7 @@ export const HEALTH_ASSESSMENT_QUESTIONS: HealthAssessmentQuestion[] = [
 
 export function getHealthAssessmentBand(score: number | null): HealthAssessmentBand {
   if (score === null || !Number.isFinite(score)) return 'Insufficient evidence';
-  if (!Number.isInteger(score) || score < 1 || score > 10) {
+  if (score < 1 || score > 10) {
     throw new RangeError('Health assessment scores must be whole numbers from 1 to 10.');
   }
   if (score <= 3) return 'Critical';
@@ -141,6 +141,9 @@ export function calculateHealthAssessmentV2(
   const dimensions = HEALTH_ASSESSMENT_QUESTIONS.map((question) => {
     const answer = answers[question.key];
     const score = answer?.score ?? null;
+    if (score !== null && (!Number.isInteger(score) || score < 1 || score > 10)) {
+      throw new RangeError('Each selected slider score must be a whole number from 1 to 10.');
+    }
     const band = getHealthAssessmentBand(score);
 
     return {
@@ -162,9 +165,7 @@ export function calculateHealthAssessmentV2(
       ? null
       : Math.round((rated.reduce((total, item) => total + item.score, 0) / rated.length) * 10) / 10;
 
-  const overallBand = getHealthAssessmentBand(
-    overallScore === null ? null : Math.round(overallScore)
-  );
+  const overallBand = getHealthAssessmentBand(overallScore);
 
   return {
     overallScore,

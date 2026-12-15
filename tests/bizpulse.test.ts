@@ -70,6 +70,7 @@ import {
   syncKpiTrackerWithCaseData,
 } from '../src/services/kpiEngine';
 import { CaseRecord } from '../src/types/bizpulse';
+import { calculateHealthAssessmentV2, getHealthAssessmentBand, HEALTH_ASSESSMENT_QUESTIONS } from '../src/services/healthAssessmentV2';
 
 function buildElectricalTradesCase(): CaseRecord {
   const base = createPristineBlankCase({
@@ -1086,4 +1087,48 @@ test('Coach specialist ROI tool calculates complete scenarios and rejects incomp
   assert.ok(context.includes('Second service vehicle'));
   assert.ok(context.includes('projections rather than guarantees'));
   assert.ok(buildCoachSpecialistContext([]).includes('No complete, valid ROI scenarios'));
+});
+
+
+test('Health Assessment v2 uses the agreed 12 questions, 1–10 bands and excludes missing evidence from the average', () => {
+  assert.equal(HEALTH_ASSESSMENT_QUESTIONS.length, 12);
+  assert.equal(getHealthAssessmentBand(1), 'Critical');
+  assert.equal(getHealthAssessmentBand(3), 'Critical');
+  assert.equal(getHealthAssessmentBand(4), 'Needs work');
+  assert.equal(getHealthAssessmentBand(6), 'Needs work');
+  assert.equal(getHealthAssessmentBand(7), 'Strong');
+  assert.equal(getHealthAssessmentBand(8), 'Strong');
+  assert.equal(getHealthAssessmentBand(9), 'Excellent');
+  assert.equal(getHealthAssessmentBand(10), 'Excellent');
+
+  const result = calculateHealthAssessmentV2({
+    direction: { score: 10, evidence: 'Documented annual plan' },
+    leadership: { score: 2, evidence: 'Owner makes all decisions' },
+    sales: { score: null, evidence: '' },
+  });
+
+  assert.equal(result.ratedCount, 2);
+  assert.equal(result.insufficientEvidenceCount, 10);
+  assert.equal(result.overallScore, 6);
+  assert.equal(result.overallBand, 'Needs work');
+  assert.equal(result.missingEvidence.length, 10);
+  assert.equal(result.strengths[0].key, 'direction');
+  assert.equal(result.improvementAreas[0].key, 'leadership');
+
+  const noEvidence = calculateHealthAssessmentV2({});
+  assert.equal(noEvidence.overallScore, null);
+  assert.equal(noEvidence.overallBand, 'Insufficient evidence');
+  assert.equal(noEvidence.ratedCount, 0);
+  assert.equal(noEvidence.insufficientEvidenceCount, 12);
+});
+
+test('Health Assessment v2 rejects non-integer and out-of-range slider answers', () => {
+  assert.throws(
+    () => calculateHealthAssessmentV2({ direction: { score: 4.5, evidence: '' } }),
+    /whole numbers from 1 to 10/
+  );
+  assert.throws(
+    () => calculateHealthAssessmentV2({ direction: { score: 0, evidence: '' } }),
+    /whole numbers from 1 to 10/
+  );
 });

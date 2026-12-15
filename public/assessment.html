@@ -23,7 +23,23 @@ button{border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:1
 .error{color:#b42318;font-size:13px;font-weight:700;display:none;margin-top:12px}
 .results{display:none}.score-card{background:var(--navy);color:#fff;border-radius:14px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.bigscore{font-size:44px;font-weight:900;line-height:1}.score-card p{color:#d5e2f3;margin:6px 0 0}.stat{font-size:12px;color:#d5e2f3}.result-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.result-box{border:1px solid var(--line);border-radius:12px;padding:16px}.result-box h3{margin:0 0 10px;font-size:15px}.result-box ul{padding-left:18px;margin:0}.result-box li{margin:7px 0}.barrow{display:grid;grid-template-columns:minmax(140px,1fr) 2fr 35px;gap:10px;align-items:center;margin:10px 0;font-size:12px}.bar{height:9px;border-radius:99px;background:#e9eef6;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}.band{font-size:11px;font-weight:800;color:#52627a}
 .plan-item{border-left:4px solid var(--orange);padding:8px 12px;margin:10px 0;background:#fff8f2;border-radius:0 8px 8px 0}.plan-item strong{display:block}.footer{text-align:center;color:#78869a;font-size:12px;padding:14px}
-@media(max-width:640px){.panel{padding:16px}.result-grid{grid-template-columns:1fr}.barrow{grid-template-columns:1fr 1.3fr 30px}.slider-row{gap:8px}}
+
+.report-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-end;margin:4px 0 18px;padding:0 2px 14px;border-bottom:2px solid var(--navy)}
+.report-heading .eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--orange);font-weight:900}
+.report-heading h2{font-size:clamp(23px,3vw,31px);line-height:1.15;color:var(--navy);margin:5px 0}
+.report-stamp{font-size:11px;line-height:1.5;text-align:right;color:var(--muted);font-weight:800;letter-spacing:.06em}
+.exec-summary{margin-top:18px;padding:17px 18px;border-left:4px solid var(--orange);background:#f7f9fc;border-radius:0 10px 10px 0}
+.exec-summary h3{margin:0 0 5px;font-size:14px;color:var(--navy)}
+.exec-summary p{margin:0;color:#40516a}
+.report-method{font-size:11px;color:#64748b;border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+.result-box h3{color:var(--navy);padding-bottom:8px;border-bottom:2px solid #dce5f1}
+.result-box:nth-child(1) h3{border-color:#6495ed}
+.result-box:nth-child(2) h3{border-color:#f5761a}
+.result-box:nth-child(3) h3{border-color:#9aa9bc}
+.plan-item{padding:12px 14px}
+@media(max-width:640px){.report-heading{align-items:flex-start;flex-direction:column}.report-stamp{text-align:left}}
+@media print{.report-heading{margin-top:0}.score-card{print-color-adjust:exact;-webkit-print-color-adjust:exact}.exec-summary{break-inside:avoid}}
+\n@media(max-width:640px){.panel{padding:16px}.result-grid{grid-template-columns:1fr}.barrow{grid-template-columns:1fr 1.3fr 30px}.slider-row{gap:8px}}
 @media print{body{background:#fff}.no-print,header .eyebrow{display:none!important}header{background:#fff;color:#112548;padding:12px 0}header p{color:#42536c}.panel{box-shadow:none;break-inside:avoid}.results{display:block!important}main{margin:0 auto}.footer{display:none}}
 </style>
 </head>
@@ -40,7 +56,9 @@ button{border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:1
 <p class="small">Scoring: 1–3 Critical · 4–6 Needs work · 7–8 Strong · 9–10 Excellent. “Not enough information” is excluded from the average, never counted as zero.</p>
 </section>
 <section class="results" id="results">
+<div class="report-heading"><div><div class="eyebrow">BizPulse · Executive view</div><h2>Business health report</h2><div class="small" id="reportDate">Assessment summary</div></div><div class="report-stamp">CONFIDENTIAL<br>PREPARED FOR BUSINESS REVIEW</div></div>
 <div class="panel"><div class="score-card"><div><div class="stat">OVERALL BUSINESS HEALTH SCORE</div><div class="bigscore" id="overall">—</div><p id="overallLabel">Based on scored capabilities</p></div><div><div class="stat" id="coverage">—</div><div class="stat" id="unknown">—</div></div></div>
+<div class="exec-summary"><h3>Executive summary</h3><p id="executiveSummary">Your results will be summarised here.</p></div>
 <div class="result-grid">
 <div class="result-box"><h3>Top strengths</h3><ul id="strengths"></ul></div>
 <div class="result-box"><h3>Priority improvement areas</h3><ul id="improvements"></ul></div>
@@ -48,7 +66,7 @@ button{border:0;border-radius:10px;padding:12px 18px;font-weight:800;font-size:1
 <div class="result-box"><h3>Capability profile</h3><div id="profile"></div></div>
 </div></div>
 <div class="panel"><h2 style="margin:0 0 6px">Your prioritised 30-day action plan</h2><p class="small">A practical starting point based on the lowest-rated capabilities. Validate each action against your business context before committing resources.</p><div id="plan"></div></div>
-<div class="panel"><h2 style="margin:0 0 6px">Questions for your AI Coach</h2><ul id="coachQuestions"></ul><div class="actions no-print"><button class="primary" onclick="window.print()">Print / save report as PDF</button><button class="secondary" onclick="document.getElementById('assessment').scrollIntoView({behavior:'smooth'})">Review my answers</button></div></div>
+<div class="panel"><h2 style="margin:0 0 6px">Questions for your AI Coach</h2><ul id="coachQuestions"></ul><div class="report-method"><strong>How to read this report:</strong> The overall score is the average of capabilities with a numerical rating. Capabilities marked “Not enough information” are excluded, not treated as zero. Ratings are a structured self-assessment, not an independently verified audit. Financial and cash-flow conclusions require supporting business records.</div><div class="actions no-print"><button class="primary" onclick="window.print()">Print / save report as PDF</button><button class="secondary" onclick="document.getElementById('assessment').scrollIntoView({behavior:'smooth'})">Review my answers</button></div></div>
 </section>
 <div class="footer">© 2026 Continuum Limited. BizPulse is a trading name of Continuum Limited.</div>
 </main>
@@ -96,6 +114,17 @@ document.getElementById("submit").addEventListener("click",()=>{
  document.getElementById("coverage").textContent=scored.length+" of 12 capabilities scored";
  document.getElementById("unknown").textContent=(12-scored.length)+" marked “Not enough information”";
  const ranked=[...scored].sort((a,b)=>b.score-a.score);
+ document.getElementById("reportDate").textContent="Prepared "+new Date().toLocaleDateString("en-NZ",{day:"numeric",month:"long",year:"numeric"})+" · Based on your 12-capability self-assessment";
+ const lowestForSummary=[...scored].sort((a,b)=>a.score-b.score)[0];
+ const highestForSummary=ranked[0];
+ let summary="You have completed the BizPulse capability review. ";
+ if(avg===null){summary+="No numerical ratings were provided, so a health score cannot yet be calculated. The immediate priority is to gather evidence across the 12 capabilities.";}
+ else {summary+="Your average capability rating is "+avg.toFixed(1)+"/10 ("+band(avg)+"), based on "+scored.length+" rated capabilities. ";
+ if(highestForSummary)summary+="Your highest-rated area is "+highestForSummary[0]+" ("+highestForSummary.score+"/10). ";
+ if(lowestForSummary)summary+="The first area to examine is "+lowestForSummary[0]+" ("+lowestForSummary.score+"/10). ";
+ if(12-scored.length)summary+=(12-scored.length)+" capability rating(s) need further evidence. ";
+ summary+="Use the priorities below as a discussion guide; validate the underlying facts before committing time or money.";}
+ document.getElementById("executiveSummary").textContent=summary;
  makeList("strengths",ranked.filter(x=>x.score>=7).slice(0,3).map(x=>"<strong>"+esc(x[0])+"</strong> — "+x.score+"/10 ("+band(x.score)+")"),"No capability scored 7 or above yet. This is an opportunity to establish a baseline.");
  makeList("improvements",[...ranked].reverse().slice(0,3).map(x=>"<strong>"+esc(x[0])+"</strong> — "+x.score+"/10 ("+band(x.score)+")"),"No scored improvement areas available.");
  const gaps=items.map((it,i)=>({it,a:answers[i]})).filter(x=>x.a.na||!x.a.evidence.trim()).map(x=>"<strong>"+esc(x.it[0])+"</strong> — "+(x.a.na?"rating not available":"no supporting evidence recorded"));

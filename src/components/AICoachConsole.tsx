@@ -195,6 +195,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
           healthInputs: caseRecord.healthInputs,
           financials: caseRecord.financials,
           overallHealth: caseRecord.overallHealth,
+          executiveAssessment: caseRecord.executiveAssessment || null,
           uploadedDocuments: sanitizeDocumentsForAiPayload(caseRecord.uploadedDocuments || []),
           crossDocumentSynthesis: caseRecord.crossDocumentSynthesis || null,
           crmContacts: caseRecord.crmContacts || [],

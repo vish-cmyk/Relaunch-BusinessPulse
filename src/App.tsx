@@ -15,6 +15,7 @@ import { Roadmap90Day } from './components/Roadmap90Day';
 import { WeeklyDashboardView, ContinuitySubTab } from './components/WeeklyDashboardView';
 import { SevenDaySprint } from './components/SevenDaySprint';
 import { AICoachConsole } from './components/AICoachConsole';
+import { ExecutiveAssessmentView } from './components/ExecutiveAssessmentView';
 import { ChallengeMeView } from './components/ChallengeMeView';
 import { ReportExportModal } from './components/ReportExportModal';
 import { CheckoutModal } from './components/CheckoutModal';
@@ -1218,6 +1219,14 @@ function BizPulseWorkspace() {
               setCoachInitialPrompt(prompt);
               setActiveTab('aicoach');
             }}
+          />
+        )}
+
+        {activeTab === 'executiveassessment' && (
+          <ExecutiveAssessmentView
+            key={`executive-assessment-${activeCase.id}`}
+            caseRecord={activeCase}
+            onSave={(updated) => persistCase(updated, true)}
           />
         )}
 

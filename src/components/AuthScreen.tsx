@@ -379,7 +379,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </div>
 
                 <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#060606] leading-[1.14] max-w-2xl">
-                  Understand your business. Find hidden opportunities. Improve cash flow. Make better decisions. Keep moving forward.
+                  A Business Companion for the decisions, meetings and opportunities that move your business forward.
                 </h1>
 
                 <p className="text-lg sm:text-xl font-bold text-[#020203]">
@@ -388,7 +388,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
 
                 <div className="space-y-3 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl pt-1">
                   <p>
-                    <strong className="text-[#0F172A]">BizPulse</strong> (by RELAUNCH) is a practical business health, profit intelligence, and ongoing membership co-pilot built for busy owners — helping you spot cash-flow pressure, unbilled margin leakage, slow debtors, and owner bottlenecks before they turn into crises.
+                    <strong className="text-[#0F172A]">BizPulse</strong> (by RELAUNCH) is your practical AI Business Companion — helping you understand your business, prepare for important conversations, make clearer commercial decisions and turn opportunities into purposeful next steps. Its business health and profit intelligence tools help bring cash flow, margins, customers and owner-dependency into focus.
                   </p>
                   <p>
                     Unlike generic AI chat that forgets your business every session, BizPulse remembers your saved financials, 12-capability health baseline, CRM pipeline, ROI models, and monthly progress reviews.

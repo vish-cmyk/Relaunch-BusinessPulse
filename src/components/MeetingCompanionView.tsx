@@ -30,10 +30,12 @@ export const MeetingCompanionView: React.FC<MeetingCompanionViewProps> = ({ busi
     `Other context: ${notes || 'None provided'}`,
   ].join('\n'), [businessName, prospect, meetingStage, meetingPurpose, offering, knownNeeds, desiredOutcome, concerns, notes]);
 
-  const askCompanion = (stage: 'prepare' | 'debrief') => {
+  const askCompanion = (stage: 'prepare' | 'during' | 'debrief') => {
     const instruction = stage === 'prepare'
       ? 'Act as my practical business meeting partner. Using the meeting context below and my saved BizPulse business context, help me prepare to earn the opportunity ethically. Give me: (1) a concise meeting objective and success definition, (2) a tailored opening, (3) the 5 highest-value discovery questions, (4) likely buyer priorities and objections with honest responses, (5) evidence or proof points I should bring, (6) negotiation boundaries and questions to clarify before making commitments, (7) a strong next-step close. Distinguish facts from assumptions, do not invent facts about the prospect, and do not promise outcomes or recommend misleading pressure tactics. Keep it concise and usable in a live meeting.'
-      : 'Help me debrief this business meeting using the context below and my saved BizPulse business context. Separate what was said from my interpretation. Identify the buyer needs, buying signals, unresolved questions, risks, commitments made, follow-up actions with owners and dates, and a professional follow-up message. Suggest the best next move without assuming the deal is won.';
+      : stage === 'during'
+        ? 'I am in or about to re-enter this business meeting. Be my concise, ethical in-the-moment thinking partner. Based only on the context below, give me a short response I can use now: clarify the likely issue, suggest one or two useful questions to ask, offer a truthful way to respond to the concern, and identify any commitment I should avoid until verified. Do not invent facts, use pressure tactics, or give me a long script. If context is insufficient, tell me the single most useful question to ask.'
+        : 'Help me debrief this business meeting using the context below and my saved BizPulse business context. Separate what was said from my interpretation. Identify the buyer needs, buying signals, unresolved questions, risks, commitments made, follow-up actions with owners and dates, and a professional follow-up message. Suggest the best next move without assuming the deal is won.';
     onOpenCompanion(`${instruction}\n\n${brief}`);
   };
 
@@ -98,6 +100,7 @@ export const MeetingCompanionView: React.FC<MeetingCompanionViewProps> = ({ busi
               <li className="flex gap-2"><NotebookPen className="mt-0.5 h-4 w-4 shrink-0 text-[#0F52BA]" /><span><strong className="text-[#0F172A]">Follow through:</strong> debrief, draft follow-up and identify actions.</span></li>
             </ul>
             <button type="button" disabled={!ready} onClick={() => askCompanion('prepare')} className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F52BA] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#0A3D8F] disabled:cursor-not-allowed disabled:opacity-40">Prepare me for this meeting <ArrowRight className="h-4 w-4" /></button>
+            <button type="button" disabled={!ready} onClick={() => askCompanion('during')} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#F5761A] bg-[#FFF7ED] px-4 py-3 text-sm font-bold text-[#9A3412] transition hover:bg-[#FFEDD5]">During the meeting: help me respond</button>
             <button type="button" disabled={!ready} onClick={() => askCompanion('debrief')} className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-[#0F52BA] bg-white px-4 py-3 text-sm font-bold text-[#0F52BA] transition hover:bg-[#EDF3FD] disabled:cursor-not-allowed disabled:opacity-40">After the meeting: debrief with Companion</button>
             {!ready && <p className="mt-2 text-center text-xs text-[#64748B]">Enter the prospect's name and meeting purpose to continue.</p>}
           </div>

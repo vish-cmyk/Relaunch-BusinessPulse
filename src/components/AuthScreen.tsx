@@ -408,7 +408,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => focusAuthPanel('register', 'Free Forever')
+                  onClick={() => focusAuthPanel('register', 'Free Forever')}
                   className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
                   <span>Get Started Free</span>

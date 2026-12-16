@@ -918,12 +918,14 @@ test('14. WorkspacePageNav lists titles for every workspace page in order with o
   const userPages = getWorkspacePagesList(false);
   const adminPages = getWorkspacePagesList(true);
 
-  assert.equal(userPages.length, 14);
+  assert.equal(userPages.length, 16);
   assert.equal(userPages[0].id, 'essentials');
-  assert.equal(userPages[userPages.length - 1].id, 'aicoach');
+  assert.equal(userPages[14].id, 'meetingprep');
+  assert.equal(userPages[15].id, 'aicoach');
+  assert.equal(userPages.some((p) => p.id === 'succession'), true);
   assert.equal(userPages.some((p) => p.id === 'admin'), false);
 
-  assert.equal(adminPages.length, 15);
+  assert.equal(adminPages.length, 17);
   assert.equal(adminPages[adminPages.length - 1].id, 'admin');
 
   for (const page of adminPages) {

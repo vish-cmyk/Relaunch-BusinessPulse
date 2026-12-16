@@ -42,6 +42,9 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
   const customerCount = financials?.customerCount ?? (contacts.length ? contacts.length : null);
   const profitOpportunities = caseRecord.recommendations?.profitOpportunities;
   const opportunityCount = Array.isArray(profitOpportunities) ? profitOpportunities.length : null;
+  const profileReady = Boolean(profile.name && profile.name.trim().length > 1);
+  const healthReady = Boolean(health && (health.answeredCount ?? 0) >= 10);
+  const insightsReady = Boolean(caseRecord.recommendations?.generatedAt);
 
   const notifications = [
     ...(priorities.length ? [{
@@ -108,7 +111,7 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <button onClick={onOpenCoach} className="inline-flex items-center gap-2 rounded-xl bg-[#F5761A] px-5 py-3 font-bold text-white shadow-sm transition hover:bg-[#E0650D]">
-                <Bot className="h-7 w-7" strokeWidth={2.8} /> Meet AI Coach <ArrowRight className="h-5 w-5" strokeWidth={2.8} />
+                <Bot className="h-7 w-7" strokeWidth={2.8} /> Meet your Business Companion <ArrowRight className="h-5 w-5" strokeWidth={2.8} />
               </button>
               <button onClick={() => onNavigate('health')} className="inline-flex items-center gap-2 rounded-xl border border-[#B7CEF7] bg-white px-5 py-3 font-semibold text-[#0F52BA] transition hover:bg-[#EDF3FD]">
                 Review business health
@@ -126,6 +129,34 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
           </div>
         </div>
       </div>
+
+      <Panel className="p-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F5761A]">A useful first result</p>
+            <h2 className="mt-1 text-xl font-bold text-[#071936]">Three steps to make BizPulse work for your business</h2>
+            <p className="mt-1 text-sm text-[#64748B]">You do not need to use every tool. Start with the essentials, then focus on the one action that matters most.</p>
+          </div>
+          <span className="text-sm font-semibold text-[#0F52BA]">${[profileReady, healthReady, insightsReady].filter(Boolean).length} of 3 foundations in place</span>
+        </div>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          {[
+            { done: profileReady, number: '01', title: 'Tell us about the business', detail: 'Add your business basics and the outcome you want.', tab: 'essentials', action: 'Review business profile' },
+            { done: healthReady, number: '02', title: 'Find the pressure points', detail: 'Complete the 12-capability health assessment using what you know today.', tab: 'health', action: 'Review business health' },
+            { done: insightsReady, number: '03', title: 'Choose your next move', detail: 'Turn the evidence into a short list of practical priorities.', tab: 'recommendations', action: 'Build my priorities' },
+          ].map((step) => (
+            <button key={step.number} onClick={() => onNavigate(step.tab)} className="rounded-xl border border-[#D8E4F8] bg-[#F8FBFF] p-4 text-left transition hover:border-[#6495ED] hover:bg-white">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold tracking-wider text-[#0F52BA]">STEP {step.number}</span>
+                {step.done ? <span className="inline-flex items-center gap-1 text-xs font-bold text-[#15803D]"><CheckCircle2 className="h-4 w-4" /> In place</span> : <span className="text-xs font-semibold text-[#C25107]">Recommended</span>}
+              </div>
+              <h3 className="mt-3 font-bold text-[#071936]">{step.title}</h3>
+              <p className="mt-1 min-h-10 text-sm leading-relaxed text-[#64748B]">{step.detail}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#0F52BA]">{step.done ? 'Review' : step.action} <ArrowRight className="h-4 w-4" /></span>
+            </button>
+          ))}
+        </div>
+      </Panel>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map((metric) => {
@@ -185,13 +216,13 @@ export const WorkspaceHome: React.FC<WorkspaceHomeProps> = ({ caseRecord, onNavi
             <div className="flex items-center gap-3">
               <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-white/10"><Bot className="h-7 w-7 text-[#F5761A]" strokeWidth={2.8} /></span>
               <div>
-                <h2 className="text-2xl font-bold">AI Coach</h2>
-                <p className="text-sm text-[#DCE8FC]">Your practical business thinking partner</p>
+                <h2 className="text-2xl font-bold">Business Companion</h2>
+                <p className="text-sm text-[#DCE8FC]">A thinking partner grounded in your saved business context</p>
               </div>
             </div>
-            <p className="mt-5 max-w-md text-lg font-semibold leading-relaxed">Have a challenge, a decision to make, or an opportunity to explore?</p>
+            <p className="mt-5 max-w-md text-lg font-semibold leading-relaxed">Work through a real business challenge, test a decision, or uncover your next opportunity.</p>
             <button onClick={onOpenCoach} className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#F5761A] px-5 py-3 font-bold text-white transition hover:bg-[#E0650D]">
-              Start a conversation <ArrowRight className="h-5 w-5" strokeWidth={2.8} />
+              Discuss your next move <ArrowRight className="h-5 w-5" strokeWidth={2.8} />
             </button>
           </div>
           <div className="grid grid-cols-2 gap-3 p-5">

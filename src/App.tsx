@@ -16,6 +16,7 @@ import { WeeklyDashboardView, ContinuitySubTab } from './components/WeeklyDashbo
 import { SevenDaySprint } from './components/SevenDaySprint';
 import { AICoachConsole } from './components/AICoachConsole';
 import { ExecutiveAssessmentView } from './components/ExecutiveAssessmentView';
+import { SuccessionReadinessView } from './components/SuccessionReadinessView';
 import { ChallengeMeView } from './components/ChallengeMeView';
 import { ReportExportModal } from './components/ReportExportModal';
 import { CheckoutModal } from './components/CheckoutModal';
@@ -1225,6 +1226,14 @@ function BizPulseWorkspace() {
         {activeTab === 'executiveassessment' && (
           <ExecutiveAssessmentView
             key={`executive-assessment-${activeCase.id}`}
+            caseRecord={activeCase}
+            onSave={(updated) => persistCase(updated, true)}
+          />
+        )}
+
+        {activeTab === 'succession' && (
+          <SuccessionReadinessView
+            key={`succession-${activeCase.id}`}
             caseRecord={activeCase}
             onSave={(updated) => persistCase(updated, true)}
           />

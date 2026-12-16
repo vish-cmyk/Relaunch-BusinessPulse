@@ -886,15 +886,14 @@ async function startServer() {
     const productsServices = profile?.mainProductsServices || 'General products/services';
     const customerTypes = profile?.mainCustomerTypes || 'General clients';
 
-    let successionSummary = 'BUSINESS CONTINUITY & SUCCESSION: No saved readiness review yet.\\n';
+    let successionSummary = 'BUSINESS CONTINUITY & SUCCESSION: No saved readiness review yet.\n';
     if (successionPlan && typeof successionPlan === 'object') {
       const safeSuccessionText = (value: any, max = 500) => typeof value === 'string' ? value.slice(0, max) : '';
       const successionActions = Array.isArray(successionPlan.priorityActions)
         ? successionPlan.priorityActions.slice(0, 12).map((value: any) => safeSuccessionText(value, 240)).filter(Boolean)
         : [];
-      successionSummary = `BUSINESS CONTINUITY & SUCCESSION (owner-reported planning inputs):\\n- Last reviewed: \${safeSuccessionText(successionPlan.reviewedAt, 80) || 'Not supplied'}\\n- Owner dependency: \${safeSuccessionText(successionPlan.ownerDependency, 80) || 'Not assessed'}\\n- Successor readiness: \${safeSuccessionText(successionPlan.successorStatus, 100) || 'Not assessed'}\\n- Knowledge documentation: \${safeSuccessionText(successionPlan.knowledgeDocumentation, 100) || 'Not assessed'}\\n- Key relationships: \${safeSuccessionText(successionPlan.keyRelationships, 100) || 'Not assessed'}\\n- Continuity plan: \${safeSuccessionText(successionPlan.continuityPlan, 80) || 'Not assessed'}\\n- Transition intention: \${safeSuccessionText(successionPlan.transitionIntent, 100) || 'Not decided'}\\n- Planning horizon: \${safeSuccessionText(successionPlan.transitionHorizon, 100) || 'Not decided'}\\n- Key risks: \${safeSuccessionText(successionPlan.keyRisks, 1200) || 'None supplied'}\\n- Priority actions: \${successionActions.join('; ') || 'None supplied'}\\nTreat these as owner-reported planning inputs, not verified legal, financial or valuation facts. Do not imply that a successor is ready unless the owner has explicitly said so.\\n`;
+      successionSummary = `BUSINESS CONTINUITY & SUCCESSION (owner-reported planning inputs):\n- Last reviewed: ${safeSuccessionText(successionPlan.reviewedAt, 80) || 'Not supplied'}\n- Owner dependency: ${safeSuccessionText(successionPlan.ownerDependency, 80) || 'Not assessed'}\n- Successor readiness: ${safeSuccessionText(successionPlan.successorStatus, 100) || 'Not assessed'}\n- Knowledge documentation: ${safeSuccessionText(successionPlan.knowledgeDocumentation, 100) || 'Not assessed'}\n- Key relationships: ${safeSuccessionText(successionPlan.keyRelationships, 100) || 'Not assessed'}\n- Continuity plan: ${safeSuccessionText(successionPlan.continuityPlan, 80) || 'Not assessed'}\n- Transition intention: ${safeSuccessionText(successionPlan.transitionIntent, 100) || 'Not decided'}\n- Planning horizon: ${safeSuccessionText(successionPlan.transitionHorizon, 100) || 'Not decided'}\n- Key risks: ${safeSuccessionText(successionPlan.keyRisks, 1200) || 'None supplied'}\n- Priority actions: ${successionActions.join('; ') || 'None supplied'}\nTreat these as owner-reported planning inputs, not verified legal, financial or valuation facts. Do not imply that a successor is ready unless the owner has explicitly said so.\n`;
     }
-
     let healthSummary = 'TWELVE BUSINESS HEALTH CAPABILITIES (Owner-Reported):\\n';
     if (healthInputs && typeof healthInputs === 'object') {
       for (const [key, val] of Object.entries<any>(healthInputs)) {

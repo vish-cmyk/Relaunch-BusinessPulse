@@ -341,7 +341,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              {renderUsageMeter('AI Coach & Challenge', used.coachMessages, limits.coachMessagesPerMonth)}
+              {renderUsageMeter('Business Companion & Challenge', used.coachMessages, limits.coachMessagesPerMonth)}
               {renderUsageMeter('Document Audits', used.documentAudits, limits.documentAuditsPerMonth)}
               {renderUsageMeter('Diagnostics & Reviews', used.recommendations, limits.recommendationsPerMonth)}
               <div className="p-3 rounded bg-[#F8FAFC] border border-[#0F172A]/12 space-y-1">

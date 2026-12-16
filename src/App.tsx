@@ -17,6 +17,7 @@ import { SevenDaySprint } from './components/SevenDaySprint';
 import { AICoachConsole } from './components/AICoachConsole';
 import { ExecutiveAssessmentView } from './components/ExecutiveAssessmentView';
 import { SuccessionReadinessView } from './components/SuccessionReadinessView';
+import { MeetingCompanionView } from './components/MeetingCompanionView';
 import { ChallengeMeView } from './components/ChallengeMeView';
 import { ReportExportModal } from './components/ReportExportModal';
 import { CheckoutModal } from './components/CheckoutModal';
@@ -1236,6 +1237,17 @@ function BizPulseWorkspace() {
             key={`succession-${activeCase.id}`}
             caseRecord={activeCase}
             onSave={(updated) => persistCase(updated, true)}
+          />
+        )}
+
+        {activeTab === 'meetingprep' && (
+          <MeetingCompanionView
+            key={`meeting-companion-${activeCase.id}`}
+            businessName={activeCase.profile.name}
+            onOpenCompanion={(prompt) => {
+              setCoachInitialPrompt(prompt);
+              setActiveTab('aicoach');
+            }}
           />
         )}
 

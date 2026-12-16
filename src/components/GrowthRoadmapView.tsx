@@ -75,7 +75,7 @@ export const GrowthRoadmapView: React.FC<GrowthRoadmapViewProps> = ({
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              All 4 Pillars
+              All 8 Pillars
             </button>
             {GROWTH_ROADMAP_PILLARS.map((pillar) => (
               <button
@@ -110,7 +110,7 @@ export const GrowthRoadmapView: React.FC<GrowthRoadmapViewProps> = ({
                   <span className="font-mono font-bold text-[#0F52BA] tracking-wider">
                     Pillar {pillar.number}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-[#ECFDF5] text-[#15803D] border border-[#A7F3D0] font-semibold">
+                  <span className="px-2 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] font-semibold">
                     {pillar.releaseStatus}
                   </span>
                 </div>

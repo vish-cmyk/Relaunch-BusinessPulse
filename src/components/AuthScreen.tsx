@@ -393,6 +393,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
                   <p>
                     Unlike generic AI chat that forgets your business every session, BizPulse remembers your saved financials, 12-capability health baseline, CRM pipeline, ROI models, and monthly progress reviews.
                   </p>
+                  <p>
+                    Your Business Companion supports you before, during and after important sales and business meetings — helping you prepare, think clearly in the conversation, respond to concerns, agree practical next steps and follow through on opportunities.
+                  </p>
                 </div>
               </div>
 

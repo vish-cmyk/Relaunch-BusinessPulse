@@ -33,10 +33,10 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
   },
   {
     id: 'recommendations',
-    shortTitle: 'Coaching',
-    title: '4. Priority Coaching & Recommendations',
+    shortTitle: 'Insights',
+    title: '4. Priority Insights & Recommendations',
     category: 'Core Diagnostic',
-    subtitle: 'Turn diagnostic evidence into top commercial priorities and margin opportunities.',
+    subtitle: 'Turn diagnostic evidence into clear commercial priorities and practical next steps.',
   },
   {
     id: 'roadmap',
@@ -110,10 +110,10 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
   },
   {
     id: 'aicoach',
-    shortTitle: 'AI Coach',
-    title: '15. Chat with AI Business Coach',
+    shortTitle: 'Companion',
+    title: '15. Your Business Companion',
     category: 'Advisory',
-    subtitle: 'Discuss pricing, cash collection, staffing, or next moves grounded in your workspace.',
+    subtitle: 'Explore challenges, decisions and opportunities using your saved business context.',
   },
 ];
 

@@ -890,6 +890,19 @@ export interface ExecutiveAssessmentRecord {
   methodology: string;
 }
 
+export interface SuccessionReadinessRecord {
+  reviewedAt: string;
+  ownerDependency: 'Not assessed' | 'Low' | 'Moderate' | 'High' | 'Critical';
+  successorStatus: 'Not identified' | 'Potential successor identified' | 'In development' | 'Ready';
+  knowledgeDocumentation: 'Not documented' | 'Partly documented' | 'Documented and accessible';
+  keyRelationships: 'Owner-held' | 'Shared with team' | 'Documented and transferable';
+  continuityPlan: 'None' | 'Informal' | 'Documented' | 'Tested';
+  transitionIntent: 'Not decided' | 'Family succession' | 'Management succession' | 'Sale' | 'Retirement' | 'Other';
+  transitionHorizon: 'Not decided' | 'Within 12 months' | '1–3 years' | '3–5 years' | 'More than 5 years';
+  keyRisks: string;
+  priorityActions: string[];
+}
+
 export interface CaseRecord {
   id: string;
   profile: BusinessProfile;
@@ -897,6 +910,7 @@ export interface CaseRecord {
   overallHealth: OverallHealthAssessment | null;
   /** External executive review; never merged into native healthInputs. */
   executiveAssessment?: ExecutiveAssessmentRecord | null;
+  successionPlan?: SuccessionReadinessRecord | null;
   financials: FinancialData | null;
   recommendations: RecommendationOutput | null;
   uploadedDocuments?: UploadedDocument[];

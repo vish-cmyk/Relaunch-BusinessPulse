@@ -203,6 +203,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
           recommendations: caseRecord.recommendations,
           actionPlan: caseRecord.actionPlan || [],
           continuity: caseRecord.continuity || null,
+          successionPlan: caseRecord.successionPlan || null,
         },
       });
 

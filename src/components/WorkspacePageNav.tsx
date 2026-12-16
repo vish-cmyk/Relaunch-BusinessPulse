@@ -118,14 +118,14 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
   {
     id: 'meetingprep',
     shortTitle: 'Meeting Companion',
-    title: '17. Business Opportunity & Meeting Companion',
+    title: '16. Business Opportunity & Meeting Companion',
     category: 'Business Development',
     subtitle: 'Prepare for customer meetings, handle objections thoughtfully, agree next steps and debrief opportunities.',
   },
   {
     id: 'aicoach',
     shortTitle: 'Companion',
-    title: '16. Your Business Companion',
+    title: '17. Your Business Companion',
     category: 'Advisory',
     subtitle: 'Explore challenges, decisions and opportunities using your saved business context.',
   },

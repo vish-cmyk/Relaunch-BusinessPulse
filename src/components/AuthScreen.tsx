@@ -187,6 +187,13 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             </button>
             <button
               type="button"
+              onClick={() => scrollToSection('business-reality-check')}
+              className="font-semibold text-[#0F52BA] hover:text-[#0A3D8F] transition whitespace-nowrap shrink-0"
+            >
+              5-Question Check
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setHowToUseOpen((prev) => !prev);
                 setGuideRunState('ready');
@@ -297,6 +304,9 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               <button type="button" onClick={() => scrollToSection('who-its-for')} className="text-left px-3 py-2.5 rounded bg-[#F8FAFC] hover:bg-[#EDF3FD]">
                 Who It&apos;s For
               </button>
+              <button type="button" onClick={() => scrollToSection('business-reality-check')} className="text-left px-3 py-2.5 rounded bg-[#EDF3FD] text-[#0F52BA] font-semibold">
+                5-Question Check
+              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -390,7 +400,15 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => focusAuthPanel('register', 'Free Forever')}
+                  onClick={() => scrollToSection('business-reality-check')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#F5761A] hover:bg-[#E0650D] text-white text-sm font-bold transition whitespace-nowrap shrink-0"
+                >
+                  <span>Take the 5-Question Check</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => focusAuthPanel('register', 'Free Forever')
                   className="inline-flex items-center gap-2 px-5 py-3 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
                 >
                   <span>Get Started Free</span>

@@ -407,7 +407,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
         <div className="bg-white/10 border border-white/15 rounded px-4 py-3 flex items-start sm:items-center gap-3 text-sm text-[#E2E8F0]">
           <FileLock2 className="w-5 h-5 text-[#6495ED] shrink-0 mt-0.5 sm:mt-0" />
           <span>
-            <strong className="text-white">Privacy Protection Enforced:</strong> Customer financial documents, ledgers, and private AI coaching conversations are strictly excluded from administrator views and exports by default.
+            <strong className="text-white">Privacy Protection Enforced:</strong> Customer financial documents, ledgers, and private Business Companion conversations are strictly excluded from administrator views and exports by default.
           </span>
         </div>
       </div>

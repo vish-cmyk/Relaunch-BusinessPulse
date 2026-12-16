@@ -102,9 +102,16 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
     subtitle: 'Test key business decisions against your real cash and team capacity.',
   },
   {
+    id: 'executiveassessment',
+    shortTitle: 'Executive Assessment',
+    title: '14. Executive 12-Capability Assessment',
+    category: 'Core Diagnostic',
+    subtitle: 'Complete and save a separate evidence-led executive review for this business.',
+  },
+  {
     id: 'aicoach',
     shortTitle: 'AI Coach',
-    title: '14. Chat with AI Business Coach',
+    title: '15. Chat with AI Business Coach',
     category: 'Advisory',
     subtitle: 'Discuss pricing, cash collection, staffing, or next moves grounded in your workspace.',
   },

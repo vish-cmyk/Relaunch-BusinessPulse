@@ -975,7 +975,7 @@ function BizPulseWorkspace() {
           <div className="max-w-7xl mx-auto flex items-center gap-2 font-semibold">
             <Ban className="w-4 h-4 shrink-0" />
             <span>
-              Your account is currently suspended. Existing saved records remain intact, while AI coach, document audits, and new workspace creation are paused. Contact support@relaunch.co.nz for assistance.
+              Your account is currently suspended. Existing saved records remain intact, while Business Companion access, document audits, and new workspace creation are paused. Contact support@relaunch.co.nz for assistance.
             </span>
           </div>
         </div>

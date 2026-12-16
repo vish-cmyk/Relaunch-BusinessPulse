@@ -22,6 +22,7 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { BIZPULSE_VISION, GROWTH_ROADMAP_PILLARS } from '../data/growthRoadmap';
 import { PricingPage } from './PricingPage';
+import { BusinessRealityCheck } from './BusinessRealityCheck';
 import {
   HowToUseGuide,
   BIZPULSE_GUIDE_STAGES,
@@ -685,6 +686,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onSuccess }) => {
             </div>
           </div>
         </section>
+
+        <BusinessRealityCheck onContinue={() => focusAuthPanel('register', 'Free Forever')} />
 
         {/* Who It's For + Why BizPulse vs Generic AI + What Happens Next */}
         <section id="who-its-for" className="border-t border-[#0F172A]/10 bg-white py-14">

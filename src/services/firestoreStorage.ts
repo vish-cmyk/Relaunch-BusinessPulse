@@ -105,7 +105,7 @@ export function createPristineBlankCase(profileOverrides?: Partial<BusinessProfi
       {
         id: 'msg-' + Date.now(),
         sender: 'coach',
-        text: `Welcome to BizPulse. I am your commercial business coach. Please complete your Business Essentials and the 12 Business Health Capabilities to generate your evidence-based turnaround diagnostic.`,
+        text: `Welcome to BizPulse. I am your Business Companion. Please complete your Business Essentials and the 12 Business Health Capabilities to generate your evidence-based turnaround diagnostic.`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       }
     ],
@@ -123,6 +123,7 @@ export function createPristineBlankCase(profileOverrides?: Partial<BusinessProfi
       quarterlyReviews: [],
     },
     kpiTracker: null,
+    successionPlan: null,
     reportBlocks: [],
     reportEditorSettings: { fontFamily: 'sans', fontSize: 'base' },
     subscriptionTier: 'free_trial',
@@ -188,6 +189,7 @@ function normalizeLoadedCase(data: CaseRecord): CaseRecord {
           monthlyReviews: [],
           quarterlyReviews: [],
         },
+    successionPlan: data.successionPlan ?? null,
     kpiTracker: data.kpiTracker
       ? {
           selectedPreset: data.kpiTracker.selectedPreset || 'general_sme',

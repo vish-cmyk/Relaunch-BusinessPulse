@@ -48,7 +48,7 @@ export const SuccessionReadinessView: React.FC<SuccessionReadinessViewProps> = (
     return { completed, total: items.length, percentage: Math.round((completed / items.length) * 100) };
   }, [record]);
 
-  const update = <K extends keyof typeof DEFAULT_RECORD>(
+  const update = <K extends keyof typeof DEFAULT_RECORD,>(
     key: K,
     value: (typeof DEFAULT_RECORD)[K],
   ) => setRecord((current) => ({ ...current, [key]: value }));

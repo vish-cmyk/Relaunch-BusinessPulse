@@ -699,7 +699,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({
 
                         <td className="py-4 px-4 space-y-1 text-xs sm:text-sm font-mono tabular-nums whitespace-nowrap">
                           <div>
-                            Coach: <strong>{u.used.coachMessages}</strong>/{u.limits.coachMessagesPerMonth}{' '}
+                            Companion: <strong>{u.used.coachMessages}</strong>/{u.limits.coachMessagesPerMonth}{' '}
                             <span className="text-[#15803D]">({u.remaining.coachMessages} left)</span>
                           </div>
                           <div>

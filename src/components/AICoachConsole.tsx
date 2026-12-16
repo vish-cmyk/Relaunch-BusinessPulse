@@ -62,11 +62,11 @@ export const AICoachConsole: React.FC<AICoachConsoleProps> = ({
 
   const getInitialWelcomeText = (p: BusinessProfile) => {
     if (p.isDemonstrationCase) {
-      return `Kia ora Vish and Managing Partner. I am your ongoing AI Business Coach for Apex Managed Services Ltd. I have loaded your 12-Capability Health scores, baseline financials (NZ$1.28M revenue, NZ$38k cash, NZ$52k overdraft drawn, NZ$58k >60-day overdue debtors), CRM pipeline, and ROI models.
+      return `Kia ora Vish and Managing Partner. I am your ongoing Business Companion for Apex Managed Services Ltd. I have loaded your 12-Capability Health scores, baseline financials (NZ$1.28M revenue, NZ$38k cash, NZ$52k overdraft drawn, NZ$58k >60-day overdue debtors), CRM pipeline, and ROI models.
 
 Ask questions, disagree with any recommendation, compare options, or turn our discussion directly into Action Plan and CRM follow-up tasks.`;
     }
-    return `Welcome to AI Coach for ${p.name || 'your business'}.
+    return `Welcome to Business Companion for ${p.name || 'your business'}.
 Context active: ${p.industry} (${p.country}, Currency: ${p.currency}) | Health: ${
       caseRecord.overallHealth?.overallScore ?? 'Pending'
     }/100 | CRM: ${caseRecord.crmContacts?.length || 0} record(s) | ROI Scenarios: ${
@@ -241,7 +241,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
       setMessages(priorMessages);
       if (!customPrompt) setInputPrompt(textToSend);
       setLastFailedPrompt(textToSend);
-      setChatError(err?.message || 'Unable to reach AI Coach right now.');
+      setChatError(err?.message || 'Unable to reach your Business Companion right now.');
     } finally {
       setIsLoading(false);
     }
@@ -279,14 +279,14 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
         opportunityValue: 0,
         monthlyValue: 0,
         nextFollowUpDate: followUpDate,
-        leadSource: `AI Coach (${selectedTopic})`,
-        notes: `Agreed in AI Coach (${act.timeframe}): ${act.title}`,
+        leadSource: `Business Companion (${selectedTopic})`,
+        notes: `Agreed in Business Companion (${act.timeframe}): ${act.title}`,
         interactions: [
           {
             id: `int-${Date.now()}`,
             date: nowIso.slice(0, 10),
             type: 'Note',
-            summary: `Created follow-up task from AI Coach: ${act.title}`,
+            summary: `Created follow-up task from Business Companion: ${act.title}`,
           },
         ],
         createdAt: nowIso,
@@ -312,11 +312,11 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
         ? 'Horizon 2 (Days 8–30)'
         : 'Horizon 3 (Days 31–90)',
       priority: act.priority,
-      businessIssue: `Agreed in AI Coach (${selectedTopic})`,
+      businessIssue: `Agreed in Business Companion (${selectedTopic})`,
       action: act.title,
       accountableRole: act.ownerRole || 'Owner',
       timeframe: act.timeframe || 'Within 7 days',
-      requiredInformationOrResources: ['Agreed in AI Coach session'],
+      requiredInformationOrResources: ['Agreed in Business Companion session'],
       measurableSuccessIndicator: `Completed within ${act.timeframe || 'target window'}`,
       dependencyOrRisk: 'Verify working assumptions before committing cash.',
       status: 'pending',
@@ -349,7 +349,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
       action: summaryLine.slice(0, 180),
       accountableRole: userRole,
       timeframe: 'Within 7 days',
-      requiredInformationOrResources: ['Notes from AI Coach thread'],
+      requiredInformationOrResources: ['Notes from Business Companion thread'],
       measurableSuccessIndicator: 'Action reviewed and confirmed with coach metrics',
       dependencyOrRisk: 'Confirm any flagged AI assumptions first.',
       status: 'pending',
@@ -423,14 +423,14 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-[#0F52BA] text-white flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" />
-                AI Coach
+                Business Companion
               </span>
               <span className="text-[#CBD5E1] text-xs font-medium">
                 Ongoing Context-Aware Business Advisory
               </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              AI Coach ({profile.name})
+              Business Companion ({profile.name})
             </h2>
             <p className="text-sm text-[#CBD5E1] max-w-3xl leading-relaxed">
               Multi-turn advisory grounded in {profile.name} ({profile.industry}, {profile.country}) — using your 12-Capability Health scores, {caseRecord.recommendations ? 'saved diagnostic recommendations, ' : ''}{caseRecord.crmContacts?.length || 0} CRM record{(caseRecord.crmContacts?.length || 0) === 1 ? '' : 's'}, {caseRecord.roiScenarios?.length || 0} ROI scenario{(caseRecord.roiScenarios?.length || 0) === 1 ? '' : 's'}, and {caseRecord.uploadedDocuments?.length || 0} document{(caseRecord.uploadedDocuments?.length || 0) === 1 ? '' : 's'}.
@@ -668,7 +668,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
                 >
                   <div className="flex items-center justify-between gap-4 text-[10px] text-[#475569]">
                     <span className="font-bold uppercase tracking-wider">
-                      {isCoach ? 'AI Business Coach' : msg.metadata?.role || userRole}
+                      {isCoach ? 'Business Companion' : msg.metadata?.role || userRole}
                       {msg.metadata?.topic ? ` · ${msg.metadata.topic}` : ''}
                     </span>
                     <span className="font-mono tabular-nums">{msg.timestamp}</span>
@@ -691,12 +691,12 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
                     </div>
                   )}
 
-                  {/* Clickable Coach Follow-Up Questions */}
+                  {/* Clickable Companion Follow-Up Questions */}
                   {isCoach && followUps.length > 0 && (
                     <div className="pt-1 space-y-1.5">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] flex items-center gap-1">
                         <HelpCircle className="w-3 h-3 text-[#0F52BA]" />
-                        Coach Follow-Up Questions (Click to Answer):
+                        Companion Follow-Up Questions (Click to Answer):
                       </span>
                       <div className="flex flex-col gap-1.5">
                         {followUps.map((q, idx) => (
@@ -813,7 +813,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
           {messages.length <= 1 && !isLoading && (
             <div className="pt-2 space-y-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#475569] block">
-                Suggested Coaching Prompts for {profile.name}:
+                Suggested Conversation Starters for {profile.name}:
               </span>
               <div className="flex flex-wrap gap-2">
                 {quickConversationStarters.map((starter, idx) => (
@@ -888,7 +888,7 @@ Ask about cash flow, profitability, growth options, client priorities, or challe
               type="text"
               value={inputPrompt}
               onChange={(e) => setInputPrompt(e.target.value)}
-              placeholder={`Ask ${profile.name}'s coach, challenge a recommendation, or test a growth/ROI decision...`}
+              placeholder={`Ask your Business Companion about ${profile.name}, challenge a recommendation, or test a growth/ROI decision...`}
               disabled={isLoading}
               className="flex-1 bg-[#FCFCFC] border border-[#0F172A]/15 rounded px-4 py-3 text-xs sm:text-sm text-[#0F172A] placeholder-[#64748B] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0F52BA] focus:border-[#0F52BA] disabled:opacity-50"
             />

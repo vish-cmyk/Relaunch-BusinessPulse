@@ -396,7 +396,7 @@ async function enforceAiQuota(
       allowed: false,
       statusCode: 429,
       code: 'QUOTA_EXCEEDED',
-      error: `Monthly AI Coaching limit reached (${summary.limits.coachMessagesPerMonth}/${summary.limits.coachMessagesPerMonth} on ${summary.subscription.planName}). All saved diagnostics, CRM, ROI, and exports remain accessible—upgrade or wait for monthly reset to run more AI sessions.`,
+      error: `Monthly Business Companion interaction limit reached (${summary.limits.coachMessagesPerMonth}/${summary.limits.coachMessagesPerMonth} on ${summary.subscription.planName}). All saved diagnostics, CRM, ROI, and exports remain accessible—upgrade or wait for monthly reset to run more AI sessions.`,
       accountUsage: summary,
     };
   }
@@ -1450,7 +1450,7 @@ BUSINESS COMPANION & EVIDENCE RULES:
         'Business Names',
         'Industries',
         'Countries',
-        'AI Coach Used / Limit',
+        'Business Companion Used / Limit',
         'Doc Audits Used / Limit',
         'Diagnostics Used / Limit',
         'Monthly Tokens',

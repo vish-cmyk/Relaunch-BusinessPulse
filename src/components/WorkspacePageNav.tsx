@@ -109,9 +109,16 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
     subtitle: 'Complete and save a separate evidence-led executive review for this business.',
   },
   {
+    id: 'succession',
+    shortTitle: 'Succession',
+    title: '15. Succession & Continuity Readiness',
+    category: 'Business Continuity',
+    subtitle: 'Prepare for owner absence, leadership change, retirement, family succession or sale.',
+  },
+  {
     id: 'aicoach',
     shortTitle: 'Companion',
-    title: '15. Your Business Companion',
+    title: '16. Your Business Companion',
     category: 'Advisory',
     subtitle: 'Explore challenges, decisions and opportunities using your saved business context.',
   },
@@ -120,7 +127,7 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
 export const ADMIN_WORKSPACE_PAGE: WorkspacePageMeta = {
   id: 'admin',
   shortTitle: 'Admin Dashboard',
-  title: '15. Administrator Dashboard',
+  title: '17. Administrator Dashboard',
   category: 'Governance',
   subtitle: 'Platform oversight, account status controls, pilot feedback, and audit log.',
 };

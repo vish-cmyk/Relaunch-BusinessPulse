@@ -1085,6 +1085,7 @@ ${recommendationsSummary}
 ${actionPlanSummary}
 ${continuitySummary}
 ${successionSummary}
+${successionSummary}
 BUSINESS COMPANION & EVIDENCE RULES:
 1. Context Fidelity: Tailor all advice strictly to "${businessName}" (${industry}, ${country}, ${currency}, ${staff}, Turnover: ${turnoverRange}). Never assume it is an IT MSP unless industry is IT & Managed Services.
 2. Evidence Discipline: Explicitly distinguish Verified Evidence, Owner-Reported Information, Working Assumptions, and Unknowns / Missing Data (Insufficient Information).

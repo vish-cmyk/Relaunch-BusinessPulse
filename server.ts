@@ -871,7 +871,8 @@ async function startServer() {
     recommendations?: any,
     actionPlan?: any[],
     crossDocumentSynthesis?: any,
-    continuity?: any
+    continuity?: any,
+    successionPlan?: any
   ): string {
     const businessName = profile?.name || 'Client SME';
     const industry = profile?.industry || 'Small & Medium Enterprise';
@@ -885,7 +886,16 @@ async function startServer() {
     const productsServices = profile?.mainProductsServices || 'General products/services';
     const customerTypes = profile?.mainCustomerTypes || 'General clients';
 
-    let healthSummary = 'TWELVE BUSINESS HEALTH CAPABILITIES (Owner-Reported):\n';
+    let successionSummary = 'BUSINESS CONTINUITY & SUCCESSION: No saved readiness review yet.\\n';
+    if (successionPlan && typeof successionPlan === 'object') {
+      const safeSuccessionText = (value: any, max = 500) => typeof value === 'string' ? value.slice(0, max) : '';
+      const successionActions = Array.isArray(successionPlan.priorityActions)
+        ? successionPlan.priorityActions.slice(0, 12).map((value: any) => safeSuccessionText(value, 240)).filter(Boolean)
+        : [];
+      successionSummary = `BUSINESS CONTINUITY & SUCCESSION (owner-reported planning inputs):\\n- Last reviewed: \${safeSuccessionText(successionPlan.reviewedAt, 80) || 'Not supplied'}\\n- Owner dependency: \${safeSuccessionText(successionPlan.ownerDependency, 80) || 'Not assessed'}\\n- Successor readiness: \${safeSuccessionText(successionPlan.successorStatus, 100) || 'Not assessed'}\\n- Knowledge documentation: \${safeSuccessionText(successionPlan.knowledgeDocumentation, 100) || 'Not assessed'}\\n- Key relationships: \${safeSuccessionText(successionPlan.keyRelationships, 100) || 'Not assessed'}\\n- Continuity plan: \${safeSuccessionText(successionPlan.continuityPlan, 80) || 'Not assessed'}\\n- Transition intention: \${safeSuccessionText(successionPlan.transitionIntent, 100) || 'Not decided'}\\n- Planning horizon: \${safeSuccessionText(successionPlan.transitionHorizon, 100) || 'Not decided'}\\n- Key risks: \${safeSuccessionText(successionPlan.keyRisks, 1200) || 'None supplied'}\\n- Priority actions: \${successionActions.join('; ') || 'None supplied'}\\nTreat these as owner-reported planning inputs, not verified legal, financial or valuation facts. Do not imply that a successor is ready unless the owner has explicitly said so.\\n`;
+    }
+
+    let healthSummary = 'TWELVE BUSINESS HEALTH CAPABILITIES (Owner-Reported):\\n';
     if (healthInputs && typeof healthInputs === 'object') {
       for (const [key, val] of Object.entries<any>(healthInputs)) {
         const evidenceLabel = val.evidenceType ? ` | Evidence: ${val.evidenceType}` : '';
@@ -1877,13 +1887,14 @@ BUSINESS COMPANION & EVIDENCE RULES:
         recommendations,
         actionPlan,
         continuity,
+        successionPlan,
         executiveAssessment,
         userRole,
         topic,
       } = req.body;
 
       if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
-        return res.status(400).json({ error: 'A coaching question or prompt is required.' });
+        return res.status(400).json({ error: 'A Business Companion question or prompt is required.' });
       }
       if (prompt.length > 8000) {
         return res.status(400).json({ error: 'Prompt exceeds maximum allowed length (8,000 characters).' });
@@ -1918,12 +1929,13 @@ BUSINESS COMPANION & EVIDENCE RULES:
           recommendations,
           actionPlan,
           crossDocumentSynthesis,
-          continuity
+          continuity,
+          successionPlan
         ) +
         executiveReview +
-        `\nCHAT WITH COACH CONVERSATION PROTOCOL:
+        `\nBUSINESS COMPANION CONVERSATION PROTOCOL:
 Speaking with: ${userRole || 'Owner/Director'}. Active Focus Topic: ${topic || 'General Strategy'}.
-- Engage in genuine two-way commercial coaching. If the owner disagrees with an earlier recommendation, questions an assumption, or proposes a new idea, address their reasoning directly, weigh risks/margins/cash flow/ROI, and be willing to refine or respectfully push back.
+- Act as a consistent, context-aware Business Companion: explore the owner's situation, help weigh options and support practical decisions without claiming to replace qualified professional advisers. If the owner disagrees with an earlier recommendation, questions an assumption, or proposes a new idea, address their reasoning directly, weigh risks/margins/cash flow/ROI, and be willing to refine or respectfully push back.
 - Ask 1–2 targeted clarifying follow-up questions when key context is missing or before locking in a major decision, rather than immediately producing a generic essay.
 - Clearly isolate any AI estimates, rules-of-thumb, or working assumptions in the "estimatesAndAssumptions" array so the owner never confuses an estimate with verified ledger data.
 - Whenever the discussion surfaces concrete next steps or client/lead follow-ups, include 1–3 structured items in "suggestedActions" (using targetType: "crm_followup" for customer/prospect outreach or collections, and "action_plan" for internal operational/financial tasks).

@@ -116,6 +116,13 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
     subtitle: 'Prepare for owner absence, leadership change, retirement, family succession or sale.',
   },
   {
+    id: 'meetingprep',
+    shortTitle: 'Meeting Companion',
+    title: '17. Business Opportunity & Meeting Companion',
+    category: 'Business Development',
+    subtitle: 'Prepare for customer meetings, handle objections thoughtfully, agree next steps and debrief opportunities.',
+  },
+  {
     id: 'aicoach',
     shortTitle: 'Companion',
     title: '16. Your Business Companion',
@@ -127,7 +134,7 @@ export const WORKSPACE_PAGES: WorkspacePageMeta[] = [
 export const ADMIN_WORKSPACE_PAGE: WorkspacePageMeta = {
   id: 'admin',
   shortTitle: 'Admin Dashboard',
-  title: '17. Administrator Dashboard',
+  title: '18. Administrator Dashboard',
   category: 'Governance',
   subtitle: 'Platform oversight, account status controls, pilot feedback, and audit log.',
 };

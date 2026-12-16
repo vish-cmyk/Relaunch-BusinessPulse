@@ -1084,7 +1084,7 @@ ${roiSummary}
 ${recommendationsSummary}
 ${actionPlanSummary}
 ${continuitySummary}
-
+${successionSummary}
 BUSINESS COMPANION & EVIDENCE RULES:
 1. Context Fidelity: Tailor all advice strictly to "${businessName}" (${industry}, ${country}, ${currency}, ${staff}, Turnover: ${turnoverRange}). Never assume it is an IT MSP unless industry is IT & Managed Services.
 2. Evidence Discipline: Explicitly distinguish Verified Evidence, Owner-Reported Information, Working Assumptions, and Unknowns / Missing Data (Insufficient Information).
@@ -1913,7 +1913,7 @@ BUSINESS COMPANION & EVIDENCE RULES:
         const summary = safeText(review.executiveSummary, 1800);
         const priorities = Array.isArray(review.priorities) ? review.priorities.slice(0, 3).map((v: any) => safeText(v, 240)).filter(Boolean) : [];
         const gaps = Array.isArray(review.evidenceGaps) ? review.evidenceGaps.slice(0, 12).map((v: any) => safeText(v, 180)).filter(Boolean) : [];
-        return `\nSEPARATE BIZPULSE EXECUTIVE 12-CAPABILITY SELF-ASSESSMENT (owner-reported; not the native BizPulse healthInputs):\n- Completed: ${safeText(review.completedAt, 80) || 'Date not supplied'}\n- Average: ${typeof review.averageScore === 'number' && Number.isFinite(review.averageScore) ? review.averageScore.toFixed(1) + '/10' : 'Not available'}; scored coverage: ${Number.isInteger(review.scoredCapabilities) ? review.scoredCapabilities + '/12' : 'Not supplied'}\n- Executive summary: ${summary || 'Not supplied'}\n- Capability responses:\n${lines.join('\n') || 'No capability responses supplied.'}\n- Priorities: ${priorities.join('; ') || 'None supplied'}\n- Evidence gaps: ${gaps.join('; ') || 'None supplied'}\nCOACHING RULES: Treat these as a separate self-assessment framework. Never copy or translate its scores into native BizPulse health dimensions. Distinguish owner opinion from verified evidence; do not infer financial performance from capability ratings. Ask for supporting records where a financial or cash-flow conclusion is needed.`;
+        return `\nSEPARATE BIZPULSE EXECUTIVE 12-CAPABILITY SELF-ASSESSMENT (owner-reported; not the native BizPulse healthInputs):\n- Completed: ${safeText(review.completedAt, 80) || 'Date not supplied'}\n- Average: ${typeof review.averageScore === 'number' && Number.isFinite(review.averageScore) ? review.averageScore.toFixed(1) + '/10' : 'Not available'}; scored coverage: ${Number.isInteger(review.scoredCapabilities) ? review.scoredCapabilities + '/12' : 'Not supplied'}\n- Executive summary: ${summary || 'Not supplied'}\n- Capability responses:\n${lines.join('\n') || 'No capability responses supplied.'}\n- Priorities: ${priorities.join('; ') || 'None supplied'}\n- Evidence gaps: ${gaps.join('; ') || 'None supplied'}\nCOMPANION EVIDENCE RULES: Treat these as a separate self-assessment framework. Never copy or translate its scores into native BizPulse health dimensions. Distinguish owner opinion from verified evidence; do not infer financial performance from capability ratings. Ask for supporting records where a financial or cash-flow conclusion is needed.`;
       })();
 
       const systemInstruction =

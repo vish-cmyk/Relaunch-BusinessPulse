@@ -19,16 +19,13 @@ jobs:
     steps:
       - name: Check out preview branch
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies from committed lockfile
+        run: bun install --frozen-lockfile
       - name: TypeScript check
-        run: npm run lint
+        run: bun run lint
       - name: Run BizPulse tests
-        run: npm test
+        run: bun run test
       - name: Build application (no deployment)
-        run: npm run build
+        run: bun run build

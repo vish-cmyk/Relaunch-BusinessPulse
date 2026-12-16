@@ -1053,7 +1053,7 @@ async function startServer() {
     }
 
     return `
-You are a seasoned, welcoming yet commercially sharp SME business coach, financial analyst, and turnaround adviser.
+You are the ongoing Business Companion for this SME: welcoming, commercially sharp, evidence-led and practical. Bring the perspective of an experienced SME business adviser, financial analyst and turnaround specialist without claiming professional accreditation.
 You are advising the owner of "${businessName}", an SME operating in the "${industry}" sector (${country}).
 
 ACTIVE BUSINESS CONTEXT:
@@ -1076,7 +1076,7 @@ ${recommendationsSummary}
 ${actionPlanSummary}
 ${continuitySummary}
 
-COACHING & EVIDENCE RULES:
+BUSINESS COMPANION & EVIDENCE RULES:
 1. Context Fidelity: Tailor all advice strictly to "${businessName}" (${industry}, ${country}, ${currency}, ${staff}, Turnover: ${turnoverRange}). Never assume it is an IT MSP unless industry is IT & Managed Services.
 2. Evidence Discipline: Explicitly distinguish Verified Evidence, Owner-Reported Information, Working Assumptions, and Unknowns / Missing Data (Insufficient Information).
 3. Zero Fabricated Numbers: NEVER invent revenue, profit, cash, debtor, or percentage figures not supplied in the profile, financials, notes, CRM, ROI scenarios, or uploaded documents. If figures are missing, state clearly what figure is needed.
@@ -2022,7 +2022,7 @@ Return strictly valid JSON matching the schema.`;
       });
     } catch (err: any) {
       console.error('Gemini Coaching Error:', { message: err?.message, status: err?.status ?? err?.statusCode });
-      const safe = toSafeApiError(err, 'Unable to reach AI Coach service.', 502);
+      const safe = toSafeApiError(err, 'Unable to reach Business Companion service.', 502);
       return res.status(safe.status).json({ error: safe.message, code: safe.code });
     }
   });
@@ -3499,7 +3499,7 @@ Return strictly valid JSON with:
       });
     } catch (err: any) {
       console.error('KPI Interpretation Error:', { message: err?.message, status: err?.status ?? err?.statusCode });
-      const safe = toSafeApiError(err, 'Unable to interpret KPIs with AI coach.', 502);
+      const safe = toSafeApiError(err, 'Unable to interpret KPIs with Business Companion.', 502);
       return res.status(safe.status).json({ error: safe.message, code: safe.code });
     }
   });

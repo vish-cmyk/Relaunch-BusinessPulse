@@ -101,7 +101,7 @@ const TOOL_TABS = [
 
 const ADVISORY_TABS = [
   { id: 'challengeme', label: 'Challenge Me', icon: ShieldAlert },
-  { id: 'aicoach', label: 'Coach AI', icon: Bot },
+  { id: 'aicoach', label: 'AI Coach', icon: Bot },
 ];
 
 const ALL_TABS = [...CORE_TABS, ...TOOL_TABS, ...ADVISORY_TABS];
@@ -198,17 +198,13 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-[72px] py-3 flex flex-wrap items-center justify-between gap-3">
           {/* Brand Lockup */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded bg-[#0A2E6E] flex items-center justify-center text-white font-bold text-base shrink-0 border-b-2 border-[#F5761A]">
-              BP
-            </div>
-            <div className="flex flex-col min-w-0">
-              <span
-                className="font-bold text-xl text-[#0F172A] tracking-tight leading-none whitespace-nowrap"
-                style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-              >
-                BizPulse
-              </span>
-              <span className="text-xs font-mono font-semibold uppercase tracking-[0.14em] text-[#0F52BA] leading-none mt-1 whitespace-nowrap">
+            <div className="flex flex-col min-w-0 items-start">
+              <img
+                src="https://d1yei2z3i6k35z.cloudfront.net/7787825/6b245cb4182964.91128825_BPlogo.png"
+                alt="BizPulse"
+                className="w-40 h-12 object-contain object-left shrink-0"
+              />
+              <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.18em] text-[#0F52BA] leading-none mt-0.5 ml-1">
                 RELAUNCH
               </span>
             </div>
@@ -310,8 +306,8 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center space-x-2 px-4 py-2.5 rounded bg-[#0F52BA] hover:bg-[#0A3D8F] text-white text-sm font-semibold uppercase tracking-wider transition whitespace-nowrap shrink-0"
             >
               <Sparkles className="w-4 h-4 text-[#EDF3FD] shrink-0" />
-              <span className="hidden sm:inline">Coach AI</span>
-              <span className="sm:hidden">Coach AI</span>
+              <span className="hidden sm:inline">AI Coach</span>
+              <span className="sm:hidden">AI Coach</span>
             </button>
 
             <div ref={accountRef} className="relative">
